@@ -2,7 +2,6 @@
 https://developer.spotify.com/documentation/web-api
 
 What Is Learned:
-
 Getting Started:→How to set up a Spotify app in the Spotify dashboard
 		→How to get the Client ID / Secret from the Spotify dashboard 
 
@@ -19,10 +18,8 @@ Reference: 	→Gives outline for each HTTP request for requesting different data
 		→Shows potential Errors and their solutions
 		→Gives sample code in JavaScript
 
-
 Why It’s Helpful:
 Spotify’s Web API is how to request Data from Spotify. This documentation is essentially a comprehensive guide and cheat-sheet on the different formatting of how to request data and also how to receive data. It gives sample code right on the website. 
-
 
 
 2)” OAuth 2.0 - a dead simple explanation”
@@ -46,14 +43,11 @@ Spotify’s Web Playback SDK is what we would have to use to implement music in 
 4) A Guide to JavaScript HTTP Requests
 https://kinsta.com/knowledgebase/javascript-http-request/
 
-
 What Is Learned
 	This is a detailed guide on how to make HTTP requests using JavaScript. It details the steps involved in making GET, POST, PATCH, and DELETE requests using various methods such as XMLHttpRequest, ajax, Fetch, (and more). It gives sample code and goes over it in detail.
 
-
 Why It’s Helpful
 	The Spotify web API documentation shows how to make various HTTP requests manually using “curl” (a command line tool), but we’re going to be automating this process using JavaScript. This website shows how you would translate the curl HTTP requests into JavaScript to then use in our web app. 
-
 
 5) HTTP Requests and Responses: A Beginner’s Guide
 https://medium.com/@S3Curiosity/http-requests-and-responses-a-beginners-guide-fc215b9ea741 
