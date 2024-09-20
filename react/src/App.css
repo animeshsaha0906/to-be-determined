@@ -1,0 +1,73 @@
+/* Full-screen container */
+.container {
+  width: 100vw;
+  height: 100vh;
+  background-color: #DAF7A6; /* light green background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* Header section with buttons and profile icon */
+.header {
+  position: absolute;
+  width: 100%;
+  top: 20px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+/* Left side buttons (close and minimize) */
+.close-minimize {
+  display: flex;
+  gap: 10px;
+}
+
+/* Close button styling */
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Minimize button styling */
+.minimize-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Profile icon on the right side */
+.profile-icon {
+  width: 40px;
+  height: 40px;
+  background-color: #E6E6FA; /* light purple background */
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* Centered circle with TBD text */
+.centered-circle {
+  width: 150px;
+  height: 150px;
+  background-color: #E6E6FA; /* light purple */
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.centered-circle p {
+  font-size: 48px; /* Increased font size to fill the circle */
+  color: black;
+  font-weight: bold;
+  margin: 0; /* Remove margin to prevent overflow */
+  line-height: 1; /* Reduce line height to fit the text snugly */
+}
