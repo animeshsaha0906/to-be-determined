@@ -1,7 +1,13 @@
 import React from "react";
 import "./Spotify.css";
 
-export const Spotify = ({ onLogin }) => {
+export const Spotify = () => {
+
+  const handleLogin = () => {
+    window.location.href = 'http://localhost:8000/oauth.php'
+
+   }
+
   return (
     <div className="desktop">
       <div className="div">
@@ -23,7 +29,7 @@ export const Spotify = ({ onLogin }) => {
 
           <button
   className="spotify-login-button"
-  onClick={onLogin}
+  onClick={handleLogin}
 >
   Login with Spotify
 </button>
