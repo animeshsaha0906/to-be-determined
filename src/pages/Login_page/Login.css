@@ -1,0 +1,104 @@
+/* Full screen container */
+.login-container {
+  width: 100vw;
+  height: 100vh;
+  background-color: #daf7a6; /* Light green background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Login box */
+.login-box {
+  background-color: white;
+  width: 400px; /* Adjust this for width */
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center; /* Change to left to align content to the left */
+}
+
+/* Profile icon */
+.profile-icon img {
+  width: 100px; 
+  height: 100px;
+  border-radius: 50%; 
+  margin-bottom: 20px; 
+}
+
+/* Form group (for input fields) */
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  color: #333;
+}
+
+.form-group input {
+  width: 94.2%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+/* Remember me check box */
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
+/* Adjust spacing between checkbox and label */
+.checkbox-group input {
+  margin-right: 10px;
+}
+
+/* Login button */
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #28a745;
+  color: white;
+  font-size: 18px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.login-btn:hover {
+  background-color: #218838;
+}
+
+/* Bottom links */
+.login-links {
+  margin-top: 20px;
+}
+
+.login-links a {
+  text-decoration: underline;
+  color: #000000
+}
+
+.login-links p {
+  margin: 20; /* Remove margin between text and link */
+  font-size: 14px;
+  color: #777474; /* Change the text color to #777474 */
+}
+
+.login-links a, .login-links p {
+  margin-bottom: 0px; /* Add minimal spacing */
+}
+
+/* Login.css */
+.error-message {
+  margin-bottom:5 ;
+  color: red; /* Set text color to red */
+  margin-top: 10px; /* Add some spacing above the message */
+}
