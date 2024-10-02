@@ -47,8 +47,8 @@
   width: 485px;
 }
 
-.desktop .mask-group {
-  background-image: url(./image.svg);
+.desktop .unusedProfilePic1 {
+  background-image: url(./image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 13px;
@@ -96,8 +96,8 @@
   width: 485px;
 }
 
-.desktop .mask-group-2 {
-  background-image: url(./generic-avatar-2.svg);
+.desktop .unusedProfilePic2 {
+  background-image: url(./image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 13px;
@@ -210,8 +210,8 @@
   width: 485px;
 }
 
-.desktop .mask-group-3 {
-  background-image: url(./image.svg);
+.desktop .unusedProfilePic3 {
+  background-image: url(./image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 10px;
@@ -500,9 +500,9 @@
 
 .desktop .cancel-instance {
   height: 43px ;
-  left: 25px ;
+  left: 10px ;
   position: absolute ;
-  top: 25px ;
+  top: 15px ;
   width: 45px ;
 }
 
@@ -522,14 +522,14 @@
   width: 513px;
 }
 
-.desktop .mask-group-4 {
-  background-image: url(./generic-avatar.svg);
+.desktop .mainProfilePic{
+  background-image: url(./image.png);
   background-size: 100% 100%;
-  height: 156px;
+  height: 120px;
   left: 0;
   position: absolute;
   top: 0;
-  width: 150px;
+  width: 120px;
 }
 
 .desktop .profile-pic-change {
