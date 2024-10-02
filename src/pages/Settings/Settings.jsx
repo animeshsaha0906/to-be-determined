@@ -1,13 +1,9 @@
 
 import React, { useState } from 'react'; 
-import eyeicon1 from "./eyeicon-1.png";
-import eyeicon2 from "./eyeicon-2.png";
-import image from "./image.png";
-import plusSign from "./plus-sign.png";
 import spotifylogo1 from "./spotifylogo-1.png";
 import openEye from "./eyeOpen.png";
 import closedEye from "./eyeClosed.png"
-import "./settingsStyle.css";
+import "./style.css";
 import xSign from "./x-sign.png";
 import { useNavigate } from 'react-router-dom';
 
@@ -15,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 
 
 
-export const Desktop = () => {
+export const Settings = () => {
 
   const navigate = useNavigate();
   const [isOverlayVisible, setIsOverlayVisible] = useState(false); // State for overlay visibility
@@ -251,11 +247,7 @@ const [friendName, setFriendName] = useState('');
             </div>
 
 
-            {/*UPDATE BUTTON*/}
-
-            {/*    <div className="overlap-10">
-              <div className="text-wrapper-12">Update</div>
-            </div>    */}
+          
             
 
 
@@ -276,14 +268,7 @@ const [friendName, setFriendName] = useState('');
             </span>
 
 
-            
-
-
-
           </div>
-
-
-
 
         </div>
 
@@ -309,33 +294,39 @@ const [friendName, setFriendName] = useState('');
 
         
         <button
-        className="cancel-instance"
-      
-      style={{
-        border: "none",
-        background: "transparent",
-        fontSize: "50px",
-        cursor: "pointer",
-        padding: "5px",
-      }}
-      aria-label="Cancel"
-    >
-      &times;
-    </button>
+  className="cancel-instance"
+  style={{
+    border: "none",
+    background: "transparent",
+    fontSize: "50px",
+    cursor: "pointer",
+    padding: "5px",
+  }}
+  aria-label="Cancel"
+>
+  <img 
+    src={xSign} 
+    alt="Cancel"
+    style={{
+      width: "50px",
+      height: "50px"
+    }} 
+  />
+</button>
 
 
 
 
         <div className="overlap-12">
           <div className="avatar-tab">
-            <div className="mask-group-4" />
+           <div className="mainProfilePic" />
             <div className="profile-pic-change">
               <div className="overlap-group-3">
 
 
 
                 {/*OVERLAY BUTTON!!!!!*/}
-                { /* <div className="rectangle-8" /> */}
+               
 
                 <button 
         className="rectangle-8" 
@@ -359,11 +350,7 @@ const [friendName, setFriendName] = useState('');
       )}
       
 
-
-              
-
-
-                
+            
               </div>
             </div>
           </div>
