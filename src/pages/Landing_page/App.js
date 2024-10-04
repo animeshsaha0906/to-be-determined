@@ -5,6 +5,9 @@ import Login from '../Login_page/Login';
 import SignUpPage from '../SignUpPage/Sign';
 import ForgotPasswordPage from '../ForgotPassword_Page/Forgot';
 import HomePage from '../HomePage/Homepage';
+import {Settings} from '../Settings/SettingsIdx'
+import { Spotify } from '../Settings/SpotifyIdx';
+
 
 
 function App() {
@@ -51,6 +54,8 @@ export default function AppWrapper() {
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/forgot" element={<ForgotPasswordPage />} />
         <Route path="/home" element={<HomePage />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="spotify" element={<Spotify/>}/>
       </Routes>
     </Router>
   );
