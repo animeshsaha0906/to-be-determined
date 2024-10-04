@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import spotifylogo1 from "./spotifylogo-1.png";
 import openEye from "./eyeOpen.png";
 import closedEye from "./eyeClosed.png"
-import "./style.css";
+import "./settingsStyle.css";
 import xSign from "./x-sign.png";
 import { useNavigate } from 'react-router-dom';
-import './mobile.css'; // Adjust the path as needed
+import './mobileSettings.css'; // Adjust the path as needed
 
 
 
