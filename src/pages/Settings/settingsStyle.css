@@ -4,9 +4,10 @@
   flex-direction: row;
   justify-content: center;
   width: 100%;
+  text-align: center;
 }
 
-.desktop .div {
+.desktop .contain {
   background-color: #daf7a6;
   height: 1024px;
   position: relative;
@@ -313,7 +314,7 @@
   width: 284px;
 }
 
-.desktop .overlap-8 {
+.desktop .infoChange {
   height: 709px;
   left: 47px;
   position: absolute;
@@ -321,15 +322,9 @@
   width: 683px;
 }
 
-.desktop .settings-tab {
-  height: 709px;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 683px;
-}
 
-.desktop .overlap-9 {
+
+.desktop .infoPurpleBox {
   background-color: #eaddff;
   border-radius: 10px;
   height: 608px;
@@ -339,7 +334,7 @@
   width: 673px;
 }
 
-.desktop .text-wrapper-8 {
+.desktop .name {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
@@ -355,7 +350,7 @@
 
 
 
-.desktop .text-wrapper-9 {
+.desktop .email {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
@@ -369,7 +364,7 @@
 }
 
 
-.desktop .text-wrapper-10 {
+.desktop .password {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
@@ -385,7 +380,7 @@
 /*PASSWORD RECTANGLE*/
 
 
-.desktop .text-wrapper-11 {
+.desktop .confirmPassword {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
@@ -399,17 +394,9 @@
   width: 429px;
 }
 
-.desktop .rectangle-7 {
-  background-color: #ffffff;
-  border-radius: 10px;
-  height: 63px;
-  left: 18px;
-  position: absolute;
-  top: 518px;
-  width: 631px;
-}
 
-.desktop .overlap-10 {
+
+.desktop .updateButton {
   background-color: #3aa141;
   border-radius: 10px;
   border: none;
@@ -471,7 +458,7 @@
   width: 551px;
 }
 
-.desktop .overlap-11 {
+.desktop .accManagementBox {
   background-color: #eaddff;
   border-radius: 10px;
   height: 142px;
@@ -499,14 +486,19 @@
 
 
 .desktop .cancel-instance {
-  height: 43px ;
+  height: 10px ;
   left: 10px ;
   position: absolute ;
   top: 15px ;
-  width: 45px ;
+  width: 10px ;
+}
+.cancel-instance img {
+  width: 50px; /* Smaller image size for mobile */
+  height: 50px; /* Smaller image size for mobile */
 }
 
-.desktop .overlap-12 {
+
+.desktop .mainProfile {
   height: 156px;
   left: 66px;
   position: absolute;
@@ -514,13 +506,7 @@
   width: 621px;
 }
 
-.desktop .avatar-tab {
-  height: 156px;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 513px;
-}
+
 
 .desktop .mainProfilePic{
   background-image: url(./image.png);
@@ -532,28 +518,18 @@
   width: 120px;
 }
 
-.desktop .profile-pic-change {
-  height: 57px;
-  left: 175px;
-  position: absolute;
-  top: 99px;
-  width: 340px;
-}
 
-.desktop .overlap-group-3 {
-  height: 57px;
-  position: relative;
-  width: 338px;
-}
+
+
 
 
 /*CHANGE PHOTO OVERLAY BUTTON*/
-.desktop .rectangle-8 {
+.desktop .changePicButt {
   background-color: #eaddff;
   border-radius: 10px;
   border: none;
   height: 57px;
-  right: 205px;
+  right: 320px;
   position: absolute;
   bottom: 20px;
   width: 169px;
@@ -562,7 +538,7 @@
 
 
 
-.desktop .text-wrapper-18 {
+.desktop .username {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
@@ -584,7 +560,7 @@
   width: 548px;
 }
 
-.desktop .overlap-13 {
+.desktop .spotifyBox {
   background-color: #eaddff;
   border-radius: 10px;
   height: 175px;
@@ -592,7 +568,7 @@
   width: 544px;
 }
 
-.desktop .spotify-logo {
+.desktop .spotifyCustomLogo{
   height: 132px;
   left: 16px;
   position: absolute;
@@ -600,10 +576,7 @@
   width: 132px;
 }
 
-.desktop .overlap-group-4 {
-  height: 132px;
-  position: relative;
-}
+
 
 .desktop .ellipse {
   background-color: #ffffff;
@@ -615,7 +588,7 @@
   width: 112px;
 }
 
-.desktop .spotifylogo {
+.desktop .spotifyLogoPic {
   height: 132px;
   left: 0;
   object-fit: cover;
@@ -624,7 +597,7 @@
   width: 132px;
 }
 
-.desktop .text-wrapper-19 {
+.desktop .spotifyName {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
   font-size: 40px;
@@ -637,8 +610,8 @@
   width: 322px;
 }
 
-.desktop .overlap-14 {
-  background-color: #ffffff;
+.desktop .spotifyButtonBox {
+  background-color: #EADDFF;
   border-radius: 10px;
   height: 60px;
   left: 153px;
@@ -647,7 +620,7 @@
   width: 355px;
 }
 
-.desktop .text-wrapper-20 {
+.desktop .spotifyButton {
   color: #000000;
   font-family: "Inter-Regular", Helvetica;
   font-size: 32px;
@@ -668,7 +641,7 @@
   transition: background-color 0.3s ease;
 }
 
-.desktop .text-wrapper-21 {
+.desktop .pageSettingsLabel {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
   font-size: 72px;
@@ -787,15 +760,12 @@
   line-height: 38.4px;
   position: absolute;
   white-space: nowrap;
+  outline: none;
   
   
 }
 
-.name-input:focus {
-  outline: none; /* Remove default outline */
-  border-color: #007bff; /* Change border color on focus */
-  
-}
+
 
 .email-input {
   width: 50%; /* Full width */
@@ -824,16 +794,13 @@
   height: 45px;
   left: 18px;
   top: 190px;
+  outline: none;
   
 
   
 }
 
-.email-input:focus {
-  outline: none; /* Remove default outline */
-  border-color: #007bff; /* Change border color on focus */
-  
-}
+
 
 
 
@@ -1145,4 +1112,23 @@
 .add-button:hover {
   background-color: #bebcbc; /* Darker grey on hover */
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
