@@ -50,6 +50,10 @@ const Login = () => {
           eraseCookie('email');
           eraseCookie('password');
         }
+        setTimeout(() => {
+          navigate('/home'); // Replace '/homepage' with the actual path of your homepage
+        }, 1000); // 1 second delay for showing success message
+
       } else {
         setError(data.message); // Set error message
       }

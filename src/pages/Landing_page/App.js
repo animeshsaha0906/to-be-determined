@@ -43,7 +43,7 @@ function getCookie(name) {
 
 export default function AppWrapper() {
   return (
-    <Router basename="/CSE442/2024-Fall/skim243/loginPage">
+    <Router basename="/CSE442/2024-Fall/cse-442l">
       <Routes>
         {/* Check login status and redirect accordingly */}
         <Route path="/" element={<App />} />
