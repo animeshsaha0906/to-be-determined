@@ -104,6 +104,8 @@ const [friendName, setFriendName] = useState('');
       <div className="contain">
 
 
+
+
         {/*FRIENDS MANAGEMENT!!!!*/}
         <div className="friends-tab">
       <h1>Manage Friends</h1>
@@ -468,6 +470,7 @@ const [friendName, setFriendName] = useState('');
     </div>
   );
 };
+
 
 
 
