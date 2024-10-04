@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react'; 
 import spotifylogo1 from "./spotifylogo-1.png";
 import openEye from "./eyeOpen.png";
@@ -6,6 +5,8 @@ import closedEye from "./eyeClosed.png"
 import "./style.css";
 import xSign from "./x-sign.png";
 import { useNavigate } from 'react-router-dom';
+import './mobile.css'; // Adjust the path as needed
+
 
 
 
@@ -100,7 +101,7 @@ const [friendName, setFriendName] = useState('');
 
   return (
     <div className="desktop">
-      <div className="div">
+      <div className="contain">
 
 
 
@@ -119,6 +120,12 @@ const [friendName, setFriendName] = useState('');
           <div className="notification">No notifications</div>
         )}
       </div>
+
+
+
+
+
+
       <div className="add-friend">
         <input
           type="text"
@@ -131,6 +138,8 @@ const [friendName, setFriendName] = useState('');
           +
         </button>
       </div>
+
+
     </div>
   
 
@@ -157,52 +166,49 @@ const [friendName, setFriendName] = useState('');
 
 
 
-
+{/*CHANGE INFO*/}
         
-        <div className="overlap-8">
-          <div className="settings-tab">
-            <div className="overlap-9">
-              <div className="text-wrapper-8">Name</div>
+        <div className="infoChange">
+          
+            <div className="infoPurpleBox">
+              <div className="name">Name</div>
 
 
         {/*TEXT BOX FOR NAME*/}
               
               <input 
-        type="text" 
-        id="nameInput" 
-        value={name} 
-        onChange={handleNameChange} // Update state on change
-        placeholder="Current Name" // Placeholder text
-        className="name-input" // Add a class for styling
-      />
+               type="text" 
+              id="nameInput" 
+              value={name} 
+              onChange={handleNameChange} // Update state on change
+              placeholder="Current Name" // Placeholder text
+              className="name-input" // Add a class for styling
+             />
 
-<input 
-        type="email" 
-        id="emailInput" 
-        value={email} 
-        onChange={handleEmailChange} // Update state on change
-        placeholder="Current Email" // Placeholder text
-        className="email-input" // Add a class for styling
-      />
+            <input 
+            type="email" 
+            id="emailInput" 
+            value={email} 
+            onChange={handleEmailChange} // Update state on change
+            placeholder="Current Email" // Placeholder text
+            className="email-input" // Add a class for styling
+            />
 
       {/* Button to Confirm Update */}
-      <button 
-        className="overlap-10" 
-        onClick={handleConfirmUpdate} // Call update function on click
-      >
-        Update
-      </button>
+            <button 
+            className="updateButton" 
+            onClick={handleConfirmUpdate} // Call update function on click
+            >
+            Update
+          </button>
 
 
 
 
-              <div className="text-wrapper-9">Email</div>
-              <div className="text-wrapper-10">Password</div>
-              <div className="text-wrapper-11">Confirm Password</div>
-              <div className="rectangle-7" />
-
-
-
+          <div className="email">Email</div>
+          <div className="password">Password</div>
+          <div className="confirmPassword">Confirm Password</div>
+          
       <div className="password-input-container">
         <input 
           type={showPassword ? 'text' : 'password'} // Toggle between text and password
@@ -245,32 +251,78 @@ const [friendName, setFriendName] = useState('');
 
 
             </div>
-
-
-          
-            
-
-
-
-          </div>
-          
         </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        {/*SIGN OUT and DELETE ACCOUNT !!!! */}
         <div className="account-management">
-          <div className="overlap-11">
-          <span className="signOut">
-         Sign Out
-        </span>
+          <div className="accManagementBox">
+          <span className="signOut" onClick={() => navigate('/')}>
+  Sign Out
+</span>
 
-
-            
-            <span className="deleteAcc" onClick={toggleDeleteOverlay}>
-              Delete Account
-            </span>
-
+<span className="deleteAcc" onClick={toggleDeleteOverlay}>
+  Delete Account
+</span>
 
           </div>
-
         </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
        {/* Delete Account Overlay */}
 {/* Delete Account Overlay */}
@@ -281,7 +333,12 @@ const [friendName, setFriendName] = useState('');
       <h2>Are You Sure You Want to Delete This Account?</h2>
       <h3>Warning: This Action is Permanent</h3>
       <div className="delOverlay-buttons">
-        <button className="delete-button" onClick={handleDeleteAccount}>Delete</button>
+      <button
+  className="delete-button" onClick={() => { handleDeleteAccount(); navigate('/'); }}
+>
+  Delete
+</button>
+
         <button className="cancel-button" onClick={toggleDeleteOverlay}>Cancel</button>
       </div>
     </div>
@@ -292,8 +349,8 @@ const [friendName, setFriendName] = useState('');
 
 
 
-        
-        <button
+{/*USERNAME PROFILE PIC*/}
+<button
   className="cancel-instance"
   style={{
     border: "none",
@@ -307,71 +364,80 @@ const [friendName, setFriendName] = useState('');
   <img 
     src={xSign} 
     alt="Cancel"
-    style={{
-      width: "50px",
-      height: "50px"
-    }} 
+    
   />
 </button>
 
 
 
 
-        <div className="overlap-12">
-          <div className="avatar-tab">
-           <div className="mainProfilePic" />
-            <div className="profile-pic-change">
-              <div className="overlap-group-3">
+{/*USERNAME PROFILE PIC*/}
+        <div className="mainProfile">
+          
+            <div className="mainProfilePic" />
 
+            <button 
+              className="changePicButt" 
+              onClick={toggleOverlay} // Open overlay on click
+            >
+              Change Photo
+            </button>
 
-
-                {/*OVERLAY BUTTON!!!!!*/}
-               
-
-                <button 
-        className="rectangle-8" 
-        onClick={toggleOverlay} // Open overlay on click
-      >
-        Change Photo
-      </button>
-
-       {/* Overlay */}
-      {isOverlayVisible && (
-        <div className="overlay">
-          <div className="overlay-content">
-            <h1>Change Profile Photo</h1>
-            <h3>Your Photo Must be 200x200</h3>
-            <div className="overlay-buttons">
-              <button onClick={handleUploadPhoto}>Upload Photo</button>
-              <button onClick={toggleOverlay}>Cancel</button>
+          {/* Overlay profile pic */}
+          {isOverlayVisible && (
+            <div className="overlay">
+              <div className="overlay-content">
+                <h1>Change Profile Photo</h1>
+                <h3>Your Photo Must be 200x200</h3>
+                <div className="overlay-buttons">
+                  <button onClick={handleUploadPhoto}>Upload Photo</button>
+                  <button onClick={toggleOverlay}>Cancel</button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
-      
-
+          )}
             
-              </div>
-            </div>
-          </div>
-          <div className="text-wrapper-18">UserName</div>
+          
+          <div className="username">UserName</div>
         </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        {/*Spotify Link Section */}
         <div className="spotify-tab">
-          <div className="overlap-13">
-            <div className="spotify-logo">
-              <div className="overlap-group-4">
+          <div className="spotifyBox">
+            <div className="spotifyCustomLogo">
+              
                 <div className="ellipse" />
-                <img className="spotifylogo" alt="Spotifylogo" src={spotifylogo1} />
-              </div>
+                <img className="spotifyLogoPic" alt="Spotifylogo" src={spotifylogo1} />
+              
 
 
             </div>
-            <div className="text-wrapper-19">SpotifyName</div>
-            <div className="overlap-14">
+            
+            <div className="spotifyName">SpotifyName</div>
+            <div className="spotifyButtonBox">
 
               {/*Spotify Button*/}
               <button 
-              className="text-wrapper-20" 
+              className="spotifyButton" 
               onClick={() => navigate('/spotify')} // Navigate to Spotify when clicked
               >
                Use Different Account
@@ -383,7 +449,23 @@ const [friendName, setFriendName] = useState('');
             </div>
           </div>
         </div>
-        <div className="text-wrapper-21">Settings</div>
+
+
+
+
+
+
+
+
+
+        <div className="pageSettingsLabel">Settings</div>
+
+
+
+
+
+
+
       </div>
     </div>
   );
