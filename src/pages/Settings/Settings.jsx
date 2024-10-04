@@ -5,7 +5,7 @@ import closedEye from "./eyeClosed.png"
 import "./settingsStyle.css";
 import xSign from "./x-sign.png";
 import { useNavigate } from 'react-router-dom';
-import './mobileSettings.css'; // Adjust the path as needed
+import './mobile.css'; // Adjust the path as needed
 
 
 
