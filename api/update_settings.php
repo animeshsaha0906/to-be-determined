@@ -9,9 +9,39 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) { //if th
     echo json_encode(["success" => false, "message" => "You are not logged in."]); //throw an error
     exit(); //end 
 }
+//EVERYTHING ABOVE SEEMS TO BE OKAY???
 
 
 
 
+
+
+
+
+// Check if the request method is POST (aka waiting for a post reuqet)
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    // Retrieve the user's input from the POST request 
+    $username = $conn->real_escape_string(trim($_POST['username']));
+    $email = $conn->real_escape_string(trim($_POST['email']));
+    $password = $conn->real_escape_string(trim($_POST['password']));
+    $confirmPassword = $conn->real_escape_string(trim($_POST['confirm_password']));
+
+  
+
+   
+
+ 
+}
+
+
+
+
+
+
+
+
+//EVERYTHING BELOW IS CORRECT (it seems for now) 
+// Close the connection
+$conn->close();
 
 ?>
