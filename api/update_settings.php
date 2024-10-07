@@ -20,11 +20,13 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) { //if th
 
 // Check if the request method is POST (aka waiting for a post reuqet)
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // Retrieve the user's input from the POST request 
-    $username = $conn->real_escape_string(trim($_POST['username']));
-    $email = $conn->real_escape_string(trim($_POST['email']));
-    $password = $conn->real_escape_string(trim($_POST['password']));
-    $confirmPassword = $conn->real_escape_string(trim($_POST['confirm_password']));
+   
+     // Retrieve the user's input from the POST request
+     $username = isset($_POST['username']) ? $conn->real_escape_string(trim($_POST['username'])) : null;
+     $email = isset($_POST['email']) ? $conn->real_escape_string(trim($_POST['email'])) : null;
+     $password = isset($_POST['password']) ? $conn->real_escape_string(trim($_POST['password'])) : null;
+     $confirmPassword = isset($_POST['confirm_password']) ? $conn->real_escape_string(trim($_POST['confirm_password'])) : null;
+ 
 
   
 
