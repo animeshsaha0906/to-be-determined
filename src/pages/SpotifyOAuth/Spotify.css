@@ -7,26 +7,27 @@
 }
 
 
-.desktop .div {
+.desktop .container {
   background-color: #daf7a6;
   height: 1023px;
   overflow: hidden;
   position: relative;
   width: 1437px;
 }
+  
 
 
-.desktop .overlap-group {
+.desktop .topBox {
+  background-color: #daf7a6;
   height: 193px;
   left: 160px;
   position: absolute;
   top: 34px;
   width: 1412px;
-  background-color: #daf7a6
 }
 
 
-.desktop .rectangle {
+.desktop .greyTopHeader {
   background-color: #d9d9d9;
   height: 193px;
   left: 0;
@@ -36,7 +37,7 @@
 }
 
 
-.desktop .text-wrapper {
+.desktop .linkSpotifyText {
   color: #000000;
   font-family: "Inter", Helvetica;
   font-size: 24px;
@@ -50,7 +51,7 @@
 }
 
 
-.desktop .please-login-with {
+.desktop .pleaseLoginWithText {
   color: #000000;
   font-family: "Inter", Helvetica;
   font-size: 16px;
@@ -64,31 +65,8 @@
 }
 
 
-.desktop .img { /*Not being used anymore*/
-  display: block;
-  height: 48px;
-  left: 390px;
-  position: absolute;
-  top: 133px;
-  width: 269px;
-}
 
-
-.desktop .login-with-spotify { /*Not being used anymore*/
-  color: #ffffff;
-  font-family: "Inter", Helvetica;
-  font-size: 16px;
-  font-weight: 400;
-  left: 365px;
-  letter-spacing: 0;
-  line-height: normal;
-  position: absolute;
-  top: 144px;
-  width: 274px;
-}
-
-
-.desktop .spotify-login-button {
+.desktop .spotifyLoginButton {
   border: 1px solid #1d744c; /* Add a border */
   background-color: #1d744c; /* Set background color */
   color: #fff; /* Set text color */
@@ -103,7 +81,12 @@
 }
 
 
-.desktop .text-wrapper-2 {
+
+
+
+
+
+.desktop .featuresYouReceive {
   color: #1d744c; /*color of text */
   font-family: "Inter", Helvetica; /*Font (and backup font if first unavailable)*/
   font-size: 32px; /*font size*/
@@ -117,7 +100,7 @@
 }
 
 
-.desktop .playlist {
+.desktop .firstPic {
   height: 73px;
   left: 258px;
   position: absolute;
@@ -126,7 +109,7 @@
 }
 
 
-.desktop .p {
+.desktop .firstCaption {
   color: #000000;
   font-family: "Inter", Helvetica;
   font-size: 20px;
@@ -140,7 +123,7 @@
 }
 
 
-.desktop .untitled {
+.desktop .secondPic {
   height: 116px;
   left: 241px;
   position: absolute;
@@ -149,7 +132,7 @@
 }
 
 
-.desktop .text-wrapper-3 {
+.desktop .secondCaption {
   color: #000000;
   font-family: "Inter", Helvetica;
   font-size: 20px;
@@ -163,7 +146,7 @@
 }
 
 
-.desktop .explore-svgrepo-com {
+.desktop .thirdPic {
   height: 110px;
   left: 238px;
   position: absolute;
@@ -172,7 +155,7 @@
 }
 
 
-.desktop .text-wrapper-4 {
+.desktop .thirdCaption {
   color: #000000;
   font-family: "Inter", Helvetica;
   font-size: 20px;
@@ -186,7 +169,7 @@
 }
 
 
-.desktop .boy-listening-to {
+.desktop .boyListeningPic {
   height: 272px;
   left: 1007px;
   object-fit: cover;
@@ -196,3 +179,179 @@
 }
 
 
+
+
+
+
+
+
+
+
+
+
+/* Mobile styles */
+
+
+@media (max-width: 768px) {
+  .desktop {
+    display: block; /* Stack elements vertically for mobile */
+    height: auto;
+    overflow-y: auto; /* Allow vertical scrolling */
+    
+  }
+
+  .desktop .container {
+    width: 100%; /* Full width on mobile */
+    height: auto; /* Adjust height automatically based on content */
+    padding: 0px, 2000px; /* Add some padding */
+  }
+
+  .desktop .container .topBox {
+    width: 100%; /* Full width for mobile */
+    height: auto;
+    position: relative; /* Remove absolute positioning */
+    top: 0;
+    left: 0;
+    padding: 20px; /* Add some padding */
+  }
+
+  .desktop .container .topBox .greyTopHeader {
+    width: 100%; /* Full width for mobile */
+    height: 100%; /* Set a fixed height */
+    background-color: #d9d9d9; /* Ensure it's visible */
+    
+  }
+
+  .desktop .container .topBox  .linkSpotifyText {
+    font-size: 18px; /* Smaller font size on mobile */
+    top: 0; /* Adjust position */
+    max-width: 90%;
+    position: relative;
+  }
+
+  .desktop .container .topBox  .pleaseLoginWithText {
+    font-size: 14px; /* Smaller font size */
+    top: 0;
+    left: 0;
+    position: relative;
+    max-width: 90%;
+  }
+
+  .desktop .container .topBox  .spotifyLoginButton {
+    top: 0px; /* Adjust button position */
+    right: 0;
+    width: 35%; /* Full-width button */
+    padding: 15px;
+    font-size: 16px; /* Adjust font size */
+    
+  }
+
+
+  .desktop .featuresYouReceive {
+    color: #1d744c;
+    font-family: "Inter", Helvetica; 
+    font-size: 32px; 
+    font-weight: 700; 
+    position: relative; /* Change to relative */
+    left: 0; /* Reset position */
+    top: 10px; 
+    width: auto; /* Allow it to adapt */
+}
+
+
+
+
+
+
+
+.desktop .firstPic {
+  height: 73px;
+  position: relative; 
+  top: 50px; 
+  left: 0; 
+  width: auto; 
+}
+
+
+
+
+.desktop .firstCaption {
+  color: #000000;
+  font-family: "Inter", Helvetica;
+  font-size: 20px;
+  font-weight: 300;
+  position: relative; /* Keep it relative */
+  top: 40px; /* Adjust based on your layout */
+  left: 5%; /* Use a percentage for left positioning */
+  width: 90%; /* Ensure it fits within the container */
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+
+
+.desktop .secondPic {
+  height: 73px;
+  position: relative; 
+  top: 50px; 
+  left: 0; 
+  width: auto; 
+}
+
+
+.desktop .secondCaption {
+  color: #000000;
+  font-family: "Inter", Helvetica;
+  font-size: 20px;
+  font-weight: 300;
+  position: relative; /* Keep it relative */
+  top: 40px; /* Adjust as necessary for vertical positioning */
+  left: 5%; /* Use a percentage for left positioning */
+  width: 90%; /* Ensure it fits within the container */
+  max-width: 600px; /* Optional: set a max width */
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+
+
+.desktop .thirdPic {
+  height: 73px;
+  position: relative; 
+  top: 50px; 
+  left: 0; 
+  width: auto; 
+}
+
+
+.desktop .thirdCaption {
+  color: #000000;
+  font-family: "Inter", Helvetica;
+  font-size: 20px;
+  font-weight: 300;
+  position: relative; /* Keep it relative */
+  top: 40px; /* Adjust this for vertical positioning */
+  left: 5%; /* Use a percentage for horizontal positioning */
+  width: 90%; /* Ensure it fits within the container */
+  max-width: 600px; /* Optional: limit maximum width */
+  letter-spacing: 0;
+  line-height: normal;
+}
+
+
+
+.desktop .boyListeningPic {
+  height: auto; /* Allow height to adjust based on aspect ratio */
+  max-height: 272px; /* Set a maximum height */
+  left: 5%; /* Use a percentage for left positioning */
+  object-fit: cover; /* Maintain the aspect ratio while covering the container */
+  position: relative; /* Keep it relative */
+  top: 50px; /* Adjust as needed for vertical positioning */
+  width: auto; /* Allow width to adjust */
+  max-width: 90%; /* Ensure it fits within the container */
+}
+
+
+
+
+}
