@@ -1,16 +1,35 @@
 <?php
 
+
+
+
 session_start(); //starts the php code 
 include 'db_connection.php'; // Establish connection to the database ($conn)
 
 
-// Check if the user is logged in
+// Enable error reporting
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// CORS headers
+header("Access-Control-Allow-Origin: http://localhost:3000"); // Adjust the origin to your React app's address
+header("Access-Control-Allow-Methods: POST");
+header("Access-Control-Allow-Headers: Content-Type");
+header('Content-Type: application/json');
+
+if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    // Handle preflight request
+    exit(0);
+}
+
+/*
+// Check if the user is logged in (MAKING THIS FOR TESTING)
 if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) { //if the session is not set or if the user is NOT logged in
     echo json_encode(["success" => false, "message" => "You are not logged in."]); //throw an error
     exit(); //end 
 }
 
-
+*/
 
 
 
@@ -21,12 +40,15 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) { //if th
 // Check if the request method is POST (aka waiting for a post reuqet)
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-     // Retrieve the user's input from the POST request
-     $username = isset($_POST['username']) ? $conn->real_escape_string(trim($_POST['username'])) : null;
-     $email = isset($_POST['email']) ? $conn->real_escape_string(trim($_POST['email'])) : null;
-     $password = isset($_POST['password']) ? $conn->real_escape_string(trim($_POST['password'])) : null;
-     $confirmPassword = isset($_POST['confirm_password']) ? $conn->real_escape_string(trim($_POST['confirm_password'])) : null;
- 
+     // Get the JSON raw body
+    $data = json_decode(file_get_contents('php://input'), true);
+
+    // Retrieve the user's input from the decoded JSON
+    $username = isset($data['username']) ? $conn->real_escape_string(trim($data['username'])) : null;
+    $email = isset($data['email']) ? $conn->real_escape_string(trim($data['email'])) : null;
+    $password = isset($data['password']) ? $conn->real_escape_string(trim($data['password'])) : null;
+    $confirmPassword = isset($data['confirm_password']) ? $conn->real_escape_string(trim($data['confirm_password'])) : null;
+
 
      //VALIDATE INPUTS:
 
@@ -41,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 
    // Prepare to update user information in the database
-   $userId = $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
+   $userId = 1;// MAKING THIS FOR TESTING $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
    $updateFields = []; // Array to hold the fields we want to update
 
 
