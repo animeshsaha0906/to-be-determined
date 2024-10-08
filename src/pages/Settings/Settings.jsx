@@ -1,9 +1,9 @@
 import React, { useState } from 'react'; 
-import spotifylogo1 from "./spotifylogo-1.png";
-import openEye from "./eyeOpen.png";
-import closedEye from "./eyeClosed.png"
+import spotifylogo1 from "../../asset/spotifylogo-1.png";
+import openEye from "../../asset/eyeOpen.png";
+import closedEye from "../../asset/eyeClosed.png"
 import "./settingsStyle.css";
-import xSign from "./x-sign.png";
+import xSign from "../../asset/x-sign.png";
 import { useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
 
@@ -108,6 +108,10 @@ const [friendName, setFriendName] = useState('');
 
         {/*FRIENDS MANAGEMENT!!!!*/}
         <div className="friends-tab">
+
+          {/* Overlay shown on hover */}
+      <div className="coming-soon-overlay">Coming Soon</div>
+
       <h1>Manage Friends</h1>
       <div className="notifications">
         {notifications.length > 0 ? (
@@ -380,6 +384,7 @@ const [friendName, setFriendName] = useState('');
               className="changePicButt" 
               onClick={toggleOverlay} // Open overlay on click
             >
+              <div className="coming-soon-overlay">Coming Soon</div>
               Change Photo
             </button>
 
