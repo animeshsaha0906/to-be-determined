@@ -108,6 +108,10 @@ const [friendName, setFriendName] = useState('');
 
         {/*FRIENDS MANAGEMENT!!!!*/}
         <div className="friends-tab">
+
+          {/* Overlay shown on hover */}
+      <div className="coming-soon-overlay">Coming Soon</div>
+
       <h1>Manage Friends</h1>
       <div className="notifications">
         {notifications.length > 0 ? (
@@ -380,6 +384,7 @@ const [friendName, setFriendName] = useState('');
               className="changePicButt" 
               onClick={toggleOverlay} // Open overlay on click
             >
+              <div className="coming-soon-overlay">Coming Soon</div>
               Change Photo
             </button>
 
