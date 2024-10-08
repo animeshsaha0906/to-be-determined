@@ -8,7 +8,7 @@ ini_set('display_errors', 1);
 // Hardcoded client ID and secret
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
-$redirect_uri = 'https://localhost:8000/callback.php';
+$redirect_uri = 'http://localhost/callback.php';
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
 // Check if code is provided
@@ -49,6 +49,16 @@ if ($code) {
     if (isset($token_data['access_token'])) {
         $access_token = $token_data['access_token'];
 
+
+        // Optionally set a session variable (arianna added )
+        $_SESSION['spotify_access_token'] = $access_token;
+        
+
+        // Redirect to the settings page (arianna added)
+        header('Location: http://localhost/getSpotifyName.php'); // Change to your actual settings page URL
+        exit; // Make sure to exit after redirecting
+
+        /*
         // Fetch user's top artists
         $url = "https://api.spotify.com/v1/me/top/artists?time_range=long_term&limit=5&offset=0";
         $ch = curl_init();
@@ -58,6 +68,7 @@ if ($code) {
             'Authorization: Bearer ' . $access_token,
             'Content-Type: application/json'
         ]);
+       
 
         $response = curl_exec($ch);
         if ($response === false) {
@@ -111,6 +122,7 @@ if ($code) {
             echo "<h1>No Top Artists Found</h1>";
             echo "<p>Could not fetch top artists for your account. Please make sure you have granted the required permissions.</p>";
         }
+        */
     } else {
         echo "<h1>Error Obtaining Access Token</h1>";
         echo "<p>" . htmlspecialchars($token_data['error'] ?? 'Unknown error') . "</p>";
