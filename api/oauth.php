@@ -2,7 +2,7 @@
 session_start();
 
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
-$redirect_uri = 'https://localhost:8000/callback.php';
+$redirect_uri = 'http://localhost/callback.php';
 $scope = implode(' ', [
     'user-read-private',           // Access user's subscription details and country
     'user-read-email',             // Access the user's email address
