@@ -76,7 +76,7 @@
 }
 
 .desktop .unusedProfilePic1 {
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 13px;
@@ -125,7 +125,7 @@
 }
 
 .desktop .unusedProfilePic2 {
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 13px;
@@ -239,7 +239,7 @@
 }
 
 .desktop .unusedProfilePic3 {
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 10px;
@@ -537,7 +537,7 @@
 
 
 .desktop .mainProfilePic{
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 120px;
   left: 0;
