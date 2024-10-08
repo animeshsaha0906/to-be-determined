@@ -31,6 +31,32 @@
   width: 549px;
 }
 
+
+
+/* The Coming Soon overlay */
+.coming-soon-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7); /* Semi-transparent background */
+  color: white;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  pointer-events: none;
+  border-radius: 10px;
+}
+
+/* Show the overlay on hover */
+.friends-tab:hover .coming-soon-overlay {
+  opacity: 1;
+}
+
 .desktop .overlap-group {
   background-color: #eaddff;
   border-radius: 10px;
@@ -50,7 +76,7 @@
 }
 
 .desktop .unusedProfilePic1 {
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 13px;
@@ -99,7 +125,7 @@
 }
 
 .desktop .unusedProfilePic2 {
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 13px;
@@ -213,7 +239,7 @@
 }
 
 .desktop .unusedProfilePic3 {
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 95px;
   left: 10px;
@@ -415,6 +441,7 @@
   line-height: 38.4px;
   position: absolute;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .desktop .text-wrapper-12 {
@@ -510,7 +537,7 @@
 
 
 .desktop .mainProfilePic{
-  background-image: url(./image.png);
+  background-image: url(../../asset/image.png);
   background-size: 100% 100%;
   height: 120px;
   left: 0;
@@ -535,6 +562,31 @@
   bottom: 20px;
   width: 169px;
   font-size: 20px;
+  cursor: pointer;
+
+  overflow: hidden;   /* Ensure the overlay stays inside the button */
+}
+
+.coming-soon-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #000000; /* Semi-transparent black */
+  color: white;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  pointer-events: none; /* To allow the click to pass through */
+}
+
+/* Show the overlay on hover */
+.changePicButt:hover .coming-soon-overlay {
+  opacity: 1;
 }
 
 
