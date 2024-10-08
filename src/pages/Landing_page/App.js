@@ -6,7 +6,7 @@ import SignUpPage from '../SignUpPage/Sign';
 import ForgotPasswordPage from '../ForgotPassword_Page/Forgot';
 import HomePage from '../HomePage/Homepage';
 import {Settings} from '../Settings/SettingsIdx'
-import { Spotify } from '../Settings/SpotifyIdx';
+import { Spotify } from '../SpotifyOAuth/SpotifyIdx';
 
 
 
@@ -46,7 +46,7 @@ function getCookie(name) {
 
 export default function AppWrapper() {
   return (
-    <Router basename="/CSE442/2024-Fall/cse-442l">
+    <Router basename="/CSE442/2024-Fall/skim243/tbd">
       <Routes>
         {/* Check login status and redirect accordingly */}
         <Route path="/" element={<App />} />
