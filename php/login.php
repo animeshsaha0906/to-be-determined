@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $rememberMe = isset($data['rememberMe']) ? $data['rememberMe'] : false; // Check if Remember Me option is set
 
     // Prepare and execute the SQL query to find the user by email
-    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+    $stmt = $conn->prepare("SELECT * FROM tbdusers WHERE email = ?");
     if (!$stmt) {
         error_log("SQL statement preparation error: " . $conn->error);
         echo json_encode(["success" => false, "message" => "Error preparing statement: " . $conn->error]);

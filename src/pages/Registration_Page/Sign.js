@@ -1,57 +1,11 @@
-import React, { useState } from 'react'; // Import React library and useState hook
+
+import React from 'react'; // Import React library
 import './Sign.css'; // Import CSS styles for the component
-import profileIcon from './asset/Generic_avatar.png'; // Correct path to the profile image
+import profileIcon from '../../asset/Generic_avatar.png'; // Correct
+import { Link } from 'react-router-dom';
+
 
 function Sign() {
-  const [formData, setFormData] = useState({ // State to store form data
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-  });
-
-  // Function to handle form input changes
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value, // Update the corresponding field in the state
-    });
-  };
-
-  // Function to handle form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const formData = {
-        name: e.target.name.value,
-        email: e.target.email.value,
-        password: e.target.password.value,
-        confirmPassword: e.target.confirmPassword.value
-    };
-
-    try {
-        const response = await fetch('http://localhost/php/register.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData)
-        });
-
-        const data = await response.json();
-        console.log(data); // Check response data
-        if (data.success) {
-            alert(data.message); // Registration successful
-        } else {
-            alert(data.message); // Show the error message
-        }
-    } catch (error) {
-        console.error('Error:', error);
-    }
-};
-
-
-
 
   return (
     <div className="sign-container"> {/* Main container to center the sign-up form */}
@@ -115,10 +69,13 @@ function Sign() {
             Already have an account? <a href="/login">Log in here</a>
           </p>
           <button type="submit" className="sign-btn">Sign Up</button> {/* Submit button */}
+
         </form>
       </div>
     </div>
   );
 }
 
+
 export default Sign; // Export the Sign component for use in other files
+
