@@ -1,4 +1,4 @@
-import React, { useState } from 'react'; 
+import React, { useEffect, useState } from 'react';
 import spotifylogo1 from "../../asset/spotifylogo-1.png";
 import openEye from "../../asset/eyeOpen.png";
 import closedEye from "../../asset/eyeClosed.png"
@@ -31,6 +31,43 @@ export const Settings = () => {
   const toggleOverlay = () => {
     setIsOverlayVisible(!isOverlayVisible); // Toggle the overlay visibility
   };
+
+
+
+  const [spotifyName, setSpotifyName] = useState('');
+
+  useEffect(() => {
+    // Fetch the Spotify name from the backend
+    fetch('http://localhost/getSpotifyName.php', {
+      method: 'GET',
+      credentials: 'include', // Ensure session cookies are included
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.spotifyName) { // Check for the correct property
+          setSpotifyName(data.spotifyName); // Set the Spotify name
+          localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
+        } else {
+          console.error('No Spotify name found in response:', data);
+        }
+      })
+      .catch(err => console.error('Error fetching Spotify Name:', err));
+  }, []);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Placeholder for upload photo function
 const handleUploadPhoto = () => {
   console.log("Photo uploaded!"); // Replace with your upload logic
@@ -364,6 +401,7 @@ const [friendName, setFriendName] = useState('');
     padding: "5px",
   }}
   aria-label="Cancel"
+  onClick={() => navigate('/home')} // Navigates to /home when clicked
 >
   <img 
     src={xSign} 
@@ -437,7 +475,12 @@ const [friendName, setFriendName] = useState('');
 
             </div>
             
-            <div className="spotifyName">SpotifyName</div>
+           
+
+
+            <div className="spotifyName">{spotifyName || 'Not Connected'}</div>
+
+
             <div className="spotifyButtonBox">
 
               {/*Spotify Button*/}

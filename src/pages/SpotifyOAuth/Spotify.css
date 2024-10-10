@@ -197,14 +197,14 @@
     display: block; /* Stack elements vertically for mobile */
     height: auto;
     overflow-y: auto; /* Allow vertical scrolling */
-    
+    flex-direction: column; /* Force vertical stacking */
   }
 
   .desktop .container {
-    width: 100%; /* Full width on mobile */
-    height: auto; /* Adjust height automatically based on content */
-    padding: 0px, 2000px; /* Add some padding */
+    width: 100%; /* Ensure it occupies full width */
+    display: block; /* Ensures stacking */
   }
+  
 
   .desktop .container .topBox {
     width: 100%; /* Full width for mobile */

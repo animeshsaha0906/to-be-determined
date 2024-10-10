@@ -6,7 +6,7 @@ import Registration_Page from '../Registration_Page/Sign';
 import ForgotPasswordPage from '../ForgotPassword_Page/Forgot';
 import HomePage from '../HomePage/Homepage';
 import {Settings} from '../Settings/SettingsIdx'
-import { Spotify } from '../SpotifyOAuth/SpotifyIdx';
+import Spotify from '../OAuthLogin/OAuthLogin';
 
 
 

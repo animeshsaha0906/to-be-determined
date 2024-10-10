@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const HomePage = () => {
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
-
+  
+  const navigate = useNavigate();
+  
   useEffect(() => {
     // Fetch the recently played tracks from the backend
     fetch('http://localhost:8000/getRecentlyPlayedTracks.php', {
@@ -28,7 +31,7 @@ const HomePage = () => {
         <div style={styles.rightHeader}>
           {/* Placeholder buttons */}
           <button style={styles.iconButton}>🔍</button>
-          <button style={styles.iconButton}>👤</button>
+          <button style={styles.iconButton} onClick={() => navigate('/settings')} >👤</button>
           <button style={styles.iconButton}>📤</button>
         </div>
       </div>
