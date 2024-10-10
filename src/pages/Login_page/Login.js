@@ -33,6 +33,7 @@ const Login = () => {
       console.log("Sending login request to PHP with:", email, password);
       const response = await fetch('/CSE442/2024-Fall/cse-442l/php/login.php', { // Adjust PHP file path as needed
         method: 'POST',
+        credentials: 'include', // Ensure session cookies are included
         headers: {
           'Content-Type': 'application/json',
         },
