@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 
    // Prepare to update user information in the database
-   $userId = 1; //$_SESSION['user_id'];// MAKING THIS FOR TESTING $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
+   $userId = $_SESSION['user_id'];   // MAKING THIS FOR TESTING $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
    $updateFields = []; // Array to hold the fields we want to update
 
    if (isset($_SESSION['user_id'])) {
