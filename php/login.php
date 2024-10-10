@@ -1,15 +1,18 @@
 <?php
-header("Access-Control-Allow-Origin: *");
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
+session_start(); // Start the session
+
+header('Access-Control-Allow-Origin: http://localhost:3000'); // Specify the exact origin
+header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Credentials: true');
+
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 include 'db_connection.php'; // Include the database connection file
 
-session_start(); // Start the session
+
 
 // Read JSON data from the POST request
 $data = json_decode(file_get_contents('php://input'), true);
