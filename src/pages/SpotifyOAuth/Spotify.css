@@ -198,6 +198,7 @@
     height: auto;
     overflow-y: auto; /* Allow vertical scrolling */
     flex-direction: column; /* Force vertical stacking */
+    
   }
 
   .desktop .container {
