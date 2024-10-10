@@ -4,7 +4,7 @@ import './App.css';
 import Login from '../Login_page/Login';
 import Registration_Page from '../Registration_Page/Sign';
 import ForgotPasswordPage from '../ForgotPassword_Page/Forgot';
-import HomePage from '../HomePage/Homepage';
+import HomePage from '../Homepage/Homepage';
 import {Settings} from '../Settings/SettingsIdx'
 import Spotify from '../OAuthLogin/OAuthLogin';
 
