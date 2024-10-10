@@ -4,6 +4,17 @@
 
 
 session_start(); //starts the php code 
+
+/*
+// Debug: Print the session user ID
+if (isset($_SESSION['user_id'])) {
+    echo "User ID: " . $_SESSION['user_id'];
+} else {
+    echo "User ID is not set.";
+}
+    */
+
+
 include 'db_connection.php'; // Establish connection to the database ($conn)
 
 
@@ -19,6 +30,10 @@ header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     // Handle preflight request
+    header("Access-Control-Allow-Origin: http://localhost:3000");
+    header("Access-Control-Allow-Methods: POST");
+    header("Access-Control-Allow-Headers: Content-Type");
+    header("Access-Control-Allow-Credentials: true");
     exit(0);
 }
 
@@ -63,14 +78,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 
    // Prepare to update user information in the database
-   $userId = 1;// MAKING THIS FOR TESTING $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
+   $userId = 1; //$_SESSION['user_id'];// MAKING THIS FOR TESTING $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
    $updateFields = []; // Array to hold the fields we want to update
 
-
+   if (isset($_SESSION['user_id'])) {
+    echo "User ID: " . $_SESSION['user_id'];
+} else {
+    echo "User ID is not set.";
+}
 
    // Check if the username is provided
    if (!empty($username)) {//if username is given
-    $updateFields[] = "name='$username'";//             name='$username' (updated into list)
+    $updateFields[] = "username='$username'";//             name='$username' (updated into list)
     }
 
     // Check if the email is provided
@@ -95,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $setFields = implode(", ", $updateFields);
 
     // Update query
-    $sql = "UPDATE users SET $setFields WHERE id='$userId'";
+    $sql = "UPDATE tbdusers SET $setFields WHERE id='$userId'";
 
 
 
