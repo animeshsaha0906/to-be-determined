@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if ($password === $user['password']) { // Directly compare passwords
             $_SESSION['username'] = $email;
             $_SESSION['logged_in'] = true;
+             $_SESSION['user_id']=$user['id'];
 
             // If Remember Me is checked, set a cookie
             if ($rememberMe) {
