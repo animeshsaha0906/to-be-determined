@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, {  useState } from 'react';
 import spotifylogo1 from "../../asset/spotifylogo-1.png";
 import openEye from "../../asset/eyeOpen.png";
 import closedEye from "../../asset/eyeClosed.png"
 import "./settingsStyle.css";
 import xSign from "../../asset/x-sign.png";
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
 
 
@@ -13,6 +13,21 @@ import './mobile.css'; // Adjust the path as needed
 
 
 export const Settings = () => {
+
+
+
+  const location = useLocation();
+    const query = new URLSearchParams(location.search);
+    const spotifyName = query.get('spotifyName'); // Get the spotifyName from query params
+
+
+
+
+
+
+
+
+  //////////////////////////////////////
 
   const navigate = useNavigate();
   const [isOverlayVisible, setIsOverlayVisible] = useState(false); // State for overlay visibility
@@ -27,32 +42,45 @@ export const Settings = () => {
   const [newPassword, setNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
 
+  const [message, setMessage] = useState(null); // To handle the response message
 
-  const toggleOverlay = () => {
-    setIsOverlayVisible(!isOverlayVisible); // Toggle the overlay visibility
+
+  // Function to handle form submission
+  const handleSubmit = async (e) => {
+
+    e.preventDefault();
+
+    const formData = {
+      username: name,
+      email,
+      password,
+      confirm_password: newPassword,
+    };
+
+    try {
+      const response = await fetch("http://localhost/update_settings.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData), // Send the form data as JSON
+      });
+
+      const result = await response.json(); // Get the JSON response
+
+      // Handle success or error from the backend response
+      if (result.success) {
+        setMessage({ text: result.message, type: "success" });
+      } else {
+        setMessage({ text: result.message, type: "error" });
+      }
+    } catch (error) {
+      setMessage({ text: "An error occurred. Please try again.", type: "error" });
+    }
   };
 
 
 
-  const [spotifyName, setSpotifyName] = useState('');
-
-  useEffect(() => {
-    // Fetch the Spotify name from the backend
-    fetch('http://localhost/getSpotifyName.php', {
-      method: 'GET',
-      credentials: 'include', // Ensure session cookies are included
-    })
-      .then(response => response.json())
-      .then(data => {
-        if (data && data.spotifyName) { // Check for the correct property
-          setSpotifyName(data.spotifyName); // Set the Spotify name
-          localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
-        } else {
-          console.error('No Spotify name found in response:', data);
-        }
-      })
-      .catch(err => console.error('Error fetching Spotify Name:', err));
-  }, []);
 
 
 
@@ -60,14 +88,9 @@ export const Settings = () => {
 
 
 
-
-
-
-
-
-
-
-
+  const toggleOverlay = (e) => {
+    setIsOverlayVisible(!isOverlayVisible); // Toggle the overlay visibility
+  };
 // Placeholder for upload photo function
 const handleUploadPhoto = () => {
   console.log("Photo uploaded!"); // Replace with your upload logic
@@ -136,6 +159,10 @@ const [friendName, setFriendName] = useState('');
     }
   };
 
+
+
+
+  
   return (
     <div className="desktop">
       <div className="contain">
@@ -236,12 +263,13 @@ const [friendName, setFriendName] = useState('');
             />
 
       {/* Button to Confirm Update */}
-            <button 
-            className="updateButton" 
-            onClick={handleConfirmUpdate} // Call update function on click
-            >
-            Update
-          </button>
+      <button 
+    className="updateButton" 
+    onClick={handleSubmit}  // Connect the handleSubmit function to the button's onClick event
+>
+    Update
+</button>
+
 
 
 
@@ -401,7 +429,6 @@ const [friendName, setFriendName] = useState('');
     padding: "5px",
   }}
   aria-label="Cancel"
-  onClick={() => navigate('/home')} // Navigates to /home when clicked
 >
   <img 
     src={xSign} 
@@ -476,9 +503,11 @@ const [friendName, setFriendName] = useState('');
             </div>
             
            
+            <div className="spotifyName">
+                {spotifyName ? spotifyName : 'No Name Found'}
+            </div>
 
 
-            <div className="spotifyName">{spotifyName || 'Not Connected'}</div>
 
 
             <div className="spotifyButtonBox">
