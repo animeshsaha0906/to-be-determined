@@ -45,39 +45,42 @@ export const Settings = () => {
   const [message, setMessage] = useState(null); // To handle the response message
 
 
-  // Function to handle form submission
-  const handleSubmit = async (e) => {
+  
 
-    e.preventDefault();
+ // Function to handle form submission
+ const handleSubmit = async (e) => {
 
-    const formData = {
-      username: name,
-      email,
-      password,
-      confirm_password: newPassword,
-    };
+  e.preventDefault();
 
-    try {
-      const response = await fetch("http://localhost/update_settings.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData), // Send the form data as JSON
-      });
-
-      const result = await response.json(); // Get the JSON response
-
-      // Handle success or error from the backend response
-      if (result.success) {
-        setMessage({ text: result.message, type: "success" });
-      } else {
-        setMessage({ text: result.message, type: "error" });
-      }
-    } catch (error) {
-      setMessage({ text: "An error occurred. Please try again.", type: "error" });
-    }
+  const formData = {
+    username: name,
+    email,
+    password,
+    confirm_password: newPassword,
   };
+
+  try {
+    const response = await fetch("http://localhost/update_settings.php", {
+      method: "POST",
+      credentials: 'include', // Ensure session cookies are included
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData), // Send the form data as JSON
+    });
+
+    const result = await response.json(); // Get the JSON response
+
+    // Handle success or error from the backend response
+    if (result.success) {
+      setMessage({ text: result.message, type: "success" });
+    } else {
+      setMessage({ text: result.message, type: "error" });
+    }
+  } catch (error) {
+    setMessage({ text: "An error occurred. Please try again.", type: "error" });
+  }
+};
 
 
 
