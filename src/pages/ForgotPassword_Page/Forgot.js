@@ -13,6 +13,7 @@ const ResetPassword = () => {
 
     fetch('/CSE442/2024-Fall/cse-442l/php/reset-request.php', {
       method: 'POST',
+      credentials: 'include', // Ensure session cookies are included
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
