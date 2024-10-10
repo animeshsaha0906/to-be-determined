@@ -1,9 +1,8 @@
 <?php
-$servername = "localhost";
-$username = "root"; 
-$password = ""; 
-$dbname = "test_login"; 
-
+$servername = "localhost"; 
+$username = "skim243";     
+$password = "50440102";  
+$dbname = "cse442_2024_fall_team_l_db";     
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 

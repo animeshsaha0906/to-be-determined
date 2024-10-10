@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
+import { HashRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
 import './App.css';
 import Login from '../Login_page/Login';
-import SignUpPage from '../SignUpPage/Sign';
+import Registration_Page from '../Registration_Page/Sign';
 import ForgotPasswordPage from '../ForgotPassword_Page/Forgot';
 import HomePage from '../HomePage/Homepage';
 import {Settings} from '../Settings/SettingsIdx'
-import { Spotify } from '../SpotifyOAuth/SpotifyIdx';
+import Spotify from '../OAuthLogin/OAuthLogin';
 
 
 
@@ -46,12 +46,12 @@ function getCookie(name) {
 
 export default function AppWrapper() {
   return (
-    <Router basename="/CSE442/2024-Fall/cse-442l">
+    <Router basename="/">
       <Routes>
         {/* Check login status and redirect accordingly */}
         <Route path="/" element={<App />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/signup" element={<Registration_Page />} />
         <Route path="/forgot" element={<ForgotPasswordPage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/settings" element={<Settings />} />
