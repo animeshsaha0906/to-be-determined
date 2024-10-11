@@ -1,18 +1,7 @@
 <?php
-
-
-
-
 session_start(); //starts the php code 
 
-/*
-// Debug: Print the session user ID
-if (isset($_SESSION['user_id'])) {
-    echo "User ID: " . $_SESSION['user_id'];
-} else {
-    echo "User ID is not set.";
-}
-    */
+
 
 
 include 'db_connection.php'; // Establish connection to the database ($conn)
@@ -34,15 +23,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     exit(0);
 }
 
-/*
+
 // Check if the user is logged in (MAKING THIS FOR TESTING)
 if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) { //if the session is not set or if the user is NOT logged in
     echo json_encode(["success" => false, "message" => "You are not logged in."]); //throw an error
     exit(); //end 
 }
-
-*/
-
 
 
 
@@ -55,11 +41,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
      // Get the JSON raw body
     $data = json_decode(file_get_contents('php://input'), true);
 
-    // Retrieve the user's input from the decoded JSON
-    $username = isset($data['username']) ? $conn->real_escape_string(trim($data['username'])) : null;
-    $email = isset($data['email']) ? $conn->real_escape_string(trim($data['email'])) : null;
-    $password = isset($data['password']) ? $conn->real_escape_string(trim($data['password'])) : null;
-    $confirmPassword = isset($data['confirm_password']) ? $conn->real_escape_string(trim($data['confirm_password'])) : null;
+   // Sanitize and validate inputs
+   $username = isset($data['username']) ? trim($data['username']) : null;
+   $email = isset($data['email']) ? trim($data['email']) : null;
+   $password = isset($data['password']) ? trim($data['password']) : null;
+   $confirmPassword = isset($data['confirm_password']) ? trim($data['confirm_password']) : null;
 
 
      //VALIDATE INPUTS:
@@ -68,36 +54,63 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     
      // Password matches confirm password 
-    if ($password && $password !== $confirmPassword) { //if password exists AND doesnt match confirm password 
+    
+    
+     if ($password && $password !== $confirmPassword) { //if password exists AND doesnt match confirm password 
         echo json_encode(["success" => false, "message" => "Passwords do not match."]); //throw an error
         exit(); //exit 
     }
 
 
-   // Prepare to update user information in the database
-   $userId = 1; //$_SESSION['user_id'];// MAKING THIS FOR TESTING $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
-   $updateFields = []; // Array to hold the fields we want to update
 
-   if (isset($_SESSION['user_id'])) {
-    echo "User ID: " . $_SESSION['user_id'];
-} else {
-    echo "User ID is not set.";
+    // Check if the user id is set
+if (!isset($_SESSION['user_id'])) {
+    echo json_encode(["success" => false, "message" => "User ID not found in session."]);
+    exit();
 }
 
-   // Check if the username is provided
-   if (!empty($username)) {//if username is given
-    $updateFields[] = "username='$username'";//             name='$username' (updated into list)
+// Validate email format
+if ($email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    echo json_encode(["success" => false, "message" => "Invalid email format."]);
+    exit();
+}
+
+
+   // Prepare to update user information in the database
+   $userId = $_SESSION['user_id']; //$_SESSION['user_id'];// MAKING THIS FOR TESTING $_SESSION['user_id']; // Assume you saved user ID in session during login (AND put user_id in database during registration)
+   $updateFields = []; // Array to hold the fields we want to update
+
+   // Validate the user ID against the database
+   $stmt = $conn->prepare("SELECT id FROM tbdusers WHERE id = ?");
+   $stmt->bind_param("i", $userId); // "i" indicates that the parameter is an integer
+   $stmt->execute();
+   $result = $stmt->get_result();
+
+  if ($result->num_rows === 0) {
+    // User ID is invalid
+    echo json_encode(["success" => false, "message" => "Invalid user ID."]);
+    //error_log("INVALID USER ID");
+    exit();
+}
+
+// Close the statement after using it
+$stmt->close();
+
+
+    // Check if the username is provided
+    if (!empty($username)) {
+        $updateFields['username'] = $username; // Store in associative array
     }
 
     // Check if the email is provided
-    if (!empty($email)) {//if email is given 
-        $updateFields[] = "email='$email'";//      email='$email' (updated into list)
+    if (!empty($email)) {
+        $updateFields['email'] = $email; // Store in associative array
     }
 
     // Check if the password is provided
-    if (!empty($password)) {//if password is given 
+    if (!empty($password)) {
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT); // Hash the password
-        $updateFields[] = "password='$hashedPassword'";//   password='$hashedPassword' (updated into list)
+        $updateFields['password'] = $hashedPassword; // Store in associative array
     }
 
     // If no fields to update, return a message
@@ -107,24 +120,48 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
 
-    // Turn updateFields list into a string for the SQL query (below) 
-    $setFields = implode(", ", $updateFields);
 
-    // Update query
-    $sql = "UPDATE tbdusers SET $setFields WHERE id='$userId'";
+    // Prepare update SQL with placeholders
+    $setFields = [];
+    $params = [];
+    $paramTypes = "";
 
-
-
-
-
-    //send request to update settings 
-    if ($conn->query($sql) === TRUE) {//check if request updated successfully 
-        echo json_encode(["success" => true, "message" => "Settings updated successfully!"]);//if yes, good message 
-    } else {
-        echo json_encode(["success" => false, "message" => "Error updating settings: " . $conn->error]);//if no, error message 
+    foreach ($updateFields as $field => $value) {
+        $setFields[] = "$field = ?";
+        $params[] = $value;
+        $paramTypes .= is_int($value) ? 'i' : 's'; // Append 'i' for integers, 's' for strings
     }
 
+
+
+    // Turn updateFields list into a string for the SQL query (below) 
+    $setFieldsString = implode(", ", $setFields);
+
+    // Update query
+    $sql = "UPDATE tbdusers SET $setFieldsString WHERE id = ?";
+    $params[] = $userId; // Add user ID to parameters for the WHERE clause
+    $paramTypes .= 'i'; // Append 'i' for the user ID
+
+    // Create a prepared statement
+    $stmt = $conn->prepare($sql);
+
+
+    // Bind the user ID to the statement
+    $stmt->bind_param($paramTypes, ...$params);
+
+    
+    // Execute the prepared statement
+    if ($stmt->execute()) {
+    echo json_encode(["success" => true, "message" => "Settings updated successfully!"]);
+    } else {
+        echo json_encode(["success" => false, "message" => "Error updating settings: " . $stmt->error]);
+    }
+
+    // Close the statement
+    $stmt->close();
+
 }
+
 
 
 // Close the connection to the database ($conn)
