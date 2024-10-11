@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         error_log("Stored password: " . $user['password']);
 
         // Directly compare the entered password with the stored password
-        if ($password === $user['password']) { // Directly compare passwords
+        if (password_verify($password, $user['password'])) { // Directly compare passwords
             $_SESSION['username'] = $email;
             $_SESSION['logged_in'] = true;
              $_SESSION['user_id']=$user['id'];
