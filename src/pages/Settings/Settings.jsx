@@ -163,6 +163,49 @@ const [friendName, setFriendName] = useState('');
   };
 
 
+   const [username, setUsername] = useState(''); // State to hold the username
+    const [loading, setLoading] = useState(true); // State to manage loading status
+    const [error, setError] = useState(null); // State to manage error
+
+
+
+    useEffect(() => {
+      // Function to fetch username
+      const fetchUsername = async () => {
+          try {
+              const response = await fetch('http://localhost/getUsername.php', {
+                  method: 'GET',
+                  credentials: 'include', // Include credentials if necessary
+              });
+
+              if (!response.ok) {
+                  throw new Error('Network response was not ok');
+              }
+
+              const data = await response.json();
+              if (data.success) {
+                  setUsername(data.username); // Update state with username
+              } else {
+                  setError(data.message); // Handle any error messages from the backend
+              }
+          } catch (err) {
+              setError(err.message); // Set error state if the fetch fails
+          } finally {
+              setLoading(false); // Stop loading regardless of success or failure
+          }
+      };
+      fetchUsername();
+    }, []); // Empty dependency array means this runs once on mount
+
+    // Render loading or error message if applicable
+    if (loading) {
+        return <div>Loading...</div>;
+    }
+
+    if (error) {
+        return <div>Error: {error}</div>;
+    }
+
 
 
   
@@ -471,7 +514,8 @@ const [friendName, setFriendName] = useState('');
           )}
             
           
-          <div className="username">UserName</div>
+         <div className="username" style={{ fontSize: '35px' }}>{username}</div>
+
         </div>
 
 
