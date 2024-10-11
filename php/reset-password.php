@@ -19,13 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if ($user) {
         // Update the user's password and clear the token
-        $stmt = $conn->prepare("UPDATE tbdusers SET password = ?, reset_token = NULL, reset_token_expiry = NULL WHERE reset_token = ?");
-        $stmt->bind_param('ss', $new_password, $token);
+        $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
+        $stmt = $conn->prepare("UPDATE users SET password = ?, reset_token = NULL, reset_token_expiry = NULL WHERE reset_token = ?");
+        $stmt->bind_param('ss', $hashed_password, $token);
         $stmt->execute();
-
-        echo "Your password has been reset successfully!";
+        $message = "Your password has been reset successfully! Redirecting to login...";
+        $redirect = true; // Set flag to enable redirection
     } else {
-        echo "The token is invalid or has expired.";
+        $message = "The token is invalid or has expired.";
+        $redirect = false; // Disable redirection if reset fails
     }
 } elseif (isset($_GET['token'])) {
     // Show the password reset form if the token is provided
