@@ -80,10 +80,10 @@
 
 .forgotpass-container .send-btn {
   background-color: #28a745 !important;
-  color: black !important;
+  color: white !important;
   padding: 0.5rem 1rem !important;
   font-size: 1.5rem !important;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif !important;
+  
   border: none !important;
   border-radius: 10px !important;
   cursor: pointer !important;
@@ -96,11 +96,11 @@
 /* Responsive adjustments for 768px and below */
 @media only screen and (max-width: 768px) {
   .forgotpass-container .reset-container {
-    padding: 0 1rem !important;
+    padding: 0 2rem !important;
   }
 
   .forgotpass-container .send-btn {
-    width: 80% !important;
+    width: 100% !important;
   }
 
   .forgotpass-container .close-btn {

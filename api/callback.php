@@ -1,9 +1,11 @@
 <?php
 session_start();
+//$_SESSION['callbacl=k']=10;
+//error_log("Callback.php " . print_r($_SESSION, true));
 
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
-$redirect_uri = 'http://localhost:8000/callback.php';
+$redirect_uri = 'https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/callback.php';
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
 if ($code) {
@@ -33,7 +35,7 @@ if ($code) {
 
     if (isset($token_data['access_token'])) {
         $_SESSION['access_token'] = $token_data['access_token'];
-        header('Location: http://localhost:3000/home'); // Redirect back to React frontend
+        header('Location: https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/#/callback'); // Redirect back to React frontend
         exit();
     } else {
         echo 'Error obtaining access token';

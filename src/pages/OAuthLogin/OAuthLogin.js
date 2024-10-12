@@ -6,7 +6,7 @@ const OAuthLogin = () => {
 
   // Define handleLogin function
   const handleLogin = () => {
-    window.location.href = 'http://localhost:8000/oauth.php'; // Redirect to Spotify OAuth
+    window.location.href = 'https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/oauth.php'; // Redirect to Spotify OAuth
   }
 
   return (

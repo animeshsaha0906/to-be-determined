@@ -6,9 +6,8 @@ import Registration_Page from '../Registration_Page/Sign';
 import ForgotPasswordPage from '../ForgotPassword_Page/Forgot';
 import HomePage from '../Homepage/Homepage';
 import {Settings} from '../Settings/SettingsIdx'
-import Spotify from '../OAuthLogin/OAuthLogin';
-
-
+import OAuthLogin from '../OAuthLogin/OAuthLogin';
+import Callback from '../Callback/Callback';
 
 function App() {
   const navigate = useNavigate();
@@ -55,7 +54,8 @@ export default function AppWrapper() {
         <Route path="/forgot" element={<ForgotPasswordPage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="spotify" element={<Spotify/>}/>
+        <Route path="spotify" element={<OAuthLogin/>}/>
+        <Route path="/callback" element={<Callback/>}/>
       </Routes>
     </Router>
   );

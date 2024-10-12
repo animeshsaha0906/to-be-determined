@@ -8,7 +8,7 @@ const HomePage = () => {
   
   useEffect(() => {
     // Fetch the recently played tracks from the backend
-    fetch('http://localhost:8000/getRecentlyPlayedTracks.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })

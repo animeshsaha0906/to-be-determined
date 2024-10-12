@@ -1,25 +1,94 @@
-
-import React from 'react'; // Import React library
-import './Sign.css'; // Import CSS styles for the component
-import profileIcon from '../../asset/Generic_avatar.png'; // Correct
-import { Link } from 'react-router-dom';
-
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // Import useNavigate hook
+import './Sign.css'; // Import CSS styles
+import profileIcon from '../../asset/Generic_avatar.png'; // Correct path to the profile image
 
 function Sign() {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  });
+
+  const navigate = useNavigate(); // Initialize navigate hook
+
+  // Function to handle form input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  // Function to handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const formData = {
+      name: e.target.name.value,
+      email: e.target.email.value,
+      password: e.target.password.value,
+      confirmPassword: e.target.confirmPassword.value,
+    };
+
+
+
+    try {
+      const response = await fetch('/CSE442/2024-Fall/cse-442l/php/register.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams(formData),
+      });
+
+      const text = await response.text();
+
+      if (text.includes("Registration successful")) {
+        // Show the popup and redirect to login page after "OK"
+        if (window.confirm(text)) {
+          navigate('/login'); // Redirect to login page after the user clicks OK
+        }
+      } else {
+        // Handle other cases like errors
+        alert(text);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+
+
+
+
+   
+      
+
+
+
+
+
+
+
+
+
+  };
+
+
+
+
+
 
   return (
-    <div className="sign-container"> {/* Main container to center the sign-up form */}
-      <div className="sign-box"> {/* Box for the sign-up form */}
-        <div className="profile-icon"> {/* Container for the profile icon */}
-          <img src={profileIcon} alt="Profile Icon" /> {/* Profile image */}
-          {/* Placeholder for the icon if the image fails to load */}
-          <i className="fas fa-user-circle"></i> 
+    <div className="sign-container">
+      <div className="sign-box">
+        <div className="profile-icon">
+          <img src={profileIcon} alt="Profile Icon" />
         </div>
-        <h2>User Registration</h2> {/* Title for the form */}
-        <form onSubmit={handleSubmit}> {/* Attach onSubmit handler to the form */}
-          {/* Input group for name */}
+        <h2>User Registration</h2>
+        <form onSubmit={handleSubmit}>
           <div className="input-group">
-            <label htmlFor="name">Name <span>*</span></label> {/* Name label */}
+            <label htmlFor="name">Name <span>*</span></label>
             <input 
               type="text" 
               id="name" 
@@ -27,11 +96,10 @@ function Sign() {
               value={formData.name} 
               onChange={handleChange} 
               required 
-            /> {/* Name input field */}
+            />
           </div>
-          {/* Input group for email */}
           <div className="input-group">
-            <label htmlFor="email">Email address <span>*</span></label> {/* Email label */}
+            <label htmlFor="email">Email address <span>*</span></label>
             <input 
               type="email" 
               id="email" 
@@ -39,11 +107,10 @@ function Sign() {
               value={formData.email} 
               onChange={handleChange} 
               required 
-            /> {/* Email input field */}
+            />
           </div>
-          {/* Input group for password */}
           <div className="input-group">
-            <label htmlFor="password">Password <span>*</span></label> {/* Password label */}
+            <label htmlFor="password">Password <span>*</span></label>
             <input 
               type="password" 
               id="password" 
@@ -51,11 +118,10 @@ function Sign() {
               value={formData.password} 
               onChange={handleChange} 
               required 
-            /> {/* Password input field */}
+            />
           </div>
-          {/* Input group for confirm password */}
           <div className="input-group">
-            <label htmlFor="confirmPassword">Confirm Password <span>*</span></label> {/* Confirm Password label */}
+            <label htmlFor="confirmPassword">Confirm Password <span>*</span></label>
             <input 
               type="password" 
               id="confirmPassword" 
@@ -63,19 +129,16 @@ function Sign() {
               value={formData.confirmPassword} 
               onChange={handleChange} 
               required 
-            /> {/* Confirm Password input field */}
+            />
           </div>
-          <p className="login-link"> {/* Link to log in if already have an account */}
-            Already have an account? <a href="/login">Log in here</a>
+          <p className="login-link">
+            Already have an account? <a href="https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/#/login">Log in here</a>
           </p>
-          <button type="submit" className="sign-btn">Sign Up</button> {/* Submit button */}
-
+          <button type="submit" className="sign-btn">Sign Up</button>
         </form>
       </div>
     </div>
   );
 }
 
-
-export default Sign; // Export the Sign component for use in other files
-
+export default Sign;
