@@ -18,7 +18,33 @@
 }
 
 
-  
+  /*Setting Error message styff*/
+  .desktop .message {
+    position: absolute; /* Absolute positioning */
+    top: 5px; /* Distance from the top */
+    left: 50%; /* Start the element from the center */
+    transform: translateX(-50%); /* Move the element back by half its width to center it */
+    background-color: #f0f0f0; /* Background color for the message box */
+    padding: 10px 20px; /* Padding inside the message box */
+    border-radius: 5px; /* Rounded corners */
+    z-index: 1000; /* Ensure it's above other elements */
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Add some shadow */
+    font-size: 1vw; /* Adjust font size */
+    color: #333; /* Text color */
+    border: 1px solid #ccc; /* Add a border */
+    width: auto; /* Adjust the width */
+    max-width: 90%; /* Prevent the message from being too wide on small screens */
+    text-align: center; /* Center the text */
+}
+
+  /* Success message styling */
+
+/* Error message styling */
+.message.error {
+  background-color: #f2dede; /* Light red for error */
+  color: #a94442; /* Dark red text for error */
+  border-color: #ebccd1; /* Red border */
+}
 
   
   
