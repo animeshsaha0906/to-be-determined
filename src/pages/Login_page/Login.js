@@ -30,13 +30,19 @@ const Login = () => {
     setSuccess(''); // Reset success message
 
     try {
-      const response = await fetch('http://localhost/php/login.php', { // Adjust PHP file path as needed
+      console.log("Sending login request to PHP with:", email, password);
+      const response = await fetch('/CSE442/2024-Fall/cse-442l/php/login.php', { // Adjust PHP file path as needed
         method: 'POST',
+        credentials: 'include', // Ensure session cookies are included
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ username: email, password: password }), // Convert input data to JSON format and send
       });
+      console.log("Response status:", response.status);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
       const data = await response.json(); // Convert the response to JSON format
 

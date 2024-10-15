@@ -22,7 +22,9 @@ body {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
     text-align: center; /* Center-align all text inside the form box */
     width: 400px; /* Fixed width for the form */
+
     height: 600px;
+
   }
   
 /* Profile icon */
@@ -66,6 +68,7 @@ body {
   }
   
   /* Red asterisk (*) for required fields */
+
   .input-group span {
     color: red; /* Red color for the asterisk */
   }
@@ -95,4 +98,5 @@ body {
   
   .sign-btn:hover {
     background-color: #45a049; /* Darker green on hover */
+
   }
