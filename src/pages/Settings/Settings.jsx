@@ -557,7 +557,7 @@ const [friendName, setFriendName] = useState('');
           <div className="spotifyBox">
             <div className="spotifyCustomLogo">
               
-                <div className="ellipse" />
+          
                 <img className="spotifyLogoPic" alt="Spotifylogo" src={spotifylogo1} />
               
 
