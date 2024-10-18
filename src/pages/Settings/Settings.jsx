@@ -431,7 +431,7 @@ const handleUploadPhoto = () => {
         <div className="spotify-tab">
           <div className="spotifyBox">
             <div className="spotifyCustomLogo">
-              <div className="ellipse" />
+            
               <img className="spotifyLogoPic" alt="Spotifylogo" src={spotifylogo1} />
             </div>
 
