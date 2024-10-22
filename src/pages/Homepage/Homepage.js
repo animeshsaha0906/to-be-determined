@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import profileImage from './Generic_avatar.png'; // Import your profile image
+import settingsIcon from './settingsIcon.png';
 
 const HomePage = () => {
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
@@ -54,14 +56,19 @@ const HomePage = () => {
           <h1 style={styles.title}>Your Library</h1>
         </div>
         <div style={styles.rightHeader}>
-          {/* Placeholder buttons */}
-          <button style={styles.iconButton}>🔍</button>
-          <button style={styles.iconButton} onClick={() => navigate('/settings')} >👤</button>
-          <button style={styles.iconButton}>📤</button>
+          {/* Profile image button */}
+          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+            <img src={profileImage} alt="Profile" style={styles.profileImage} />
+          </button>
+          <button style={styles.iconButton} onClick={() => navigate('/settings')}>
+            <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
+          </button>
+          
         </div>
+
       </div>
       
-      <h2 style={styles.subtitle}>Recently Played Playlists</h2>
+      <h2 style={styles.subtitle}>Recently Played Tracks</h2>
 
       <div style={styles.playlistContainer}>
         {recentlyPlayed && recentlyPlayed.length > 0 ? (
