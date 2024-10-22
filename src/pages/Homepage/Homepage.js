@@ -5,6 +5,31 @@ const HomePage = () => {
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
   
   const navigate = useNavigate();
+    {/*Heres all the genres!!!*/}
+  const genres = [
+    { name: 'Pop', value: 'pop' },
+    { name: 'R&B', value: 'r-n-b' },
+    { name: 'Disney', value: 'disney' },
+    { name: 'Broadway', value: 'show-tunes' },
+    { name: 'J-Pop', value: 'j-pop' },
+    { name: 'Hip-Hop', value: 'hip-hop' },
+    { name: 'Sleep', value: 'sleep' },
+    { name: 'Folk', value: 'folk' },
+    { name: 'K-Pop', value: 'k-pop' },
+    { name: 'Country', value: 'country' },
+    { name: 'Jazz', value: 'jazz' },
+    { name: 'Punk', value: 'punk' },
+    { name: 'Rock', value: 'rock' },
+    { name: 'Latino', value: 'latino' },
+    { name: 'Classical', value: 'classical' },
+    { name: 'Anime', value: 'anime' },
+    // Add more genres as needed
+];
+
+
+
+
+  
   
   useEffect(() => {
     // Fetch the recently played tracks from the backend
@@ -53,6 +78,32 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
+
+
+        <h2 style={styles.subtitle}>Genres</h2>
+
+
+
+<div style={styles.genresContainer}>
+            {genres.map((genre, index) => (
+                <div
+                    key={index}
+                    style={styles.genreCard}
+                    onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                    onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                    onClick={() => navigate('/playlist', { state: { genreValue: genre.value, genreName: genre.name } })}
+                >
+                    <h3 style={styles.genreCardTitle}>{genre.name}</h3>
+                </div>
+            ))}
+        </div>
+
+
+
+
+
+
+        
     </div>
   );
 };
@@ -64,6 +115,37 @@ const styles = {
     height: '100vh',
     fontFamily: 'Arial, sans-serif',
   },
+    genresContainer: {
+    display: 'flex',
+    flexDirection: 'row', // Horizontal layout
+    overflowX: 'auto', // Allow horizontal scrolling
+    gap: '20px', // Space between cards
+    marginTop: '20px',
+    padding: '10px', // Add some padding if needed
+    width: '100%', // Make sure the container takes full width
+    whiteSpace: 'nowrap', // Prevent wrapping
+},
+genreCard: {
+    width: '200px',
+    height: '100px',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#D9D9D9',
+    borderRadius: '8px',
+    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+    cursor: 'pointer',
+    transition: 'transform 0.2s ease',
+    flexShrink: 0, // Prevent cards from shrinking
+},
+genreCardHover: {
+    transform: 'scale(1.05)',
+},
+genreCardTitle: {
+    fontSize: '25px',
+    color: '#333',
+    textAlign: 'center',
+},
   headerContainer: {
     display: 'flex',
     justifyContent: 'space-between',

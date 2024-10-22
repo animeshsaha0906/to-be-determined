@@ -8,6 +8,7 @@ import HomePage from '../Homepage/Homepage';
 import {Settings} from '../Settings/SettingsIdx'
 import OAuthLogin from '../OAuthLogin/OAuthLogin';
 import Callback from '../Callback/Callback';
+import Playlist from '../Playlist/playlist';
 
 function App() {
   const navigate = useNavigate();
@@ -56,6 +57,7 @@ export default function AppWrapper() {
         <Route path="/settings" element={<Settings />} />
         <Route path="spotify" element={<OAuthLogin/>}/>
         <Route path="/callback" element={<Callback/>}/>
+        <Route path="/playlist" element={<Playlist/>}/>
       </Routes>
     </Router>
   );
