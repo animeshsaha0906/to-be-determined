@@ -1,13 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import profileImage from './Generic_avatar.png'; // Import your profile image
-import settingsIcon from './settingsIcon.png';
+import profileImage from './Generic_avatar.png'; // Import profile image
+import linkImage from './link.png'; // Import link image
 
 const HomePage = () => {
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
-  
+  const [mood, setMood] = useState('happy'); // Track selected mood
+  const [moodPlaylist, setMoodPlaylist] = useState(null); // Store generated playlist
+  const [showPlaylistOverlay, setShowPlaylistOverlay] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false); // Overlay for top artists
+  const [topArtistsContent, setTopArtistsContent] = useState('');
+  const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
+  const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); // Store profile link
+
   const navigate = useNavigate();
-    {/*Heres all the genres!!!*/}
+
   const genres = [
     { name: 'Pop', value: 'pop' },
     { name: 'R&B', value: 'r-n-b' },
@@ -28,26 +35,122 @@ const HomePage = () => {
     // Add more genres as needed
 ];
 
+const savePlaylistToTBD = async () => {
+  try {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        tracks: moodPlaylist.map(track => track.uri), // Send the track URIs
+      }),
+    });
 
+    const result = await response.json();
+    if (result.message) {
+      alert(result.message);
+    } else {
+      alert('Failed to save the playlist.');
+    }
+  } catch (error) {
+    console.error('Error saving playlist:', error);
+    alert('An error occurred while saving the playlist.');
+  }
+};
 
-
-  
-  
   useEffect(() => {
-    // Fetch the recently played tracks from the backend
-    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
-      credentials: 'include', // Ensure session cookies are included
+      credentials: 'include',
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data && data.items) {
-        setRecentlyPlayed(data.items);
-        localStorage.setItem('recentlyPlayed', JSON.stringify(data.items)); // Store locally for caching
-      }
-    })
-    .catch(err => console.error('Error fetching recently played tracks:', err));
+      .then((response) => response.json())
+      .then((data) => {
+        if (data && data.items) {
+          setRecentlyPlayed(data.items);
+          localStorage.setItem('recentlyPlayed', JSON.stringify(data.items));
+        }
+      })
+      .catch((err) => console.error('Error fetching recently played tracks:', err));
   }, []);
+
+
+  const handleMoodChange = (e) => setMood(e.target.value);
+
+  const generatePlaylist = () => {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/generateMoodPlaylist.php?mood=${mood}`, {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.tracks) {
+          setMoodPlaylist(data.tracks); // Store the list of tracks
+        } else {
+          console.error('No tracks found in the playlist.');
+        }
+      })
+      .catch((err) => console.error('Error generating playlist:', err));
+  };
+
+  const savePlaylistToSpotify = () => {
+    const trackUris = moodPlaylist.map((track) => track.uri); // Collect all track URIs
+
+    console.log('Collected Track URIs:', trackUris); // Log the URIs to debug
+
+    if (trackUris.length === 0) {
+      alert('No tracks found to save.');
+      return;
+    }
+
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/savePlaylist.php', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tracks: trackUris }),
+    })
+      .then((response) => response.json())
+      .then((data) => alert(data.message || 'Playlist saved!'))
+      .catch((err) => console.error('Error saving playlist:', err));
+  };
+  const openPlaylistOverlay = () => setShowPlaylistOverlay(true);
+  const closePlaylistOverlay = () => setShowPlaylistOverlay(false);
+
+  const handleShowOverlay = () => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/topArtists.php', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.text())
+      .then((data) => {
+        setTopArtistsContent(data);
+        setShowOverlay(true);
+      })
+      .catch((err) => console.error('Error fetching top artists:', err));
+  };
+
+  const savePlaylist=()=>{
+    savePlaylistToSpotify();
+    savePlaylistToTBD();
+  }
+
+  const handleShowShareOverlay = () => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/profile.php', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data && data.profileLink) {
+          setSpotifyProfileLink(data.profileLink);
+          setShowShareOverlay(true);
+        }
+      })
+      .catch((err) => console.error('Error fetching Spotify profile link:', err));
+  };
+
+  const handleCloseOverlay = () => setShowOverlay(false);
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
 
   return (
     <div style={styles.container}>
@@ -56,28 +159,25 @@ const HomePage = () => {
           <h1 style={styles.title}>Your Library</h1>
         </div>
         <div style={styles.rightHeader}>
-          {/* Profile image button */}
-          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
-            <img src={profileImage} alt="Profile" style={styles.profileImage} />
-          </button>
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
-            <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
+            <img src={profileImage} alt="Profile" style={styles.iconImage} />
           </button>
-          
+          {/* Share Profile Button (using link.png instead of emoji) */}
+          <button style={styles.iconButton} onClick={handleShowShareOverlay}>
+            <img src={linkImage} alt="Share Link" style={styles.iconImage} />
+          </button>
         </div>
-
       </div>
-      
+  
       <h2 style={styles.subtitle}>Recently Played Tracks</h2>
-
       <div style={styles.playlistContainer}>
-        {recentlyPlayed && recentlyPlayed.length > 0 ? (
-          recentlyPlayed.map(item => (
+        {recentlyPlayed.length > 0 ? (
+          recentlyPlayed.map((item) => (
             <div key={item.track.id} style={styles.playlistCard}>
               <a href={item.track.external_urls.spotify} target="_blank" rel="noopener noreferrer">
                 <img src={item.track.album.images[0].url} alt={item.track.name} style={styles.playlistImage} />
                 <p style={styles.trackTitle}>{item.track.name}</p>
-                <p style={styles.artistName}>{item.track.artists.map(artist => artist.name).join(', ')}</p>
+                <p style={styles.artistName}>{item.track.artists.map((artist) => artist.name).join(', ')}</p>
               </a>
             </div>
           ))
@@ -85,35 +185,108 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
-
-
-        <h2 style={styles.subtitle}>Genres</h2>
-
-
-
-<div style={styles.genresContainer}>
-            {genres.map((genre, index) => (
-                <div
-                    key={index}
-                    style={styles.genreCard}
-                    onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                    onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                    onClick={() => navigate('/playlist', { state: { genreValue: genre.value, genreName: genre.name } })}
-                >
-                    <h3 style={styles.genreCardTitle}>{genre.name}</h3>
-                </div>
-            ))}
+      <h2 style={styles.subtitle}>genres</h2>
+      <div style={styles.genresContainer}>
+        {genres.map((genre, index) => (
+          <div
+            key={index}
+            style={styles.genreCard}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+            onClick={() => navigate('/playlist', { state: { genreValue: genre.value, genreName: genre.name } })}
+          >
+            <h3 style={styles.genreCardTitle}>{genre.name}</h3>
+          </div>
+        ))}
+      </div>
+  
+      <button style={styles.overlayButton} onClick={handleShowOverlay}>
+        Show Top Artists
+      </button>
+  
+      {showOverlay && (
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={handleCloseOverlay}>
+              Close
+            </button>
+            <div dangerouslySetInnerHTML={{ __html: topArtistsContent }} />
+          </div>
         </div>
-
-
-
-
-
-
-        
+      )}
+  
+      {showShareOverlay && (
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={handleCloseShareOverlay}>
+              Close
+            </button>
+            <p>Your Spotify Profile Link:</p>
+            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer">
+              {spotifyProfileLink}
+            </a>
+          </div>
+        </div>
+      )}
+  
+      <div style={styles.moodSelector}>
+        <label htmlFor="mood" style={styles.moodLabel}>
+          Select Mood:{' '}
+        </label>
+        <select id="mood" value={mood} onChange={handleMoodChange} style={styles.moodDropdown}>
+          <option value="happy">Happy</option>
+          <option value="sad">Sad</option>
+          <option value="energetic">Energetic</option>
+          <option value="chill">Chill</option>
+        </select>
+        <button style={styles.overlayButton} onClick={generatePlaylist}>
+          Generate Playlist
+        </button>
+      </div>
+  
+      {moodPlaylist && (
+        <div>
+          <button style={styles.overlayButton} onClick={openPlaylistOverlay}>
+            Preview Playlist
+          </button>
+        </div>
+      )}
+  
+      {showPlaylistOverlay && moodPlaylist && (
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={closePlaylistOverlay}>
+              Close
+            </button>
+            <h3>Your Generated Playlist</h3>
+            {moodPlaylist.map((track) => (
+              <div key={track.id} style={styles.playlistCard}>
+                {/* Clickable link to the track on Spotify */}
+                <a
+                  href={track.external_urls.spotify}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={styles.trackLink}
+                >
+                  <img src={track.album.images[0].url} alt={track.name} style={styles.playlistImage} />
+                  <div>
+                    <p style={styles.trackTitle}>{track.name}</p>
+                    <p style={styles.artistName}>
+                      {track.artists.map((artist) => artist.name).join(', ')}
+                    </p>
+                  </div>
+                </a>
+              </div>
+            ))}
+            <button style={styles.overlayButton} onClick={savePlaylist}>
+              Save to Spotify
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
-};
+}  
 
 const styles = {
   container: {
@@ -122,7 +295,7 @@ const styles = {
     height: '100vh',
     fontFamily: 'Arial, sans-serif',
   },
-    genresContainer: {
+  genresContainer: {
     display: 'flex',
     flexDirection: 'row', // Horizontal layout
     overflowX: 'auto', // Allow horizontal scrolling
@@ -153,6 +326,43 @@ genreCardTitle: {
     color: '#333',
     textAlign: 'center',
 },
+  moodSelector: {
+    marginTop: '20px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+  },
+  moodLabel: {
+    fontSize: '1.2em',
+    fontWeight: 'bold',
+  },
+  moodDropdown: {
+    padding: '10px 15px',
+    fontSize: '1.1em',
+    borderRadius: '10px',
+    border: '1px solid #4CAF50',
+    backgroundColor: '#fff',
+    color: '#333',
+    cursor: 'pointer',
+    transition: 'border-color 0.3s ease',
+  },
+  moodDropdownHover: {
+    borderColor: '#388E3C',
+  },
+  overlayButton: {
+    marginTop: '20px',
+    padding: '10px 20px',
+    fontSize: '1.2em',
+    cursor: 'pointer',
+    backgroundColor: '#4CAF50',
+    color: 'white',
+    border: 'none',
+    borderRadius: '5px',
+    transition: 'background-color 0.3s ease',
+  },
+  overlayButtonHover: {
+    backgroundColor: '#388E3C',
+  },
   headerContainer: {
     display: 'flex',
     justifyContent: 'space-between',
@@ -170,21 +380,16 @@ genreCardTitle: {
     fontSize: '2.5em',
     fontWeight: 'bold',
   },
-  iconButton: {
-    backgroundColor: 'transparent',
-    border: 'none',
-    fontSize: '1.5em',
-    cursor: 'pointer',
-  },
   subtitle: {
     fontSize: '1.5em',
     fontWeight: 'bold',
     marginTop: '20px',
   },
   playlistContainer: {
-    display: 'flex', // Flexbox for horizontal layout
-    overflowX: 'scroll', // Horizontal scroll
-    gap: '20px', // Gap between items
+    display: 'flex',
+    flexDirection: 'row', // Change this to 'row' for horizontal layout
+    overflowX: 'auto', // Enable horizontal scrolling
+    gap: '20px',
     padding: '10px 0',
     marginTop: '20px',
   },
@@ -206,7 +411,60 @@ genreCardTitle: {
   },
   artistName: {
     color: 'gray',
+    margin: 0,
   },
+  overlayButton: {
+    marginTop: '20px',
+    padding: '10px 20px',
+    fontSize: '1.2em',
+    cursor: 'pointer',
+    backgroundColor: '#4CAF50',
+    color: 'white',
+    border: 'none',
+    borderRadius: '5px',
+  },
+  overlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+  overlayContent: {
+    backgroundColor: 'white',
+    padding: '20px',
+    borderRadius: '10px',
+    width: '80%',
+    maxHeight: '80%',
+    overflowY: 'auto',
+  },
+  closeButton: {
+    backgroundColor: '#f44336',
+    color: 'white',
+    border: 'none',
+    padding: '10px',
+    cursor: 'pointer',
+    fontSize: '1em',
+    borderRadius: '5px',
+  },
+  iconButton: {
+    backgroundColor: 'transparent',
+    border: 'none',
+    fontSize: '1.5em',
+    cursor: 'pointer',
+  },
+  iconImage: {
+    width: '55px',
+    height: '55px',
+    borderRadius: '50%',
+    objectFit: 'cover',
+  },
+  moodSelector: { marginTop: '20px' },
 };
 
 export default HomePage;
