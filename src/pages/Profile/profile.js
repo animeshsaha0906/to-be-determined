@@ -73,23 +73,18 @@ const Profile = () => {
 
   // Fetch playlists on mount (updated to not use recently played tracks)
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateRecommendedPlaylist.php', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Ensure session cookies are included
+    // Fetch the user's playlists from the server
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUserPlaylists.php', {
+      method: 'GET',
+      credentials: 'include',
     })
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          setPlaylists(data.recommendedTrackUris); // Set playlist URIs
-        } else {
-          console.error('Error fetching playlists:', data.message);
-        }
+      .then((response) => response.json())
+      .then((data) => {
+        setPlaylists(data);
       })
-      .catch(error => console.error('Error fetching playlists:', error));
+      .catch((error) => console.error('Error fetching playlists:', error));
   }, []);
+
 
   return (
     <div className="profile-container">
@@ -116,18 +111,31 @@ const Profile = () => {
 
         {/* Playlist Section */}
         <div className="playlist-container" id="playlistContainer">
-          {playlists.length > 0 ? (
-            playlists.map((trackUri, index) => (
-              <div key={index} className="playlist-item">
-                <a href={`https://open.spotify.com/playlist/${trackUri.split(':').pop()}`} target="_blank" rel="noopener noreferrer">
-                  Playlist {index + 1}
+  {playlists.length > 0 ? (
+    playlists.map((playlist, index) => (
+      <div key={index} className="playlist-item">
+        <h3>{playlist.playlist_name}</h3>
+        <p>Playlist ID: {playlist.playlist_id}</p>
+        <p>Tracks:</p>
+        <ul>
+          {typeof playlist.track_uris === 'string' ? (
+            playlist.track_uris.split(';').map((uri, index) => (
+              <li key={index}>
+                <a href={`https://open.spotify.com/track/${uri.split(':').pop()}`} target="_blank" rel="noopener noreferrer">
+                  Track {index + 1}
                 </a>
-              </div>
+              </li>
             ))
           ) : (
-            <p>No playlists available</p>
+            <li>No tracks found.</li>
           )}
-        </div>
+        </ul>
+      </div>
+    ))
+  ) : (
+    <p>No playlists available</p>
+  )}
+</div>
       </div>
     </div>
   );
