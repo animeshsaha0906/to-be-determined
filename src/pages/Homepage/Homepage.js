@@ -35,6 +35,29 @@ const HomePage = () => {
     // Add more genres as needed
 ];
 
+const savePlaylistToTBD = async () => {
+  try {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        tracks: moodPlaylist.map(track => track.uri), // Send the track URIs
+      }),
+    });
+
+    const result = await response.json();
+    if (result.message) {
+      alert(result.message);
+    } else {
+      alert('Failed to save the playlist.');
+    }
+  } catch (error) {
+    console.error('Error saving playlist:', error);
+    alert('An error occurred while saving the playlist.');
+  }
+};
 
   useEffect(() => {
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
@@ -70,7 +93,7 @@ const HomePage = () => {
       .catch((err) => console.error('Error generating playlist:', err));
   };
 
-  const savePlaylist = () => {
+  const savePlaylistToSpotify = () => {
     const trackUris = moodPlaylist.map((track) => track.uri); // Collect all track URIs
 
     console.log('Collected Track URIs:', trackUris); // Log the URIs to debug
@@ -105,6 +128,11 @@ const HomePage = () => {
       })
       .catch((err) => console.error('Error fetching top artists:', err));
   };
+
+  const savePlaylist=()=>{
+    savePlaylistToSpotify();
+    savePlaylistToTBD();
+  }
 
   const handleShowShareOverlay = () => {
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/profile.php', {
