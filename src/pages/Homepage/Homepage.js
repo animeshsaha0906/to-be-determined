@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import profileImage from './Generic_avatar.png'; // Import your profile image
-import settingsIcon from './settingsIcon.png';
-
+import profileImage from './Generic_avatar.png'; // Import profile image
+import linkImage from './link.png'; // Import link image
 
 const HomePage = () => {
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
-  const [myPlaylist, setMyPlaylist] = useState([]);
-  const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
+  const [mood, setMood] = useState('happy'); // Track selected mood
+  const [moodPlaylist, setMoodPlaylist] = useState(null); // Store generated playlist
+  const [showPlaylistOverlay, setShowPlaylistOverlay] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false); // Overlay for top artists
+  const [topArtistsContent, setTopArtistsContent] = useState('');
+  const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
+  const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); // Store profile link
+
   const navigate = useNavigate();
-  
+
   const genres = [
     { name: 'Pop', value: 'pop' },
     { name: 'R&B', value: 'r-n-b' },
@@ -27,113 +32,97 @@ const HomePage = () => {
     { name: 'Latino', value: 'latino' },
     { name: 'Classical', value: 'classical' },
     { name: 'Anime', value: 'anime' },
-  ];
+    // Add more genres as needed
+];
+
 
   useEffect(() => {
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include',
     })
-      .then(response => response.json())
-      .then(data => {
+      .then((response) => response.json())
+      .then((data) => {
         if (data && data.items) {
           setRecentlyPlayed(data.items);
           localStorage.setItem('recentlyPlayed', JSON.stringify(data.items));
         }
       })
-      .catch(err => console.error('Error fetching recently played tracks:', err));
+      .catch((err) => console.error('Error fetching recently played tracks:', err));
   }, []);
 
-  useEffect(() => {
-    const storedPlaylist = localStorage.getItem('myPlaylist');
-    if (storedPlaylist) {
-      setMyPlaylist(JSON.parse(storedPlaylist));
-    }
-  }, []);
 
-  useEffect(() => {
-    localStorage.setItem('myPlaylist', JSON.stringify(myPlaylist));
-  }, [myPlaylist]);
+  const handleMoodChange = (e) => setMood(e.target.value);
 
-  useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+  const generatePlaylist = () => {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/generateMoodPlaylist.php?mood=${mood}`, {
       method: 'GET',
       credentials: 'include',
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data && data.items) {
-        setRecentlyPlayed(data.items);
-        localStorage.setItem('recentlyPlayed', JSON.stringify(data.items));
-      }
-    })
-    .catch(err => console.error('Error fetching recently played tracks:', err));
-  }, []);
-
-  const handleGeneratePlaylist = async () => {
-    const data = {
-      recentlyPlayed: recentlyPlayed.map(item => item.track.id),
-    };
-
-    try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateRecommendedPlaylist.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify(data),
-      });
-
-      const responseData = await response.json();
-
-      if (responseData.success && responseData.recommendedTrackUris) {
-        setRecommendedTrackUris(responseData.recommendedTrackUris);
-        alert('Yay! TBD has just made recommendations for you!');
-      } else {
-        alert('Oops! Failed to generate recommended playlist.');
-      }
-    } catch (err) {
-      console.error('Error generating recommended playlist:', err);
-    }
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.tracks) {
+          setMoodPlaylist(data.tracks); // Store the list of tracks
+        } else {
+          console.error('No tracks found in the playlist.');
+        }
+      })
+      .catch((err) => console.error('Error generating playlist:', err));
   };
 
-  const handleSendPlaylistToSpotify = () => {
-    if (recommendedTrackUris.length === 0) {
-      alert('No tracks available to export. Generate the playlist first.');
+  const savePlaylist = () => {
+    const trackUris = moodPlaylist.map((track) => track.uri); // Collect all track URIs
+
+    console.log('Collected Track URIs:', trackUris); // Log the URIs to debug
+
+    if (trackUris.length === 0) {
+      alert('No tracks found to save.');
       return;
     }
 
-    const playlistName = 'Recommended by TBD';
-
-    const data = {
-      trackUris: recommendedTrackUris,
-      playlistName: playlistName,
-    };
-
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/sendPlaylistToSpotify.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/savePlaylist.php', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       credentials: 'include',
-      body: JSON.stringify(data),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tracks: trackUris }),
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        alert(`Playlist '${playlistName}' created and added to Spotify!`);
-      } else {
-        alert(`Error: ${data.message}`);
-      }
+      .then((response) => response.json())
+      .then((data) => alert(data.message || 'Playlist saved!'))
+      .catch((err) => console.error('Error saving playlist:', err));
+  };
+  const openPlaylistOverlay = () => setShowPlaylistOverlay(true);
+  const closePlaylistOverlay = () => setShowPlaylistOverlay(false);
+
+  const handleShowOverlay = () => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/topArtists.php', {
+      method: 'GET',
+      credentials: 'include',
     })
-    .catch(err => console.error('Error sending playlist to Spotify:', err));
+      .then((response) => response.text())
+      .then((data) => {
+        setTopArtistsContent(data);
+        setShowOverlay(true);
+      })
+      .catch((err) => console.error('Error fetching top artists:', err));
   };
 
-  const handleDeleteFromMyPlaylist = (index) => {
-    const updatedPlaylist = myPlaylist.filter((_, i) => i !== index);
-    setMyPlaylist(updatedPlaylist);
+  const handleShowShareOverlay = () => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/profile.php', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data && data.profileLink) {
+          setSpotifyProfileLink(data.profileLink);
+          setShowShareOverlay(true);
+        }
+      })
+      .catch((err) => console.error('Error fetching Spotify profile link:', err));
   };
+
+  const handleCloseOverlay = () => setShowOverlay(false);
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
 
   return (
     <div style={styles.container}>
@@ -142,25 +131,25 @@ const HomePage = () => {
           <h1 style={styles.title}>Your Library</h1>
         </div>
         <div style={styles.rightHeader}>
-          {/* Profile image button */}
-          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
-            <img src={profileImage} alt="Profile" style={styles.profileImage} />
-          </button>
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
-            <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
+            <img src={profileImage} alt="Profile" style={styles.iconImage} />
+          </button>
+          {/* Share Profile Button (using link.png instead of emoji) */}
+          <button style={styles.iconButton} onClick={handleShowShareOverlay}>
+            <img src={linkImage} alt="Share Link" style={styles.iconImage} />
           </button>
         </div>
       </div>
-      
+  
       <h2 style={styles.subtitle}>Recently Played Tracks</h2>
       <div style={styles.playlistContainer}>
-        {recentlyPlayed && recentlyPlayed.length > 0 ? (
-          recentlyPlayed.map(item => (
+        {recentlyPlayed.length > 0 ? (
+          recentlyPlayed.map((item) => (
             <div key={item.track.id} style={styles.playlistCard}>
               <a href={item.track.external_urls.spotify} target="_blank" rel="noopener noreferrer">
                 <img src={item.track.album.images[0].url} alt={item.track.name} style={styles.playlistImage} />
                 <p style={styles.trackTitle}>{item.track.name}</p>
-                <p style={styles.artistName}>{item.track.artists.map(artist => artist.name).join(', ')}</p>
+                <p style={styles.artistName}>{item.track.artists.map((artist) => artist.name).join(', ')}</p>
               </a>
             </div>
           ))
@@ -168,15 +157,14 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
-  
-      <h2 style={styles.subtitle}>Genres</h2>
+      <h2 style={styles.subtitle}>genres</h2>
       <div style={styles.genresContainer}>
         {genres.map((genre, index) => (
           <div
             key={index}
             style={styles.genreCard}
-            onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
             onClick={() => navigate('/playlist', { state: { genreValue: genre.value, genreName: genre.name } })}
           >
             <h3 style={styles.genreCardTitle}>{genre.name}</h3>
@@ -184,39 +172,94 @@ const HomePage = () => {
         ))}
       </div>
   
-      {/* Generate Playlist Section */}
-      <div style={styles.buttonContainer}>
-        <button style={styles.generateButton} onClick={handleGeneratePlaylist}>
-          Recommendations
-        </button>
-        <button style={styles.exportButton} onClick={handleSendPlaylistToSpotify}>
-          Create Playlist
+      <button style={styles.overlayButton} onClick={handleShowOverlay}>
+        Show Top Artists
+      </button>
+  
+      {showOverlay && (
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={handleCloseOverlay}>
+              Close
+            </button>
+            <div dangerouslySetInnerHTML={{ __html: topArtistsContent }} />
+          </div>
+        </div>
+      )}
+  
+      {showShareOverlay && (
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={handleCloseShareOverlay}>
+              Close
+            </button>
+            <p>Your Spotify Profile Link:</p>
+            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer">
+              {spotifyProfileLink}
+            </a>
+          </div>
+        </div>
+      )}
+  
+      <div style={styles.moodSelector}>
+        <label htmlFor="mood" style={styles.moodLabel}>
+          Select Mood:{' '}
+        </label>
+        <select id="mood" value={mood} onChange={handleMoodChange} style={styles.moodDropdown}>
+          <option value="happy">Happy</option>
+          <option value="sad">Sad</option>
+          <option value="energetic">Energetic</option>
+          <option value="chill">Chill</option>
+        </select>
+        <button style={styles.overlayButton} onClick={generatePlaylist}>
+          Generate Playlist
         </button>
       </div>
   
-      <h2 style={styles.subtitle}>My Playlist</h2>
-      <div style={styles.myPlaylistContainer}>
-        {myPlaylist.length > 0 ? (
-          myPlaylist.map((item, index) => (
-            <div key={index} style={styles.playlistItem}>
-              <div style={styles.playlistTitleContainer}>
-                <button 
-                  style={styles.deleteButton} 
-                  onClick={() => handleDeleteFromMyPlaylist(index)}
+      {moodPlaylist && (
+        <div>
+          <button style={styles.overlayButton} onClick={openPlaylistOverlay}>
+            Preview Playlist
+          </button>
+        </div>
+      )}
+  
+      {showPlaylistOverlay && moodPlaylist && (
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={closePlaylistOverlay}>
+              Close
+            </button>
+            <h3>Your Generated Playlist</h3>
+            {moodPlaylist.map((track) => (
+              <div key={track.id} style={styles.playlistCard}>
+                {/* Clickable link to the track on Spotify */}
+                <a
+                  href={track.external_urls.spotify}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={styles.trackLink}
                 >
-                  Delete
-                </button>
+                  <img src={track.album.images[0].url} alt={track.name} style={styles.playlistImage} />
+                  <div>
+                    <p style={styles.trackTitle}>{track.name}</p>
+                    <p style={styles.artistName}>
+                      {track.artists.map((artist) => artist.name).join(', ')}
+                    </p>
+                  </div>
+                </a>
               </div>
-              <div dangerouslySetInnerHTML={{ __html: item }} style={styles.playlistContent} />
-            </div>
-          ))
-        ) : (
-          <p>No playlists saved yet.</p>
-        )}
-      </div>
+            ))}
+            <button style={styles.overlayButton} onClick={savePlaylist}>
+              Save to Spotify
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
-}
+}  
+
 const styles = {
   container: {
     padding: '20px',
@@ -224,7 +267,7 @@ const styles = {
     height: '100vh',
     fontFamily: 'Arial, sans-serif',
   },
-    genresContainer: {
+  genresContainer: {
     display: 'flex',
     flexDirection: 'row', // Horizontal layout
     overflowX: 'auto', // Allow horizontal scrolling
@@ -255,6 +298,43 @@ genreCardTitle: {
     color: '#333',
     textAlign: 'center',
 },
+  moodSelector: {
+    marginTop: '20px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+  },
+  moodLabel: {
+    fontSize: '1.2em',
+    fontWeight: 'bold',
+  },
+  moodDropdown: {
+    padding: '10px 15px',
+    fontSize: '1.1em',
+    borderRadius: '10px',
+    border: '1px solid #4CAF50',
+    backgroundColor: '#fff',
+    color: '#333',
+    cursor: 'pointer',
+    transition: 'border-color 0.3s ease',
+  },
+  moodDropdownHover: {
+    borderColor: '#388E3C',
+  },
+  overlayButton: {
+    marginTop: '20px',
+    padding: '10px 20px',
+    fontSize: '1.2em',
+    cursor: 'pointer',
+    backgroundColor: '#4CAF50',
+    color: 'white',
+    border: 'none',
+    borderRadius: '5px',
+    transition: 'background-color 0.3s ease',
+  },
+  overlayButtonHover: {
+    backgroundColor: '#388E3C',
+  },
   headerContainer: {
     display: 'flex',
     justifyContent: 'space-between',
@@ -272,21 +352,16 @@ genreCardTitle: {
     fontSize: '2.5em',
     fontWeight: 'bold',
   },
-  iconButton: {
-    backgroundColor: 'transparent',
-    border: 'none',
-    fontSize: '1.5em',
-    cursor: 'pointer',
-  },
   subtitle: {
     fontSize: '1.5em',
     fontWeight: 'bold',
     marginTop: '20px',
   },
   playlistContainer: {
-    display: 'flex', // Flexbox for horizontal layout
-    overflowX: 'scroll', // Horizontal scroll
-    gap: '20px', // Gap between items
+    display: 'flex',
+    flexDirection: 'row', // Change this to 'row' for horizontal layout
+    overflowX: 'auto', // Enable horizontal scrolling
+    gap: '20px',
     padding: '10px 0',
     marginTop: '20px',
   },
@@ -308,17 +383,7 @@ genreCardTitle: {
   },
   artistName: {
     color: 'gray',
-  },
-  profileImage: {
-    width: '50px', // Adjust to desired size
-    height: '50px', // Adjust to desired size
-    objectFit: 'cover', // Ensures the image maintains its aspect ratio
-    borderRadius: '50%', // Makes the profile image round
-  },
-  settingsImage: {
-    width: '50px', // Match this size with profileImage
-    height: '50px', // Match this size with profileImage
-    objectFit: 'cover', // Adjust as needed to fit the icon properly
+    margin: 0,
   },
   overlayButton: {
     marginTop: '20px',
@@ -329,21 +394,6 @@ genreCardTitle: {
     color: 'white',
     border: 'none',
     borderRadius: '5px',
-  },
-  dropdown: {
-    marginTop: '10px',
-    backgroundColor: 'white',
-    boxShadow: '0px 4px 8px rgba(0,0,0,0.1)',
-    borderRadius: '5px',
-    width: '200px',
-  },
-  dropdownItem: {
-    padding: '10px',
-    width: '100%',
-    textAlign: 'left',
-    backgroundColor: 'white',
-    border: 'none',
-    cursor: 'pointer',
   },
   overlay: {
     position: 'fixed',
@@ -374,96 +424,19 @@ genreCardTitle: {
     fontSize: '1em',
     borderRadius: '5px',
   },
-  saveButton: {
-    backgroundColor: '#4CAF50',
-    color: 'white',
+  iconButton: {
+    backgroundColor: 'transparent',
     border: 'none',
-    padding: '10px',
+    fontSize: '1.5em',
     cursor: 'pointer',
-    fontSize: '1em',
-    borderRadius: '5px',
-    marginBottom: '10px',
   },
-  profileImage: {
+  iconImage: {
     width: '55px',
     height: '55px',
     borderRadius: '50%',
     objectFit: 'cover',
-    border: 'none',
   },
-  playlistItem: {
-    backgroundColor: '#fff',
-    borderRadius: '10px',
-    padding: '10px',
-    marginBottom: '10px',
-  },
-  playlistTitleContainer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  playlistTitle: {
-    margin: 0,
-    fontWeight: 'bold',
-  },
-  deleteButton: {
-    backgroundColor: '#f44336',
-    color: 'white',
-    border: 'none',
-    padding: '5px 10px',
-    cursor: 'pointer',
-    borderRadius: '5px',
-    marginLeft: '10px',
-  },
-  playlistContent: {
-    marginTop: '10px',
-  },
-  buttonContainer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: '20px',
-    gap: '20px',
-  },
-  generateButton: {
-    padding: '15px 30px',
-    fontSize: '1.2em',
-    fontWeight: 'bold',
-    color: '#fff',
-    background: 'linear-gradient(135deg, #4CAF50, #66BB6A)',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    boxShadow: '0px 4px 8px rgba(0, 128, 0, 0.4)',
-    transition: 'all 0.3s',
-    flex: 1,
-  },
-  exportButton: {
-    padding: '15px 30px',
-    fontSize: '1.2em',
-    fontWeight: 'bold',
-    color: '#fff',
-    background: 'linear-gradient(135deg, #4CAF50, #66BB6A)',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    boxShadow: '0px 4px 8px rgba(0, 128, 0, 0.4)',
-    transition: 'all 0.3s',
-    flex: 1,
-  },
-  // Media query to center the export button on smaller screens
-  '@media (max-width: 600px)': {
-    buttonContainer: {
-      flexDirection: 'column',
-    },
-    exportButton: {
-      alignSelf: 'center',
-      width: '100%',
-      marginTop: '10px',
-    },
-  },
-
+  moodSelector: { marginTop: '20px' },
 };
-
 
 export default HomePage;
