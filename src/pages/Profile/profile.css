@@ -26,16 +26,16 @@ body {
     margin-bottom: 20px; /* Space between the title and the playlist box */
 }
 
-/* Styling for the profile box */
+/* Remove the profile box styling */
 .profile-box {
-    background-color: #fff; /* White background */
-    border-radius: 10px; /* Rounded corners */
-    padding: 40px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    background-color: #fff;
+    border-radius: 10px;
+    padding:40px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */;
     text-align: center; /* Center-align the content */
     width: 400px; /* Fixed width */
     max-width: 100%;
-    position: relative; /* Needed for positioning gear icon */
+    position:relative;
     margin-bottom: 30px; /* Space between profile and playlist sections */
 }
 
@@ -102,12 +102,12 @@ h2 {
 .playlist-container {
     margin-top: 30px; /* Space above the playlist section */
     padding: 20px;
-    background-color: #fff;
-    border-radius: 10px;
+    background-color: #fff; /* White background */
+    border-radius: 10px; /* Rounded corners */
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
     width: 100%;
     max-width: 400px;
-    overflow-x: auto; /* Allow horizontal scrolling for playlists */
+    overflow-x:auto;
 }
 
 /* Individual playlist item styling */
