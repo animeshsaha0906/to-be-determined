@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/CSE442/2024-Fall/skim243/tbd/static/css/main.11190359.css",
-    "main.js": "/CSE442/2024-Fall/skim243/tbd/static/js/main.c583b31f.js",
+    "main.js": "/CSE442/2024-Fall/skim243/tbd/static/js/main.06fbb65c.js",
     "static/js/453.addf6612.chunk.js": "/CSE442/2024-Fall/skim243/tbd/static/js/453.addf6612.chunk.js",
     "static/media/gear.png": "/CSE442/2024-Fall/skim243/tbd/static/media/gear.2e817c0b0364687f5853.png",
     "static/media/image.png": "/CSE442/2024-Fall/skim243/tbd/static/media/image.d957592dfe7b632de567.png",
@@ -11,11 +11,11 @@
     "static/media/x-sign.png": "/CSE442/2024-Fall/skim243/tbd/static/media/x-sign.afaf0d3a373846fb2636.png",
     "index.html": "/CSE442/2024-Fall/skim243/tbd/index.html",
     "main.11190359.css.map": "/CSE442/2024-Fall/skim243/tbd/static/css/main.11190359.css.map",
-    "main.c583b31f.js.map": "/CSE442/2024-Fall/skim243/tbd/static/js/main.c583b31f.js.map",
+    "main.06fbb65c.js.map": "/CSE442/2024-Fall/skim243/tbd/static/js/main.06fbb65c.js.map",
     "453.addf6612.chunk.js.map": "/CSE442/2024-Fall/skim243/tbd/static/js/453.addf6612.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.11190359.css",
-    "static/js/main.c583b31f.js"
+    "static/js/main.06fbb65c.js"
   ]
 }

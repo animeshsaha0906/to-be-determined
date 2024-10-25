@@ -35,7 +35,7 @@ const HomePage = () => {
     // Add more genres as needed
 ];
 
-const savePlaylistToTBD = async () => {
+const savePlaylist = async () => {
   try {
     const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
       method: 'POST',
@@ -93,31 +93,11 @@ const savePlaylistToTBD = async () => {
       .catch((err) => console.error('Error generating playlist:', err));
   };
 
-  const savePlaylistToSpotify = () => {
-    const trackUris = moodPlaylist.map((track) => track.uri); // Collect all track URIs
-
-    console.log('Collected Track URIs:', trackUris); // Log the URIs to debug
-
-    if (trackUris.length === 0) {
-      alert('No tracks found to save.');
-      return;
-    }
-
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/savePlaylist.php', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tracks: trackUris }),
-    })
-      .then((response) => response.json())
-      .then((data) => alert(data.message || 'Playlist saved!'))
-      .catch((err) => console.error('Error saving playlist:', err));
-  };
   const openPlaylistOverlay = () => setShowPlaylistOverlay(true);
   const closePlaylistOverlay = () => setShowPlaylistOverlay(false);
 
   const handleShowOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/topArtists.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -129,13 +109,9 @@ const savePlaylistToTBD = async () => {
       .catch((err) => console.error('Error fetching top artists:', err));
   };
 
-  const savePlaylist=()=>{
-    savePlaylistToSpotify();
-    savePlaylistToTBD();
-  }
 
   const handleShowShareOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/profile.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profile.php', {
       method: 'GET',
       credentials: 'include',
     })
