@@ -60,6 +60,10 @@ export default function AppWrapper() {
         <Route path="/callback" element={<Callback/>}/>
         <Route path="/profile" element={<Profile/>}/>
         <Route path="/playlist" element={<Playlist/>}/>
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
       </Routes>
     </Router>
   );

@@ -95,4 +95,8 @@ if (isset($playlist['id'])) {
     error_log('Failed to create playlist: ' . $response);
     echo json_encode(['message' => 'Failed to create playlist.', 'error' => $response]);
 }
+<<<<<<< Updated upstream
 ?>
+=======
+?>
+>>>>>>> Stashed changes

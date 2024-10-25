@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import profileImage from './Generic_avatar.png'; // Import profile image
 import linkImage from './link.png'; // Import link image
+<<<<<<< Updated upstream
+=======
+import settingsImage from './gear.png'
+>>>>>>> Stashed changes
 
 const HomePage = () => {
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
@@ -37,7 +41,7 @@ const HomePage = () => {
 
 const savePlaylistToTBD = async () => {
   try {
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/savePlaylistToTBD.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -61,6 +65,8 @@ const savePlaylistToTBD = async () => {
 
   useEffect(() => {
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/getRecentlyPlayedTracks.php', {
+>>>>>>> Stashed changes
       method: 'GET',
       credentials: 'include',
     })
@@ -135,6 +141,7 @@ const savePlaylistToTBD = async () => {
   }
 
   const handleShowShareOverlay = () => {
+<<<<<<< Updated upstream
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/profile.php', {
       method: 'GET',
       credentials: 'include',
@@ -152,6 +159,22 @@ const savePlaylistToTBD = async () => {
   const handleCloseOverlay = () => setShowOverlay(false);
   const handleCloseShareOverlay = () => setShowShareOverlay(false);
 
+=======
+    // Extract the base URL up to the first hash (#) to avoid /home inclusion
+    const baseUrl = window.location.href.split('#')[0]; 
+    
+    // Construct the correct profile URL
+    const profileLink = `${baseUrl}#/profile`;
+  
+    setSpotifyProfileLink(profileLink);
+    setShowShareOverlay(true);
+  };
+  
+  
+  const handleCloseOverlay = () => setShowOverlay(false);
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
+  const [isHovered, setIsHovered] = useState(false);
+>>>>>>> Stashed changes
   return (
     <div style={styles.container}>
       <div style={styles.headerContainer}>
@@ -159,10 +182,19 @@ const savePlaylistToTBD = async () => {
           <h1 style={styles.title}>Your Library</h1>
         </div>
         <div style={styles.rightHeader}>
+<<<<<<< Updated upstream
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
             <img src={profileImage} alt="Profile" style={styles.iconImage} />
           </button>
           {/* Share Profile Button (using link.png instead of emoji) */}
+=======
+        <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+            <img src={profileImage} alt="Profile" style={styles.iconImage} />
+          </button>
+          <button style={styles.iconButton} onClick={() => navigate('/settings')}>
+            <img src={settingsImage} alt="Settings" style={styles.iconImage} />
+          </button>
+>>>>>>> Stashed changes
           <button style={styles.iconButton} onClick={handleShowShareOverlay}>
             <img src={linkImage} alt="Share Link" style={styles.iconImage} />
           </button>
@@ -236,7 +268,11 @@ const savePlaylistToTBD = async () => {
         <select id="mood" value={mood} onChange={handleMoodChange} style={styles.moodDropdown}>
           <option value="happy">Happy</option>
           <option value="sad">Sad</option>
+<<<<<<< Updated upstream
           <option value="energetic">Energetic</option>
+=======
+          <option value="work-out">-Out</option>
+>>>>>>> Stashed changes
           <option value="chill">Chill</option>
         </select>
         <button style={styles.overlayButton} onClick={generatePlaylist}>
@@ -278,9 +314,31 @@ const savePlaylistToTBD = async () => {
                 </a>
               </div>
             ))}
+<<<<<<< Updated upstream
             <button style={styles.overlayButton} onClick={savePlaylist}>
               Save to Spotify
             </button>
+=======
+           <div style={styles.tooltipContainer}>
+         
+  <button
+    style={styles.overlayButton}
+    onMouseEnter={() => setIsHovered(true)}
+    onMouseLeave={() => setIsHovered(false)}
+    onClick={savePlaylist}
+  >
+    Save to Spotify
+  </button>
+  {isHovered && (
+    <div style={styles.tooltip}>
+      This action will import the playlist into your Spotify account and save it to your TDB account.
+    </div>
+  )}
+
+
+</div>
+
+>>>>>>> Stashed changes
           </div>
         </div>
       )}
@@ -465,6 +523,33 @@ genreCardTitle: {
     objectFit: 'cover',
   },
   moodSelector: { marginTop: '20px' },
+<<<<<<< Updated upstream
+=======
+
+  //for hovering 
+  tooltipContainer: {
+    position: 'relative',
+    display: 'inline-block',
+  },
+  tooltip: {
+    position: 'absolute',
+    top: '50%', // Position vertically centered to the button
+    left: '105%', // Position right next to the button
+    transform: 'translateY(-50%)', // Adjust vertically centered
+    backgroundColor: '#333',
+    color: '#fff',
+    padding: '8px 12px',
+    borderRadius: '5px',
+    fontSize: '0.9em',
+    whiteSpace: 'nowrap',
+    zIndex: 1000,
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)', // Add shadow for visibility
+    
+    animation: 'fadeIn 0.3s forwards',
+  },
+  
+  
+>>>>>>> Stashed changes
 };
 
 export default HomePage;

@@ -5,7 +5,11 @@ const Callback = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+<<<<<<< Updated upstream
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+=======
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/getRecentlyPlayedTracks.php', {
+>>>>>>> Stashed changes
       method: 'GET', 
       credentials: 'include',
     })

@@ -9,7 +9,11 @@ include 'db_connection.php'; // Establish connection to the database ($conn)
 
 
 // CORS headers
+<<<<<<< Updated upstream
 header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/');
+=======
+header('Access-Control-Allow-Origin: *');
+>>>>>>> Stashed changes
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS'); // Add other methods if needed
 header('Access-Control-Allow-Headers: Content-Type, Authorization'); // Allow headers you need
 header('Access-Control-Allow-Credentials: true'); // Allow cookies, authorization headers with HTTPS

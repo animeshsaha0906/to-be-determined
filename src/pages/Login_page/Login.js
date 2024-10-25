@@ -31,7 +31,11 @@ const Login = () => {
 
     try {
       console.log("Sending login request to PHP with:", email, password);
+<<<<<<< Updated upstream
       const response = await fetch('/CSE442/2024-Fall/skim243/php/login.php', { // Adjust PHP file path as needed
+=======
+      const response = await fetch('/CSE442/2024-Fall/cse-442l/nafismor/moodplaylist/php/login.php', { // Adjust PHP file path as needed
+>>>>>>> Stashed changes
         method: 'POST',
         credentials: 'include', // Ensure session cookies are included
         headers: {
