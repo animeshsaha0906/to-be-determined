@@ -6,11 +6,7 @@ const OAuthLogin = () => {
 
   // Define handleLogin function
   const handleLogin = () => {
-<<<<<<< Updated upstream
-    window.location.href = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/oauth.php'; // Redirect to Spotify OAuth
-=======
     window.location.href = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/oauth.php'; // Redirect to Spotify OAuth
->>>>>>> Stashed changes
   }
 
   return (
