@@ -1,17 +1,24 @@
 <?php
 session_start();
+header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/anasca/');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Credentials: true');
+
+if (!isset($_SESSION['access_token'])) {
+    echo json_encode(['success' => false, 'message' => 'Access token is missing or invalid']);
+    exit;
+}
+
 
 // Spotify API credentials
 $accessToken = $_SESSION['access_token'];
 $spotifyApiUrl = 'https://api.spotify.com/v1/';
 
-header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
-header('Access-Control-Allow-Credentials: true');
+
 
 // Function to make Spotify API requests
-function makeSpotifyApiRequest($url, $method = 'GET', $data = null, $accessToken) {
+function makeSpotifyApiRequest($url, $accessToken, $method = 'GET', $data = null) {
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
@@ -63,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Call the Recommendations API
     $recommendationsUrl = $spotifyApiUrl . "recommendations?seed_tracks=$seedTracks&limit=20";
-    $recommendationsResponse = makeSpotifyApiRequest($recommendationsUrl, 'GET', null, $accessToken);
+    $recommendationsResponse = makeSpotifyApiRequest($recommendationsUrl, $accessToken, 'GET');
 
     // Log the response from the Recommendations API
     file_put_contents('debug.log', "Recommendations Response: " . json_encode($recommendationsResponse) . "\n", FILE_APPEND);
@@ -80,8 +87,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Extract recommended track URIs
     $recommendedTrackUris = [];
-    foreach ($recommendationsResponse['tracks'] as $track) {
-        $recommendedTrackUris[] = $track['uri'];
+    foreach ($recommendationsResponse['tracks'] as $track) {        
+         $recommendedTrackUris[] = [
+            'uri' => $track['uri'],
+            'song_name' => $track['name'],
+            'artist_name' => $track['artists'][0]['name'], // Assuming the first artist is the main one
+            'album_image' => $track['album']['images'][0]['url'], // Assuming the first image is the best one
+            'external_url' => $track['external_urls']['spotify'] // Spotify external URL
+        ];
     }
 
     if (empty($recommendedTrackUris)) {

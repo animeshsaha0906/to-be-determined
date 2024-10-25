@@ -96,7 +96,6 @@ const Profile = () => {
 
         {/* Profile Information */}
         <h2>{username}</h2>
-
         <div className="profile-info">Spotify: {spotifyName || 'Not Connected'}</div>
 
         {/* Spotify Link/Button */}
@@ -108,34 +107,37 @@ const Profile = () => {
         <div className="gear-icon" onClick={handleSettingsClick} style={{ cursor: 'pointer' }}>
           <img src={gear} alt="Gear Icon" />
         </div>
-
-        {/* Playlist Section */}
-        <div className="playlist-container" id="playlistContainer">
-  {playlists.length > 0 ? (
-    playlists.map((playlist, index) => (
-      <div key={index} className="playlist-item">
-        <h3>{playlist.playlist_name}</h3>
-        <p>Playlist ID: {playlist.playlist_id}</p>
-        <p>Tracks:</p>
-        <ul>
-          {typeof playlist.track_uris === 'string' ? (
-            playlist.track_uris.split(';').map((uri, index) => (
-              <li key={index}>
-                <a href={`https://open.spotify.com/track/${uri.split(':').pop()}`} target="_blank" rel="noopener noreferrer">
-                  Track {index + 1}
-                </a>
-              </li>
-            ))
-          ) : (
-            <li>No tracks found.</li>
-          )}
-        </ul>
       </div>
-    ))
-  ) : (
-    <p>No playlists available</p>
-  )}
-</div>
+
+      {/* Title for Saved Playlists */}
+      <h3 className="playlists-title">Saved Playlists</h3>
+
+      {/* Playlist Section */}
+      <div className="playlist-container" id="playlistContainer">
+        {playlists.length > 0 ? (
+          playlists.map((playlist, index) => (
+            <div key={index} className="playlist-item">
+              <h3>{playlist.playlist_name}</h3>
+              <p>Playlist ID: {playlist.playlist_id}</p>
+              <p>Tracks:</p>
+              <ul>
+                {typeof playlist.track_uris === 'string' ? (
+                  playlist.track_uris.split(';').map((uri, index) => (
+                    <li key={index}>
+                      <a href={`https://open.spotify.com/track/${uri.split(':').pop()}`} target="_blank" rel="noopener noreferrer">
+                        Track {index + 1}
+                      </a>
+                    </li>
+                  ))
+                ) : (
+                  <li>No tracks found.</li>
+                )}
+              </ul>
+            </div>
+          ))
+        ) : (
+          <p>No playlists available</p>
+        )}
       </div>
     </div>
   );
