@@ -1,5 +1,23 @@
 <?php
 session_start();
+
+// Enable error reporting for debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Add CORS headers
+header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Credentials: true');
+header('Content-Type: application/json');
+
+// Handle preflight request
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit;
+}
+
 $accessToken = $_SESSION['access_token'];
 $data = json_decode(file_get_contents('php://input'), true);
 $trackUris = $data['tracks']; // Array of track URIs
@@ -13,11 +31,20 @@ if (empty($trackUris)) {
     exit;
 }
 
+$trackUris = $data['tracks']; // Array of track URIs
+$playlistName = $data['name'] ?? 'Default Playlist Name'; // Default name if not provided
+$playlistDescription = $data['description'] ?? 'Default playlist description.'; // Default description if not provided
+
+// Debug: Log received URIs and playlist details to ensure they're valid
+error_log('Received URIs: ' . print_r($trackUris, true));
+error_log('Playlist Name: ' . $playlistName);
+error_log('Playlist Description: ' . $playlistDescription);
+
 // Step 1: Create a new playlist for the user
 $createPlaylistEndpoint = "https://api.spotify.com/v1/me/playlists";
 $playlistData = json_encode([
-    'name' => 'Mood Playlist',
-    'description' => 'Generated based on your selected mood.',
+    'name' => $playlistName,
+    'description' => $playlistDescription,
     'public' => false,
 ]);
 

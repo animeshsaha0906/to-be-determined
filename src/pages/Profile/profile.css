@@ -17,11 +17,25 @@ body {
     overflow-y: auto; /* Allow scrolling if content exceeds viewport */
 }
 
+/* Title for the saved playlists section */
+.playlists-title {
+    text-align: center; /* Center-align the title */
+    font-size: 24px; /* Title font size */
+    font-weight: bold; /* Make the title bold */
+    color: #333; /* Dark gray color for the title */
+    margin-bottom: 20px; /* Space between the title and the playlist box */
+}
+
 /* Remove the profile box styling */
 .profile-box {
+    background-color: #fff;
+    border-radius: 10px;
+    padding:40px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */;
     text-align: center; /* Center-align the content */
     width: 400px; /* Fixed width */
     max-width: 100%;
+    position:relative;
     margin-bottom: 30px; /* Space between profile and playlist sections */
 }
 
@@ -92,7 +106,8 @@ h2 {
     border-radius: 10px; /* Rounded corners */
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
     width: 100%;
-    max-width: 400px; /* Fixed width */
+    max-width: 400px;
+    overflow-x:auto;
 }
 
 /* Individual playlist item styling */
