@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import profileImage from './Generic_avatar.png'; // Import profile image
 import linkImage from './link.png'; // Import link image
-import settingsImage from './gear.png'
 import settingsIcon from './settingsIcon.png'
 
 const HomePage = () => {
@@ -10,13 +9,15 @@ const HomePage = () => {
   const [mood, setMood] = useState('happy'); // Track selected mood
   const [moodPlaylist, setMoodPlaylist] = useState(null); // Store generated playlist
   const [showPlaylistOverlay, setShowPlaylistOverlay] = useState(false);
-  const [showOverlay, setShowOverlay] = useState(false); // Overlay for top artists
-  const [topArtistsContent, setTopArtistsContent] = useState('');
+  const [showOverlay, setShowOverlay] = useState(false); // State to control the overlay
+  const [topArtistsContent, setTopArtistsContent] = useState(''); // State to store the fetched data
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); // Store profile link
   const [myPlaylist, setMyPlaylist] = useState([]);
   const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
   const [isOverlayOpen, setIsOverlayOpen] = useState(false); // State to control overlay visibility
+  const [isHovered, setIsHovered] = useState(false);
+
 
   {/*Overlay for the recently played tracks recommendation*/}
   const [showRecOverlay, setShowRecOverlay] = useState(false); // Control overlay visibility for genre
@@ -87,15 +88,26 @@ const generateGenrePlaylist = (genre) => {
 
 {/*Function that Saves Mood, Genre, Recommendations Playlists to Spotify*/}
 {/*Takes in string to determine the Title and Description of playlist*/}
-const savePlaylist = (playlist, playlistType) => {
-  const trackUris = playlist.map((track) => track.uri);
+const savePlaylistNew = (playlist, playlistType) => {
+
+  const trackUris = playlist.map((track) => {
+    if (track.uri) {
+      // For mood or recent playlists, where URIs are available
+      return track.uri;
+    } else if (track.external_urls && track.external_urls.spotify) {
+      // For genre playlists, extract track ID from Spotify URL
+      const spotifyUrl = track.external_urls.spotify;
+      const trackId = spotifyUrl.split('/track/')[1];
+      return `spotify:track:${trackId}`;
+    }
+    return null; // Handle missing data gracefully
+  }).filter((uri) => uri !== null); // Filter out nulls
 
   if (trackUris.length === 0) {
     alert('No tracks found to save.');
     return;
   }
 
-  // Define dynamic name and description based on playlist type
   let playlistName = 'My Playlist';
   let playlistDescription = 'Generated playlist.';
 
@@ -116,7 +128,6 @@ const savePlaylist = (playlist, playlistType) => {
       break;
   }
 
-  // Send data with dynamic name and description to PHP
   fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
     method: 'POST',
     credentials: 'include',
@@ -132,25 +143,25 @@ const savePlaylist = (playlist, playlistType) => {
     .catch((err) => console.error('Error saving playlist:', err));
 };
 
-{/*Heres all the genres!!!*/}
-const genres = [
-  { name: 'Pop', value: 'pop' },
-  { name: 'R&B', value: 'r-n-b' },
-  { name: 'Disney', value: 'disney' },
-  { name: 'Broadway', value: 'show-tunes' },
-  { name: 'J-Pop', value: 'j-pop' },
-  { name: 'Hip-Hop', value: 'hip-hop' },
-  { name: 'Sleep', value: 'sleep' },
-  { name: 'Folk', value: 'folk' },
-  { name: 'K-Pop', value: 'k-pop' },
-  { name: 'Country', value: 'country' },
-  { name: 'Jazz', value: 'jazz' },
-  { name: 'Punk', value: 'punk' },
-  { name: 'Rock', value: 'rock' },
-  { name: 'Latino', value: 'latino' },
-  { name: 'Classical', value: 'classical' },
-  { name: 'Anime', value: 'anime' },
-  // Add more genres as needed
+  {/*Heres all the genres!!!*/}
+  const genres = [
+    { name: 'Pop', value: 'pop' },
+    { name: 'R&B', value: 'r-n-b' },
+    { name: 'Disney', value: 'disney' },
+    { name: 'Broadway', value: 'show-tunes' },
+    { name: 'J-Pop', value: 'j-pop' },
+    { name: 'Hip-Hop', value: 'hip-hop' },
+    { name: 'Sleep', value: 'sleep' },
+    { name: 'Folk', value: 'folk' },
+    { name: 'K-Pop', value: 'k-pop' },
+    { name: 'Country', value: 'country' },
+    { name: 'Jazz', value: 'jazz' },
+    { name: 'Punk', value: 'punk' },
+    { name: 'Rock', value: 'rock' },
+    { name: 'Latino', value: 'latino' },
+    { name: 'Classical', value: 'classical' },
+    { name: 'Anime', value: 'anime' },
+    // Add more genres as needed
 ];
 
 {/*Function gets recently played tracks upon loading homepage*/}
@@ -186,11 +197,12 @@ const handleDeleteFromMyPlaylist = (index) => {
   const updatedPlaylist = myPlaylist.filter((_, i) => i !== index);
   setMyPlaylist(updatedPlaylist);
 };
-
+  {/*For changing mood*/}
   const handleMoodChange = (e) => setMood(e.target.value);
 
+  {/*Function that generates a Playlist based on mood*/}
   const generatePlaylist = () => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/php/generateMoodPlaylist.php?mood=${mood}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateMoodPlaylist.php?mood=${mood}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -331,13 +343,7 @@ const handleDeleteFromMyPlaylist = (index) => {
     Generate Playlist
   </button>
 </div>
-      {moodPlaylist && (
-        <div>
-          <button style={styles.overlayButton} onClick={openPlaylistOverlay}>
-            Preview Playlist
-          </button>
-        </div>
-      )}
+      
 
 {showPlaylistOverlay && moodPlaylist && (
   <div style={styles.overlay}>
@@ -360,9 +366,22 @@ const handleDeleteFromMyPlaylist = (index) => {
           </a>
         </div>
       ))}
-     <button style={styles.saveButton} onClick={() => savePlaylist(moodPlaylist, 'mood')}>
-        Save to Spotify
-      </button>
+     <div style={styles.tooltipContainer}>
+  <button
+    style={styles.overlayButton}
+    onMouseEnter={() => setIsHovered(true)}
+    onMouseLeave={() => setIsHovered(false)}
+    onClick={() => savePlaylistNew(moodPlaylist, 'mood')}
+  >
+    Save to Spotify
+  </button>
+  {isHovered && (
+    <div style={styles.tooltip}>
+      This action will import the playlist into your Spotify account and save it to your TDB account.
+    </div>
+  )}
+</div>
+
     </div>
   </div>
 )}
@@ -395,9 +414,22 @@ const handleDeleteFromMyPlaylist = (index) => {
           </a>
         </div>
       ))}
-      <button style={styles.saveButton} onClick={() => savePlaylist(genrePlaylist, 'genre')}>
-        Save to Spotify
-      </button>
+     <div style={styles.tooltipContainer}>
+  <button
+    style={styles.overlayButton}
+    onMouseEnter={() => setIsHovered(true)}
+    onMouseLeave={() => setIsHovered(false)}
+    onClick={() => savePlaylistNew(genrePlaylist, 'genre')}
+  >
+    Save to Spotify
+  </button>
+  {isHovered && (
+    <div style={styles.tooltip}>
+      This action will import the playlist into your Spotify account and save it to your TDB account.
+    </div>
+  )}
+</div>
+
     </div>
   </div>
 )}
@@ -429,12 +461,29 @@ const handleDeleteFromMyPlaylist = (index) => {
           </a>
         </div>
       ))}
-      <button style={styles.saveButton} onClick={() => savePlaylist(recommendedTrackUris, 'recent')}>
-        Save to Spotify
-      </button>
+    <div style={styles.tooltipContainer}>
+  <button
+    style={styles.overlayButton}
+    onMouseEnter={() => setIsHovered(true)}
+    onMouseLeave={() => setIsHovered(false)}
+    onClick={() => savePlaylistNew(recommendedTrackUris, 'recent')}
+  >
+    Save to Spotify
+  </button>
+  {isHovered && (
+    <div style={styles.tooltip}>
+      This action will import the playlist into your Spotify account and save it to your TDB account.
+    </div>
+  )}
+</div>
+
     </div>
   </div>
 )}
+
+
+
+
 
 
 <h2 style={styles.subtitle}>Genres</h2>
@@ -457,6 +506,13 @@ const handleDeleteFromMyPlaylist = (index) => {
     </div>
   ))}
 </div>
+
+
+
+
+
+
+
 
          {/* Generate Playlist Section */}
          <div style={styles.buttonContainer}>
@@ -489,6 +545,7 @@ im not deleting it just in case we need it later ~ Arianna */}
 
 */}
 
+
       </div>
   
       <h2 style={styles.subtitle}>My Playlist</h2>
@@ -511,7 +568,14 @@ im not deleting it just in case we need it later ~ Arianna */}
           <p>No playlists saved yet.</p>
         )}
       </div>
-  
+
+        
+
+        
+        
+
+
+      
     </div>
   );
 };
@@ -802,6 +866,23 @@ genreCardTitle: {
   },
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   // Media queries for responsiveness
   '@media (max-width: 768px)': {
     title: {
@@ -843,6 +924,27 @@ genreCardTitle: {
       width: '90%', // Slightly wider on small screens
     },
   },
+  tooltipContainer: {
+    position: 'relative',
+    display: 'inline-block',
+  },
+  tooltip: {
+    position: 'absolute',
+    top: '50%', // Position vertically centered to the button
+    left: '105%', // Position right next to the button
+    transform: 'translateY(-50%)', // Adjust vertically centered
+    backgroundColor: '#333',
+    color: '#fff',
+    padding: '8px 12px',
+    borderRadius: '5px',
+    fontSize: '0.9em',
+    whiteSpace: 'nowrap',
+    zIndex: 1000,
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)', // Add shadow for visibility
+    
+    animation: 'fadeIn 0.3s forwards',
+  },
+  
 };
 
 export default HomePage;
