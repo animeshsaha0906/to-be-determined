@@ -62,7 +62,7 @@ const generateGenrePlaylist = (genre) => {
     };
 
     try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/anasca/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateRecommendedPlaylist.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

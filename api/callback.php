@@ -4,7 +4,7 @@ session_start();
 //error_log("Callback.php " . print_r($_SESSION, true));
 
 $client_id = '6a987feaac4f4e08a407cdcb8e1fef75';
-$client_secret = -'a4c0cb10e14b4a16bc84c7e28c26256d';
+$client_secret = 'a4c0cb10e14b4a16bc84c7e28c26256d';
 $redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/callback.php';
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
@@ -35,7 +35,7 @@ if ($code) {
 
     if (isset($token_data['access_token'])) {
         $_SESSION['access_token'] = $token_data['access_token'];
-        header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/moodplaylist/#/callback'); // Redirect back to React frontend
+        header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/tbd/#/callback'); // Redirect back to React frontend
         exit();
     } else {
         echo 'Error obtaining access token';
