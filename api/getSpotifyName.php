@@ -2,12 +2,7 @@
 session_start();
 //$_SESSION['get spotify name']=10;
 //error_log("Get spotify name " . print_r($_SESSION, true));
-
-<<<<<<< Updated upstream
 header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/');
-=======
-header('Access-Control-Allow-Origin: *');
->>>>>>> Stashed changes
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Credentials: true');

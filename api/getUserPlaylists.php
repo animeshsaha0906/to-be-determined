@@ -19,7 +19,7 @@ if ($conn->connect_error) {
 $userId = $_SESSION['user_id']; // Assuming user_id is stored in session
 
 // Fetch playlists for the user
-$sql = "SELECT playlist_id, playlist_name, track_uris FROM playlists WHERE user_id = ?";
+$sql = "SELECT playlist_id, playlist_name, track_uris,track_name, track_artist FROM playlists WHERE user_id = ?";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $userId);
 $stmt->execute();

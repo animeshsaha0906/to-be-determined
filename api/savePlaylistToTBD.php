@@ -21,26 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $accessToken = $_SESSION['access_token'];
 $data = json_decode(file_get_contents('php://input'), true);
 $trackUris = $data['tracks']; // Array of track URIs
+$userId = $_SESSION['username']; // Assuming user_id is stored in session
+$playlistName = $data['name'] ?? 'Default Playlist Name';
+$playlistDescription = $data['description'] ?? 'Default playlist description.';
 
-// Debug: Log received URIs to ensure they're valid
-error_log('Received URIs: ' . print_r($trackUris, true));
-
-// Check if we have valid URIs
-if (empty($trackUris)) {
-    echo json_encode(['message' => 'No track URIs provided.']);
-    exit;
-}
-
-$trackUris = $data['tracks']; // Array of track URIs
-$playlistName = $data['name'] ?? 'Default Playlist Name'; // Default name if not provided
-$playlistDescription = $data['description'] ?? 'Default playlist description.'; // Default description if not provided
-
-// Debug: Log received URIs and playlist details to ensure they're valid
-error_log('Received URIs: ' . print_r($trackUris, true));
-error_log('Playlist Name: ' . $playlistName);
-error_log('Playlist Description: ' . $playlistDescription);
-
-// Step 1: Create a new playlist for the user
+// Step 1: Create a new playlist for the user on Spotify
 $createPlaylistEndpoint = "https://api.spotify.com/v1/me/playlists";
 $playlistData = json_encode([
     'name' => $playlistName,
@@ -64,7 +49,7 @@ curl_close($ch);
 if (isset($playlist['id'])) {
     $playlistId = $playlist['id'];
 
-    // Step 2: Add tracks to the created playlist
+    // Step 2: Add tracks to the created playlist on Spotify
     $addTracksEndpoint = "https://api.spotify.com/v1/playlists/{$playlistId}/tracks";
     $trackData = json_encode(['uris' => $trackUris]);
 
@@ -82,7 +67,34 @@ if (isset($playlist['id'])) {
     curl_close($ch);
 
     if (isset($addResult['snapshot_id'])) {
-        // Step 3: Connect to MySQL database and save playlist info
+        // Step 3: Retrieve track details and create track_name and track_artist strings
+        $trackNames = [];
+        $trackArtists = [];
+        foreach ($trackUris as $uri) {
+            $trackId = str_replace("spotify:track:", "", $uri);
+            $trackDetailsEndpoint = "https://api.spotify.com/v1/tracks/{$trackId}";
+
+            $ch = curl_init($trackDetailsEndpoint);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                "Authorization: Bearer $accessToken"
+            ]);
+
+            $trackResponse = curl_exec($ch);
+            $trackInfo = json_decode($trackResponse, true);
+            curl_close($ch);
+
+            if (isset($trackInfo['name']) && isset($trackInfo['artists'][0]['name'])) {
+                $trackNames[] = $trackInfo['name'];
+                $trackArtists[] = $trackInfo['artists'][0]['name'];
+            }
+        }
+
+        // Join track names and artist names into single strings separated by semicolons
+        $trackNamesString = implode('; ', $trackNames);
+        $trackArtistsString = implode('; ', $trackArtists);
+
+        // Step 4: Connect to MySQL database and save playlist info
         $servername = "localhost";
         $username = "skim243";
         $password = "50440102";
@@ -96,13 +108,10 @@ if (isset($playlist['id'])) {
             die("Connection failed: " . $conn->connect_error);
         }
 
-        $userId = $_SESSION['user_id']; // Assuming user_id is stored in session
-        $playlistName = 'Mood Playlist';
+        // Prepare and bind the SQL statement to save playlist info including track_name and track_artist
+        $stmt = $conn->prepare("INSERT INTO playlists (user_id, playlist_id, playlist_name, track_uris, track_name, track_artist) VALUES (?, ?, ?, ?, ?, ?)");
         $trackUrisString = implode(';', $trackUris); // Convert track URIs array to a semicolon-separated string
-
-        // Prepare and bind the SQL statement
-        $stmt = $conn->prepare("INSERT INTO playlists (user_id, playlist_id, playlist_name, track_uris) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("ssss", $userId, $playlistId, $playlistName, $trackUrisString);
+        $stmt->bind_param("ssssss", $userId, $playlistId, $playlistName, $trackUrisString, $trackNamesString, $trackArtistsString);
 
         // Execute the statement
         if ($stmt->execute()) {
@@ -122,4 +131,6 @@ if (isset($playlist['id'])) {
     error_log('Failed to create playlist: ' . $response);
     echo json_encode(['message' => 'Failed to create playlist.', 'error' => $response]);
 }
-?>
+
+
+?> 
