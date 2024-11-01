@@ -39,6 +39,25 @@ export const Settings = () => {
   // Message state for form submission feedback
   const [message, setMessage] = useState(null);
 
+    //Overlay for adding friends 
+  const [showAddFriendOverlay, setShowAddFriendOverlay] = useState(false);
+
+  //Overlay for Searching Friends By URL
+  const [showProfileUrlOverlay, setShowProfileUrlOverlay] = useState(false);
+
+     // Functions to open/close the Add Friend overlay
+   const openAddFriendOverlay = () => setShowAddFriendOverlay(true);
+   const closeAddFriendOverlay = () => setShowAddFriendOverlay(false);
+
+   //Functions to open/close the Overylay for Searching friends by URL
+   const openProfileUrlOverlay = () => {
+    setShowProfileUrlOverlay(true);
+    closeAddFriendOverlay(); // Close the Add Friend overlay
+  };
+  const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
+
+
+
   // Fetch Spotify Name on mount
   useEffect(() => {
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
@@ -229,8 +248,6 @@ const handleUploadPhoto = () => {
         {/* FRIENDS MANAGEMENT */}
         <div className="friends-tab">
           {/* Overlay shown on hover */}
-          <div className="coming-soon-overlay">Coming Soon</div>
-
           <h1>Manage Friends</h1>
           <div className="notifications">
             {notifications.length > 0 ? (
@@ -245,18 +262,50 @@ const handleUploadPhoto = () => {
           </div>
 
           <div className="add-friend">
-            <input
-              type="text"
-              value={friendName}
-              onChange={(e) => setFriendName(e.target.value)}
-              placeholder="Enter friend's name"
-              className="friend-input"
-            />
-            <button className="add-button" onClick={handleAddFriend}>
-              +
+            
+            <button className="add-button" onClick={openAddFriendOverlay}>
+            Add Friend
             </button>
+            
           </div>
         </div>
+
+
+        {/* Add Friend Overlay */}
+{showAddFriendOverlay && (
+        <div className="overlay">
+          <div className="overlay-content">
+            <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
+            <h2>Add a Friend!</h2>
+            <div className="overlay-buttons">
+              <button onClick={() => alert('Feature Coming Soon!')}>Search By Name</button>
+              <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+    {/* Search By Profile URL Overlay */}
+    {showProfileUrlOverlay && (
+        <div className="overlay">
+          <div className="overlay-content">
+            <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
+            <h2>Find Friends by Profile URL</h2>
+            <input
+              type="text"
+              placeholder="Enter Profile URL"
+              className="profile-url-input"
+            />
+            
+               <button className="search-profile-url-btn" onClick={() => alert('Feature Coming Soon!')}>
+                  Search
+                 </button>
+            
+          </div>
+        </div>
+      )}
+        
 
         {/* CHANGE INFO */}
         <div className="infoChange">
