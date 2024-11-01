@@ -35,7 +35,7 @@ function Sign() {
 
 
     try {
-      const response = await fetch('/CSE442/2024-Fall/cse-442l/php/register.php', {
+      const response = await fetch('/CSE442/2024-Fall/skim243/php/register.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
