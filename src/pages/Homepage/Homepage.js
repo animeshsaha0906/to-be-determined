@@ -498,7 +498,7 @@ const handleDeleteFromMyPlaylist = (index) => {
       onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
       onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
       onClick={() => {
-        setSelectedGenre(genre.value); // Set the selected genre
+        setSelectedGenre(genre.name); // Set the selected genre
         generateGenrePlaylist(genre.value); // Generate the playlist for the selected genre
       }}
     >
