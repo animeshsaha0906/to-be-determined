@@ -20,6 +20,21 @@ const HomePage = () => {
   const [selectedMood, setSelectedMood] = useState(null);
   const [showPreviewOverlay, setShowPreviewOverlay] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
+  const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
+
+  const handleShowShareOverlay = () => {
+    // Extract the base URL up to the first hash (#) to avoid /home inclusion
+    const baseUrl = window.location.href.split('#')[0]; 
+    
+    // Construct the correct profile URL
+    const profileLink = `${baseUrl}#/profile`;
+  
+    setSpotifyProfileLink(profileLink);
+    setShowShareOverlay(true);
+  };
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
+  const handleCloseOverlay = () => setShowOverlay(false);
 
   const genres = [
     { name: 'Pop', value: 'pop' },
@@ -222,7 +237,7 @@ const HomePage = () => {
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
             <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
           </button>
-          <button style={styles.iconButton} onClick={() => {}}>
+          <button style={styles.iconButton} onClick={handleShowShareOverlay}>
             <img src={linkImage} alt="Share Link" style={styles.iconImage} />
           </button>
         </div>
@@ -245,6 +260,20 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
+      {/* New button to trigger overlay */}
+      <button style={styles.overlayButton} onClick={handleShowOverlay}>Show Top Artists</button>
+
+      {showShareOverlay && (
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={handleCloseShareOverlay}>Close</button>
+            <p>Your Spotify Profile Link:</p>
+            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer">
+              {spotifyProfileLink}
+            </a>
+          </div>
+        </div>
+      )}
   
       <h2 style={styles.subtitle}>Generation Methods</h2>
       <div style={styles.generationContainer}>
