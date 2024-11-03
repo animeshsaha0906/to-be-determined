@@ -51,6 +51,7 @@ if (isset($recommendations_data['tracks'])) {
     $songs = [];
     foreach ($recommendations_data['tracks'] as $track) {
         $songs[] = [
+            'uri' => $track['uri'],  // Fetching the track URI
             'song_name' => $track['name'],
             'artist_name' => $track['artists'][0]['name'],
             'album_images' => $track['album']['images'],
