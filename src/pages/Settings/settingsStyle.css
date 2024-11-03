@@ -1204,36 +1204,64 @@
     height: 40px; /* Set a fixed height for the input box */
   }
   
-  .desktop  .add-button {
-    background-color: #D9D9D9; /* Grey background color */
-    color: #000000; /* Change text color to white for better contrast */
-    font-size: 40px; /* Button text size */
-    border: none; /* No border */
-    border-radius: 0; /* Square corners */
-    padding: 8px 20px; /* Adjust padding for a more square shape */
-    cursor: pointer; /* Pointer cursor on hover */
-    transition: background-color 0.3s ease; /* Transition for hover effect */
-    border-radius: 5px;
-  }
-  
-  .desktop   .add-button:hover {
-    background-color: #bebcbc; /* Darker grey on hover */
-  }
+
   
   
   
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+/* Close Button Styling */
+.desktop .overlay-content .add-friend-close-btn {
+  position: relative;
+  top: 5px;   /* Distance from the top edge */
+  left: -45%;  /* Distance from the left edge */
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #000000;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.profile-url-input {
+  width: 80%; /* Adjust width as needed */
+  padding: 10px;
+  margin: 10px 0; /* Space around the input */
+  border: 1px solid #ccc; /* Light border */
+  border-radius: 5px; /* Rounded corners */
+}
+
+.search-profile-url-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  background-color: #EADDFF; /* Example background color */
+  color: #000000; /* Text color */
+  margin: 10px;
+}
+
+.desktop  .add-button {
+  background-color: #D9D9D9; /* Grey background color */
+  color: #000000; /* Change text color to white for better contrast */
+  font-size: 40px; /* Button text size */
+  border: none; /* No border */
+  border-radius: 0; /* Square corners */
+  padding: 8px 20px; /* Adjust padding for a more square shape */
+  cursor: pointer; /* Pointer cursor on hover */
+  transition: background-color 0.3s ease; /* Transition for hover effect */
+  border-radius: 5px;
+  font-size: 3vw;
+}
+
+.desktop   .add-button:hover {
+  background-color: #bebcbc; /* Darker grey on hover */
+}
+
+
+
+
   
   
   
