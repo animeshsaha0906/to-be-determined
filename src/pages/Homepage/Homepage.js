@@ -63,20 +63,24 @@ const HomePage = () => {
   ];
 
   const generateGenrePlaylist = (genre) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getGenre.php?genre=${genre}`, {
-      method: 'GET',
-      credentials: 'include',
+    // Use `genre.value` in the fetch request, which is the API-compatible string
+    fetch(`http://localhost/getGenre.php?genre=${genre.value}`, {
+        method: 'GET',
+        credentials: 'include',
     })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.songs) {
-          setGenrePlaylist(data.songs);
-          setShowPreviewOverlay(true);
-          setSelectedGenre(genre);
-        }
-      })
-      .catch((err) => console.error('Error generating playlist:', err));
-  };
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.songs) {
+                setGenrePlaylist(data.songs);
+                setShowPreviewOverlay(true);
+                setSelectedGenre(genre);  //  selectedGenre will have both `name` and `value`
+            }
+        })
+        .catch((err) => console.error('Error generating playlist:', err));
+};
+
+
+  
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
     fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateMoodPlaylist.php?mood=${mood}`, {
@@ -282,6 +286,7 @@ const HomePage = () => {
         <button style={styles.genreButton} onClick={handleGeneratePlaylist}>Recently Played</button>
       </div>
   
+
       {/* Genre Selection Overlay */}
       {showGenreOverlay && (
         <div style={styles.overlay}>
@@ -294,7 +299,7 @@ const HomePage = () => {
                 style={styles.genreOption}
                 onClick={() => {
                   closeGenreOverlay();
-                  generateGenrePlaylist(genre.value);
+                  generateGenrePlaylist(genre);
                 }}
               >
                 {genre.name}
@@ -303,6 +308,7 @@ const HomePage = () => {
           </div>
         </div>
       )}
+
   
       {/* Mood Selection Overlay */}
       {showMoodOverlay && (
@@ -377,7 +383,7 @@ const HomePage = () => {
         <div style={styles.overlay}>
           <div style={styles.overlayContent}>
             <button style={styles.closeButton} onClick={closePreviewOverlay}>Close</button>
-            <h3>Your {selectedGenre} Genre Playlist</h3>
+            <h3>Your {selectedGenre ? selectedGenre.name : ''} Genre Playlist</h3>
             {genrePlaylist?.map((song) => (
               <div key={song.external_urls.spotify} style={styles.playlistCard}>
                 <a href={song.external_urls.spotify} target="_blank" rel="noopener noreferrer">
