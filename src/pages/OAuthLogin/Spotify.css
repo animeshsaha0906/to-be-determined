@@ -82,6 +82,12 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
 
+.desktop .spotifyLoginButton:hover {
+  background-color: #155e3e; /* Darker shade for hover */
+  border-color: #155e3e; /* Optionally change border color on hover */
+  transition: background-color 0.3s ease; /* Transition for hover effect */
+}
+
 
 
 
