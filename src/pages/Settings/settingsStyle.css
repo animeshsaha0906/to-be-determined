@@ -446,6 +446,12 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Drop shadow */
   }
 
+  /* Hover effect */
+.desktop .infoChange .infoPurpleBox .updateButton:hover {
+  background-color: #318436; /* Slightly darker shade for hover effect */
+  transition: background-color 0.3s ease; /* Transition for hover effect */
+}
+
 
   
   .desktop .text-wrapper-12 {
@@ -732,6 +738,11 @@
 
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Drop shadow */
   }
+
+.desktop .spotifyButton:hover {
+  background-color: #dddddd; /* Slightly darker shade for hover effect */
+  transition: background-color 0.3s ease; /* Transition for hover effect */
+}
   
   .desktop .pageSettingsLabel {
     color: #000000;
