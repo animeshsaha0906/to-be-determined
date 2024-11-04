@@ -21,7 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $accessToken = $_SESSION['access_token'];
 $data = json_decode(file_get_contents('php://input'), true);
 $trackUris = $data['tracks']; // Array of track URIs
-$userId = $_SESSION['username']; // Assuming user_id is stored in session
+$userName = $_SESSION['username']; // Assuming username is stored in session
+$userId = $_SESSION['user_id']; // Assuming user_id is stored in session
 $playlistName = $data['name'] ?? 'Default Playlist Name';
 $playlistDescription = $data['description'] ?? 'Default playlist description.';
 
@@ -105,19 +106,21 @@ if (isset($playlist['id'])) {
 
         // Check connection
         if ($conn->connect_error) {
-            die("Connection failed: " . $conn->connect_error);
+            echo json_encode(['success' => false, 'message' => 'Database connection failed.', 'error' => $conn->connect_error]);
+            exit;
         }
 
-        // Prepare and bind the SQL statement to save playlist info including track_name and track_artist
-        $stmt = $conn->prepare("INSERT INTO playlists (user_id, playlist_id, playlist_name, track_uris, track_name, track_artist) VALUES (?, ?, ?, ?, ?, ?)");
         $trackUrisString = implode(';', $trackUris); // Convert track URIs array to a semicolon-separated string
-        $stmt->bind_param("ssssss", $userId, $playlistId, $playlistName, $trackUrisString, $trackNamesString, $trackArtistsString);
+
+        // Prepare and bind the SQL statement
+        $stmt = $conn->prepare("INSERT INTO playlists (user_id, userName, playlist_id, playlist_name, track_uris, track_name, track_artist) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("issssss", $userId, $userName, $playlistId, $playlistName, $trackUrisString, $trackNamesString, $trackArtistsString);
 
         // Execute the statement
         if ($stmt->execute()) {
-            echo json_encode(['message' => 'Playlist created, saved to Spotify, and stored in the database!']);
+            echo json_encode(['success' => true, 'message' => 'Playlist created, saved to Spotify, and stored in the database!', 'playlistName' => $playlistName]);
         } else {
-            echo json_encode(['message' => 'Failed to save playlist to the database.', 'error' => $stmt->error]);
+            echo json_encode(['success' => false, 'message' => 'Failed to save playlist to the database.', 'error' => $stmt->error]);
         }
 
         // Close the statement and connection
@@ -125,12 +128,10 @@ if (isset($playlist['id'])) {
         $conn->close();
     } else {
         error_log('Failed to add tracks: ' . $addResponse);
-        echo json_encode(['message' => 'Failed to add tracks to the playlist.', 'error' => $addResponse]);
+        echo json_encode(['success' => false, 'message' => 'Failed to add tracks to the playlist.', 'error' => $addResponse]);
     }
 } else {
     error_log('Failed to create playlist: ' . $response);
-    echo json_encode(['message' => 'Failed to create playlist.', 'error' => $response]);
+    echo json_encode(['success' => false, 'message' => 'Failed to create playlist.', 'error' => $response]);
 }
-
-
-?> 
+?>

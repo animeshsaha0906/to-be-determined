@@ -260,22 +260,8 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
-      {/* New button to trigger overlay */}
-      <button style={styles.overlayButton} onClick={handleShowOverlay}>Show Top Artists</button>
-
-      {showShareOverlay && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={handleCloseShareOverlay}>Close</button>
-            <p>Your Spotify Profile Link:</p>
-            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer">
-              {spotifyProfileLink}
-            </a>
-          </div>
-        </div>
-      )}
   
-      <h2 style={styles.subtitle}>Generation Methods</h2>
+      <h2 style={styles.subtitle}>Playlists based on</h2>
       <div style={styles.generationContainer}>
         <button style={styles.genreButton} onClick={openGenreOverlay}>Genre</button>
         <button style={styles.genreButton} onClick={openMoodOverlay}>Mood</button>
@@ -677,19 +663,20 @@ const styles = {
     border: 'none',
     borderRadius: '8px',
     padding: '20px 40px',
-    fontSize: '1.2em',
+    fontSize: '1.5em',
     fontWeight: 'bold',
     cursor: 'pointer',
     transition: 'background-color 0.3s ease',
     boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-    width: '200px', 
+    width: '600px', 
     textAlign: 'center', 
   },
   generationContainer: {
     display: 'flex',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     marginTop: '20px',
     gap: '20px',
+    width: '100%',
   },
   // Add this style under your existing `styles` object
 genreOption: {
