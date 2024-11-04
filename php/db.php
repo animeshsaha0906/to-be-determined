@@ -1,16 +1,12 @@
 <?php
-$servername = "localhost";
-$username = "asaha5";  
-$password = "50537657";        
-$dbname = "cse442_2024_fall_team_l_db";
+$servername = "localhost"; 
+$username = "skim243";     
+$password = "50440102";  
+$dbname = "skim243_db";     
 
-// Create connection
 $conn = new mysqli($servername, $username, $password, $dbname);
 
-// Check connection
 if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-} else {
-    echo "\n";
+    die(json_encode(["success" => false, "message" => "Connection failed: " . $conn->connect_error]));
 }
 ?>
