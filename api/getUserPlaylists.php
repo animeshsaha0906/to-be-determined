@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 $servername = "localhost";
 $username = "skim243";
 $password = "50440102";
-$dbname = "skim243_db";
+$dbname = "cse442_2024_fall_team_l_db";
 
 // Create connection
 $conn = new mysqli($servername, $username, $password, $dbname);
@@ -18,8 +18,10 @@ if ($conn->connect_error) {
 
 $userId = $_SESSION['user_id']; // Assuming user_id is stored in session
 
-// Fetch playlists for the user
-$sql = "SELECT playlist_id, playlist_name, track_uris FROM playlists WHERE user_id = ?";
+// Fetch playlists and their associated tracks for the user
+$sql = "SELECT playlist_id, playlist_name, track_uris, track_name, track_artist 
+        FROM playlists 
+        WHERE user_id = ?";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $userId);
 $stmt->execute();
@@ -27,11 +29,70 @@ $result = $stmt->get_result();
 
 $playlists = [];
 while ($row = $result->fetch_assoc()) {
-    $playlists[] = $row;
+    $playlistId = $row['playlist_id'];
+    
+    // If this playlist ID hasn't been seen yet, initialize a new playlist entry
+    if (!isset($playlists[$playlistId])) {
+        $playlists[$playlistId] = [
+            'playlist_id' => $row['playlist_id'],
+            'playlist_name' => $row['playlist_name'],
+            'tracks' => [] // Initialize tracks array
+        ];
+    }
+
+    // Split track_uris, track_name, and track_artist by semicolons to get individual tracks
+    $trackUris = explode(';', $row['track_uris']);
+    $trackNames = explode(';', $row['track_name']);
+    $trackArtists = explode(';', $row['track_artist']);
+
+    // Loop through each track to fetch its album image and other details
+    for ($i = 0; $i < count($trackUris); $i++) {
+        $trackUri = $trackUris[$i] ?? ''; // Fallback if array length doesn't match
+        $trackName = $trackNames[$i] ?? '';
+        $trackArtist = $trackArtists[$i] ?? '';
+        
+        // Fetch album image for each track
+        $albumImage = fetchAlbumImage($trackUri);
+
+        // Add each track's information to the playlist's tracks array
+        $playlists[$playlistId]['tracks'][] = [
+            'albumImage' => $albumImage,
+            'name' => $trackName,
+            'artist' => $trackArtist,
+            'track_uri' => $trackUri
+        ];
+    }
 }
 
-echo json_encode($playlists);
+// Re-index playlists for JSON output
+echo json_encode(array_values($playlists));
 
 $stmt->close();
 $conn->close();
-?>
+
+// Function to fetch album image from Spotify API
+function fetchAlbumImage($trackUri) {
+    // Extract the track ID from the URI
+    $trackId = substr($trackUri, strrpos($trackUri, ":") + 1);
+    $accessToken = $_SESSION['access_token']; // Ensure access token is set
+
+    // Spotify API URL to get track details
+    $trackUrl = "https://api.spotify.com/v1/tracks/$trackId";
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $trackUrl);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Authorization: Bearer ' . $accessToken,
+    ]);
+
+    $response = curl_exec($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        return ''; // Return empty string if fetching fails
+    }
+
+    $trackDetails = json_decode($response, true);
+    return $trackDetails['album']['images'][0]['url'] ?? ''; // Return the first image URL
+}
