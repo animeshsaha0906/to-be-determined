@@ -5,6 +5,7 @@ import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 
 const HomePage = () => {
+  
   const navigate = useNavigate();
   const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
@@ -22,6 +23,7 @@ const HomePage = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
+  const [moodPlaylistName, setMoodPlaylistName] = useState('');
 
   const handleShowShareOverlay = () => {
     // Extract the base URL up to the first hash (#) to avoid /home inclusion
@@ -35,7 +37,104 @@ const HomePage = () => {
   };
   const handleCloseShareOverlay = () => setShowShareOverlay(false);
   const handleCloseOverlay = () => setShowOverlay(false);
+  const savePlaylistNew = (playlist, playlistType) => {
+    let trackUris = [];
+  
+    if (playlistType === 'mood' || playlistType === 'recent') {
+      trackUris = playlist.map((track) => {
+        if (track.uri) {
+          return track.uri;
+        } else if (track.id) {
+          return `spotify:track:${track.id}`;
+        } else {
+          console.error('Track missing URI and ID:', track);
+          return null;
+        }
+      });
+    } else if (playlistType === 'genre') {
+      trackUris = playlist.map((track) => {
+        if (track.uri) {
+          return track.uri;
+        } else if (track.external_urls && track.external_urls.spotify) {
+          const spotifyUrl = track.external_urls.spotify;
+          const trackId = spotifyUrl.split('/track/')[1].split('?')[0];
+          return `spotify:track:${trackId}`;
+        } else if (track.id) {
+          return `spotify:track:${track.id}`;
+        } else {
+          console.error('Track missing URI and ID:', track);
+          return null;
+        }
+      });
+    }
+  
+    // Filter out any null or undefined values
+    trackUris = trackUris.filter((uri) => uri !== null);
+  
+    if (trackUris.length === 0) {
+      alert('No tracks found to save.');
+      return;
+    }
+  
+    console.log('Track URIs:', trackUris);
+  
+    let moodValue = '';
+    let genreValue = '';
+    let playlistName = 'My Playlist';
+    let playlistDescription = 'Generated playlist.';
+  
+    if (playlistType === 'mood') {
+      moodValue = mood; // Use the mood from state
+      if (typeof moodValue === 'string' && moodValue.length > 0) {
+        playlistName = `${moodValue.charAt(0).toUpperCase() + moodValue.slice(1)} Songs`;
+        playlistDescription = `You are ${moodValue}, so are we. Here is the playlist by TBD based on your ${moodValue} mood.`;
+      } else {
+        playlistName = 'Mood Songs'; // Fallback in case mood is not valid
+      }
+    }
 
+      else if (playlistType === 'genre') {
+        // Check if selectedGenre is properly set and has a `value` property
+        genreValue = selectedGenre?.value || ''; // Use empty string if undefined
+        if (typeof genreValue === 'string' && genreValue.length > 0) {
+          playlistName = `${genreValue.charAt(0).toUpperCase() + genreValue.slice(1)} Songs`;
+          playlistDescription = `Here is a playlist of ${genreValue} songs.`;
+        } else {
+          playlistName = 'Genre Songs'; // Fallback if genre is not valid
+        }
+      }
+  
+    // Prepare the request body
+    const requestBodySpotify = {
+      tracks: trackUris,
+      name: playlistName,
+      description: playlistDescription,
+      mood: moodValue,
+      genre: genreValue,
+    };
+  
+    const requestBodyTBD = {
+      tracks: trackUris,
+      name: playlistName,
+      description: playlistDescription,
+    };
+  
+    // First, save to Spotify
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/savePlaylistToTBD.php', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(requestBodySpotify),
+    })
+  
+      .then((response) => response.json())
+      .then((data) => {
+        alert(data.message || 'Playlist saved to TBD!');
+      })
+      .catch((err) => console.error('Error saving playlist:', err));
+  };
+  
+  
   const genres = [
     { name: 'Pop', value: 'pop' },
     { name: 'R&B', value: 'r-n-b' },
@@ -64,7 +163,7 @@ const HomePage = () => {
 
   const generateGenrePlaylist = (genre) => {
     // Use `genre.value` in the fetch request, which is the API-compatible string
-    fetch(`http://localhost/getGenre.php?genre=${genre.value}`, {
+    fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getGenre.php?genre=${genre.value}`, {
         method: 'GET',
         credentials: 'include',
     })
@@ -79,79 +178,24 @@ const HomePage = () => {
         .catch((err) => console.error('Error generating playlist:', err));
 };
 
-
-  
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateMoodPlaylist.php?mood=${mood}`, {
-      method: 'GET',
-      credentials: 'include',
+    setMood(mood.value);
+    fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/generateMoodPlaylist.php?mood=${mood.value}`, {
+        method: 'GET',
+        credentials: 'include',
     })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.tracks) {
-          setMoodPlaylist(data.tracks);
-          setShowPreviewOverlay(true);
-          setSelectedMood(mood);
-        }
-      })
-      .catch((err) => console.error('Error generating playlist:', err));
-  };
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.tracks) {
+                setMoodPlaylist(data.tracks);
+                setShowPreviewOverlay(true);
+                setSelectedMood(mood);
+            }
+        })
+        .catch((err) => console.error('Error generating mood playlist:', err));
+};
 
-  const savePlaylistNew = (playlist, playlistType) => {
-
-    const trackUris = playlist.map((track) => {
-      if (track.uri) {
-        // For mood or recent playlists, where URIs are available
-        return track.uri;
-      } else if (track.external_urls && track.external_urls.spotify) {
-        // For genre playlists, extract track ID from Spotify URL
-        const spotifyUrl = track.external_urls.spotify;
-        const trackId = spotifyUrl.split('/track/')[1];
-        return `spotify:track:${trackId}`;
-      }
-      return null; // Handle missing data gracefully
-    }).filter((uri) => uri !== null); // Filter out nulls
-  
-    if (trackUris.length === 0) {
-      alert('No tracks found to save.');
-      return;
-    }
-  
-    let playlistName = 'My Playlist';
-    let playlistDescription = 'Generated playlist.';
-  
-    switch (playlistType) {
-      case 'genre':
-        playlistName = 'Genre Playlist';
-        playlistDescription = 'Generated based on your selected Genre.';
-        break;
-      case 'mood':
-        playlistName = 'Mood Playlist';
-        playlistDescription = 'Generated based on your selected Mood.';
-        break;
-      case 'recent':
-        playlistName = 'Recently Played Playlist';
-        playlistDescription = 'Generated based on your recent plays.';
-        break;
-      default:
-        break;
-    }
-  
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        tracks: trackUris,
-        name: playlistName,
-        description: playlistDescription,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => alert(data.message || 'Playlist saved!'))
-      .catch((err) => console.error('Error saving playlist:', err));
-  };
   
   const openGenreOverlay = () => setShowGenreOverlay(true);
   const closeGenreOverlay = () => setShowGenreOverlay(false);
@@ -171,7 +215,7 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -191,7 +235,7 @@ const HomePage = () => {
     };
 
     try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/generateRecommendedPlaylist.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -213,7 +257,7 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/topArtists.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -264,8 +308,6 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
-      {/* New button to trigger overlay */}
-      <button style={styles.overlayButton} onClick={handleShowOverlay}>Show Top Artists</button>
 
       {showShareOverlay && (
         <div style={styles.overlay}>
@@ -279,50 +321,50 @@ const HomePage = () => {
         </div>
       )}
   
-      <h2 style={styles.subtitle}>Generation Methods</h2>
+      <h2 style={styles.subtitle}>Playlists based on</h2>
       <div style={styles.generationContainer}>
         <button style={styles.genreButton} onClick={openGenreOverlay}>Genre</button>
         <button style={styles.genreButton} onClick={openMoodOverlay}>Mood</button>
         <button style={styles.genreButton} onClick={handleGeneratePlaylist}>Recently Played</button>
       </div>
   
-
       {/* Genre Selection Overlay */}
       {showGenreOverlay && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={closeGenreOverlay}>Close</button>
-            <h3>Select a Genre</h3>
-            {genres.map((genre) => (
-              <button
-                key={genre.value}
-                style={styles.genreOption}
-                onClick={() => {
-                  closeGenreOverlay();
-                  generateGenrePlaylist(genre);
-                }}
-              >
-                {genre.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-  
-      {/* Mood Selection Overlay */}
+  <div style={styles.overlay}>
+    <div style={styles.overlayContent}>
+      <button style={styles.closeButton} onClick={closeGenreOverlay}>Close</button>
+      <h3>Select a Genre</h3>
+      <div style={styles.genreGridContainer}>
+        {genres.map((genre) => (
+          <button
+            key={genre.value}
+            style={styles.genreGridItem}
+            onClick={() => {
+              closeGenreOverlay();
+              generateGenrePlaylist(genre);
+            }}
+          >
+            {genre.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+       {/* Mood Selection Overlay */}
       {showMoodOverlay && (
         <div style={styles.overlay}>
           <div style={styles.overlayContent}>
             <button style={styles.closeButton} onClick={closeMoodOverlay}>Close</button>
             <h3>Select a Mood</h3>
+            <div style={styles.moodContainer}> 
             {moods.map((mood) => (
               <button
-                key={mood.value}
+                key={mood}
                 style={styles.genreOption}
                 onClick={() => {
                   closeMoodOverlay();
-                  generateMoodPlaylist(mood.value); 
+                  generateMoodPlaylist(mood); 
                   setShowPreviewOverlay(true);
                   setSelectedMood(mood.value);
                 }}
@@ -332,119 +374,131 @@ const HomePage = () => {
             ))}
           </div>
         </div>
+        </div>
       )}
   
       {/* Recently Played Overlay */}
-      {showRecentlyPlayedOverlay && recommendedTrackUris && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={closeRecentlyPlayedOverlay}>Close</button>
-            <h3>Your Recommended Playlist</h3>
-  
-            {recommendedTrackUris.map((tracks) => (
-              <div key={tracks.uri} style={styles.playlistCard}>
-                <a href={tracks.external_url} target="_blank" rel="noopener noreferrer">
-                  <img
-                    src={tracks.album_image ? tracks.album_image : 'https://via.placeholder.com/80'}
-                    alt={tracks.song_name}
-                    className="playlist-image"
-                    style={styles.playlistImage}
-                  />
-                  <div>
-                    <p style={styles.trackTitle}>{tracks.song_name}</p>
-                    <p style={styles.artistName}>
-                      {tracks.artist_name}
-                    </p>
-                  </div>
-                </a>
-              </div>
-            ))}
-            <div style={styles.tooltipContainer}>
-              <button
-                style={styles.overlayButton}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-                onClick={() => savePlaylistNew(recommendedTrackUris, 'recent')}
-              >
-                Save to Spotify
-              </button>
-              {isHovered && (
-                <div style={styles.tooltip}>
-                  This action will import the playlist into your Spotify account and save it to your TDB account.
-                </div>
-              )}
-            </div>
+      {/* Recently Played Overlay */}
+{showRecentlyPlayedOverlay && recommendedTrackUris && (
+  <div style={styles.overlay}>
+    <div style={styles.overlayContent}>
+      <button style={{...styles.closeButton, marginRight: '8px'}} onClick={closeRecentlyPlayedOverlay}>Close</button>
+      <div style={styles.tooltipContainer}>
+        <button
+          style={styles.overlayButton}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onClick={() => savePlaylistNew(recommendedTrackUris, 'recent')}
+        >
+          Save to Spotify
+        </button>
+        {isHovered && (
+          <div style={styles.tooltip}>
+            This action will import the playlist into your Spotify account and save it to your TDB account.
           </div>
-        </div>
-      )}
+        )}
+      </div>
+      <h3>Your Recommended Playlist</h3>
+      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
+        {recommendedTrackUris.slice(0, 20).map((tracks) => ( // Limit to 20 tracks for a 5x4 grid
+          <div key={tracks.uri} style={styles.playlistCard}>
+            <a href={tracks.external_url} target="_blank" rel="noopener noreferrer">
+              <img
+                src={tracks.album_image ? tracks.album_image : 'https://via.placeholder.com/80'}
+                alt={tracks.song_name}
+                className="playlist-image"
+                style={styles.playlistImage}
+              />
+              <div>
+                <p style={styles.trackTitle}>{tracks.song_name}</p>
+                <p style={styles.artistName}>
+                  {tracks.artist_name}
+                </p>
+              </div>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+
   
       {/* Genre Playlist Preview Overlay */}
-      {showPreviewOverlay && selectedGenre && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={closePreviewOverlay}>Close</button>
-            <h3>Your {selectedGenre ? selectedGenre.name : ''} Genre Playlist</h3>
-            {genrePlaylist?.map((song) => (
-              <div key={song.external_urls.spotify} style={styles.playlistCard}>
-                <a href={song.external_urls.spotify} target="_blank" rel="noopener noreferrer">
-                  <img src={song.album_images[0]?.url || 'https://via.placeholder.com/80'} alt={song.song_name} style={styles.playlistImage} />
-                  <p style={styles.trackTitle}>{song.song_name}</p>
-                  <p style={styles.artistName}>{song.artist_name}</p>
-                </a>
-              </div>
-            ))}
-            <div style={styles.tooltipContainer}>
-              <button
-                style={styles.overlayButton}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-                onClick={() => savePlaylistNew(genrePlaylist, 'genre')}
-              >
-                Save to Spotify
-              </button>
-              {isHovered && (
-                <div style={styles.tooltip}>
-                  This action will import the playlist into your Spotify account and save it to your TDB account.
-                </div>
-              )}
-            </div>
+      {/* Genre Playlist Preview Overlay */}
+{showPreviewOverlay && selectedGenre && (
+  <div style={styles.overlay}>
+    <div style={styles.overlayContent}>
+      <button style={{...styles.closeButton, marginRight: '8px'}} onClick={closePreviewOverlay}>Close</button>
+      <div style={styles.tooltipContainer}>
+        <button
+          style={styles.overlayButton}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onClick={() => savePlaylistNew(genrePlaylist, 'genre')}
+        >
+          Save to Spotify
+        </button>
+        {isHovered && (
+          <div style={styles.tooltip}>
+            This action will import the playlist into your Spotify account and save it to your TDB account.
           </div>
-        </div>
-      )}
+        )}
+      </div>
+      <h3>Your {selectedGenre ? selectedGenre.name : ''} Genre Playlist</h3>
+      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
+        {genrePlaylist?.slice(0, 20).map((song) => ( // Limit to 20 songs for a 5x4 grid
+          <div key={song.external_urls.spotify} style={styles.playlistCard}>
+            <a href={song.external_urls.spotify} target="_blank" rel="noopener noreferrer">
+              <img src={song.album_images[0]?.url || 'https://via.placeholder.com/80'} alt={song.song_name} style={styles.playlistImage} />
+              <p style={styles.trackTitle}>{song.song_name}</p>
+              <p style={styles.artistName}>{song.artist_name}</p>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+
   
       {/* Mood Playlist Preview Overlay */}
-      {showPreviewOverlay && selectedMood && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={closePreviewOverlay}>Close</button>
-            <h3>Your {selectedMood} Mood Playlist</h3>
-            {moodPlaylist?.map((track) => (
-              <div key={track.uri} style={styles.playlistCard}>
-                <a href={track.external_urls?.spotify} target="_blank" rel="noopener noreferrer">
-                  <img src={track.album.images[0]?.url || 'https://via.placeholder.com/80'} alt={track.name} style={styles.playlistImage} />
-                  <p style={styles.trackTitle}>{track.name}</p>
-                  <p style={styles.artistName}>{track.artists.map((artist) => artist.name).join(', ')}</p>
-                </a>
-              </div>
-            ))}
-            <div style={styles.tooltipContainer}>
-              <button
-                style={styles.overlayButton}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-                onClick={() => savePlaylistNew(moodPlaylist, 'mood')}
-              >
-                Save to Spotify
-              </button>
-              {isHovered && (
-                <div style={styles.tooltip}>
-                  This action will import the playlist into your Spotify account and save it to your TDB account.
-                </div>
-              )}
-            </div>
+      {/* Mood Playlist Preview Overlay */}
+{showPreviewOverlay && selectedMood && (
+  <div style={styles.overlay}>
+    <div style={styles.overlayContent}>
+      <button style={{...styles.closeButton, marginRight: '8px'}} onClick={closePreviewOverlay}>Close</button>
+      <div style={styles.tooltipContainer}>
+        <button
+          style={styles.overlayButton}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onClick={() => savePlaylistNew(moodPlaylist, 'mood')}
+        >
+          Save to Spotify
+        </button>
+        {isHovered && (
+          <div style={styles.tooltip}>
+            This action will import the playlist into your Spotify account and save it to your TDB account.
           </div>
-        </div>
-      )}
+        )}
+      </div>
+      <h3>Your {selectedMood ? selectedMood.name : ''} Mood Playlist</h3>
+      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
+        {moodPlaylist?.slice(0, 20).map((track) => ( // Limit to 20 tracks for a 5x4 grid
+          <div key={track.uri} style={styles.playlistCard}>
+            <a href={track.external_urls?.spotify} target="_blank" rel="noopener noreferrer">
+              <img src={track.album.images[0]?.url || 'https://via.placeholder.com/80'} alt={track.name} style={styles.playlistImage} />
+              <p style={styles.trackTitle}>{track.name}</p>
+              <p style={styles.artistName}>{track.artists.map((artist) => artist.name).join(', ')}</p>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+
     </div>
   );
 };
@@ -452,6 +506,46 @@ const HomePage = () => {
 
 
 const styles = {
+  //mood container horizontal view
+  genreGridContainer: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(4, 1fr)', // 4 columns for a 4x4 matrix
+    gap: '10px', // Gap between buttons
+    justifyItems: 'center',
+    alignItems: 'center',
+    marginTop: '20px', // Optional spacing from the top
+  },
+  genreGridItem: {
+    backgroundColor: '#D9D9D9',
+    color: '#333',
+    fontSize: '20px',
+    fontWeight: 'bold',
+    width: '120px',
+    height: '60px',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+    transition: 'transform 0.2s ease',
+  },
+  moodContainer: {
+    display: 'flex',
+    flexDirection: 'row',  // Set mood buttons to display in a row
+    gap: '10px',           // Add space between each button
+    justifyContent: 'center',  // Center the buttons horizontally
+    flexWrap: 'wrap',      // Wrap to the next line if there are many items
+  },
+
+  //generated mood in 5*4 
+  gridContainer: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(5, 1fr)',  // 5 columns
+    gap: '20px',                             // Space between each item
+    marginTop: '20px',
+    justifyItems: 'center',                  // Center items within each grid cell
+  },
   container: {
     padding: '20px',
     backgroundColor: '#d7ff9e',
@@ -521,7 +615,7 @@ const styles = {
     flexShrink: 0,
   },
   playlistImage: {
-    width: '90%', // Fixed size for the track image
+    width: '100%', // Fixed size for the track image
     height: 'auto',
     borderRadius: '10px',
     alignSelf: 'center',
@@ -683,19 +777,20 @@ const styles = {
     border: 'none',
     borderRadius: '8px',
     padding: '20px 40px',
-    fontSize: '1.2em',
+    fontSize: '1.5em',
     fontWeight: 'bold',
     cursor: 'pointer',
     transition: 'background-color 0.3s ease',
     boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-    width: '200px', 
+    width: '600px', 
     textAlign: 'center', 
   },
   generationContainer: {
     display: 'flex',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     marginTop: '20px',
     gap: '20px',
+    width: '100%',
   },
   // Add this style under your existing `styles` object
 genreOption: {

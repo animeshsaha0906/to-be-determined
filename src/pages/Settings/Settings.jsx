@@ -39,13 +39,14 @@ export const Settings = () => {
   // Message state for form submission feedback
   const [message, setMessage] = useState(null);
 
-    //Overlay for adding friends 
+  //Overlay for adding friends 
   const [showAddFriendOverlay, setShowAddFriendOverlay] = useState(false);
 
   //Overlay for Searching Friends By URL
   const [showProfileUrlOverlay, setShowProfileUrlOverlay] = useState(false);
 
-     // Functions to open/close the Add Friend overlay
+
+   // Functions to open/close the Add Friend overlay
    const openAddFriendOverlay = () => setShowAddFriendOverlay(true);
    const closeAddFriendOverlay = () => setShowAddFriendOverlay(false);
 
@@ -54,13 +55,14 @@ export const Settings = () => {
     setShowProfileUrlOverlay(true);
     closeAddFriendOverlay(); // Close the Add Friend overlay
   };
+
   const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
 
 
-
+  
   // Fetch Spotify Name on mount
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
@@ -83,7 +85,7 @@ export const Settings = () => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
+    const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },
@@ -118,7 +120,7 @@ const handleDeleteAccount = async () => {
     // Function to fetch username
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
+        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -184,7 +186,7 @@ const handleDeleteAccount = async () => {
     };
 
     try {
-      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/update_settings.php", {
+      const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/update_settings.php", {
         method: "POST",
         credentials: 'include', // Ensure session cookies are included
         headers: {
@@ -266,12 +268,15 @@ const handleUploadPhoto = () => {
             <button className="add-button" onClick={openAddFriendOverlay}>
             Add Friend
             </button>
-            
+
           </div>
         </div>
 
 
-        {/* Add Friend Overlay */}
+
+
+
+{/* Add Friend Overlay */}
 {showAddFriendOverlay && (
         <div className="overlay">
           <div className="overlay-content">
@@ -305,6 +310,13 @@ const handleUploadPhoto = () => {
           </div>
         </div>
       )}
+
+
+
+
+
+
+
         
 
         {/* CHANGE INFO */}
@@ -459,6 +471,7 @@ const handleUploadPhoto = () => {
             Change Photo
           </button>
 
+
           {/* Overlay for profile pic */}
           {isOverlayVisible && (
             <div className="overlay">
@@ -480,7 +493,7 @@ const handleUploadPhoto = () => {
         <div className="spotify-tab">
           <div className="spotifyBox">
             <div className="spotifyCustomLogo">
-            
+              <div className="ellipse" />
               <img className="spotifyLogoPic" alt="Spotifylogo" src={spotifylogo1} />
             </div>
 
