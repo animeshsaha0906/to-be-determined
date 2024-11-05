@@ -19,7 +19,7 @@ const PlaylistPage = () => {
     useEffect(() => {
         const fetchSongs = async () => {
             try {
-                const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getGenre.php?genre=${genreValue}`, {
+                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getGenre.php?genre=${genreValue}`, {
                     method: 'GET',
                     credentials: 'include',
                 });
