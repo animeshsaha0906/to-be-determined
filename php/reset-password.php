@@ -8,7 +8,7 @@ ini_set('smtp_port', 587);
 ini_set('sendmail_from', 'asaha5@buffalo.edu');
 ini_set('sendmail_path', "env -i /usr/sbin/sendmail -t -i");
 
-$redirect_url = 'https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/#/login'; // Specify the login page URL
+$redirect_url = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/tbd/#/login'; // Specify the login page URL
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $token = htmlspecialchars($_POST['token']);

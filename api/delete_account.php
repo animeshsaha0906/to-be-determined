@@ -2,7 +2,7 @@
 
 
 
-header('Access-Control-Allow-Origin: https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/'); // Replace with your frontend URL
+header('Access-Control-Allow-Origin: *'); // Replace with your frontend URL
 header('Access-Control-Allow-Methods: POST, OPTIONS'); // Allow POST and OPTIONS methods
 header('Access-Control-Allow-Headers: Content-Type, Authorization'); // Allow necessary headers
 header('Access-Control-Allow-Credentials: true'); // Allow credentials (cookies, session)

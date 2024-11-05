@@ -12,7 +12,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // CORS headers
-header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/');
+header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Credentials: true');
@@ -81,7 +81,7 @@ if ($email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
    $updateFields = []; // Array to hold the fields we want to update
 
    // Validate the user ID against the database
-   $stmt = $conn->prepare("SELECT id FROM users WHERE id = ?");
+   $stmt = $conn->prepare("SELECT id FROM tbdusers WHERE id = ?");
    $stmt->bind_param("i", $userId); // "i" indicates that the parameter is an integer
    $stmt->execute();
    $result = $stmt->get_result();
@@ -138,7 +138,7 @@ $stmt->close();
     $setFieldsString = implode(", ", $setFields);
 
     // Update query
-    $sql = "UPDATE users SET $setFieldsString WHERE id = ?";
+    $sql = "UPDATE tbdusers SET $setFieldsString WHERE id = ?";
     $params[] = $userId; // Add user ID to parameters for the WHERE clause
     $paramTypes .= 'i'; // Append 'i' for the user ID
 
