@@ -5,7 +5,7 @@ const Callback = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getRecentlyPlayedTracks.php', {
       method: 'GET', 
       credentials: 'include',
     })

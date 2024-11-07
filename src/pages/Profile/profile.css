@@ -10,40 +10,42 @@ body {
 .profile-container {
     display: flex;
     justify-content: center;
-    align-items: center; /* Align content to top */
+    align-items: flex-start;
     flex-direction: column;
-    height: 100vh; /* Full viewport height */
-    padding: 20px;
-    overflow-y: auto; /* Allow scrolling if content exceeds viewport */
+    height: 100vh;
+    padding: 50px;
+    overflow-y: auto;
 }
 
 /* Title for the saved playlists section */
 .playlists-title {
-    text-align: center; /* Center-align the title */
-    font-size: 24px; /* Title font size */
-    font-weight: bold; /* Make the title bold */
-    color: #333; /* Dark gray color for the title */
-    margin-bottom: 20px; /* Space between the title and the playlist box */
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    margin: 0 auto 20px;
+    width: fit-content;
 }
 
-/* Remove the profile box styling */
+/* Styling for the profile box */
 .profile-box {
     background-color: #fff;
     border-radius: 10px;
-    padding:40px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */;
-    text-align: center; /* Center-align the content */
-    width: 400px; /* Fixed width */
+    padding: 40px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    width: 40%;
     max-width: 100%;
-    position:relative;
-    margin-bottom: 30px; /* Space between profile and playlist sections */
+    margin-bottom: 30px;
+    position: relative;
+    align-self: center;
 }
 
 /* Profile icon styling */
 .profile-icon img {
-    width: 100px; 
+    width: 100px;
     height: 100px;
-    border-radius: 50%; /* Circle avatar */
+    border-radius: 50%;
     margin-bottom: 20px;
 }
 
@@ -57,16 +59,16 @@ h2 {
 .profile-info {
     margin-bottom: 20px;
     font-size: 16px;
-    color: #333; /* Dark grey text */
+    color: #333;
 }
 
 /* Spotify link/button styling */
 .spotify-link {
     display: inline-block;
-    background-color: #1DB954; /* Spotify green */
+    background-color: #1DB954;
     color: white;
     padding: 10px 20px;
-    text-decoration: none; /* Remove underline */
+    text-decoration: none;
     border-radius: 5px;
     font-size: 16px;
     font-weight: 500;
@@ -75,7 +77,7 @@ h2 {
 }
 
 .spotify-link:hover {
-    background-color: #1aa34a; /* Darker green on hover */
+    background-color: #1aa34a;
 }
 
 /* Gear icon for settings */
@@ -93,56 +95,97 @@ h2 {
     height: 100%;
 }
 
-/* Show gear icon only on the user's profile page */
-.profile-owner .gear-icon {
-    display: block;
-}
-
 /* Playlist container styling */
 .playlist-container {
-    margin-top: 30px; /* Space above the playlist section */
+    margin-top: 30px;
     padding: 20px;
-    background-color: #fff; /* White background */
-    border-radius: 10px; /* Rounded corners */
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
-    width: 100%;
-    max-width: 400px;
-    overflow-x:auto;
+    background-color: #525252;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 1250px;
+    overflow-y: auto;
+    height: 1000px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    margin: 30px auto 0;
 }
 
-/* Individual playlist item styling */
-.playlist-item {
+/* Individual playlist box styling */
+.playlist-box {
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     margin-bottom: 20px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    text-align: left; /* Left-align playlist items */
 }
 
-.playlist-item p {
-    margin: 0 0 10px;
-    font-size: 14px;
-    font-weight: 500;
+/* Playlist information styling */
+.playlist-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.playlist-info h3 {
+    font-size: 1.2em;
+    margin: 0;
+}
+
+/* Track list styling - display tracks vertically */
+.track-list {
+    display: flex;
+    flex-direction: column; /* Stack tracks vertically */
+    gap: 10px;
+    padding: 10px 0;
+}
+
+/* Styling for each song box */
+.track-item {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    text-align: left;
+}
+
+/* Ensure the album image displays correctly */
+.track-item img {
+    width: 60px; /* Set width for album image */
+    height: 60px; /* Set height for album image */
+    margin-right: 10px; /* Space between image and track info */
+    border-radius: 4px;
+}
+
+/* Track information styling */
+.track-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.track-name {
+    font-weight: bold;
+    font-size: 0.9em;
     color: #333;
 }
 
+.track-artist {
+    font-size: 0.8em;
+    color: #666;
+}
+
 /* Link to listen on Spotify */
-.playlist-item a {
+.playlist-box a {
     color: #1DB954;
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
 }
 
-.playlist-item a:hover {
+.playlist-box a:hover {
     text-decoration: underline;
-}
-
-/* Responsive design adjustments */
-@media screen and (max-width: 600px) {
-    .profile-box, .playlist-container {
-        padding: 20px;
-        width: 100%;
-        margin: 0 16px;
-    }
 }
