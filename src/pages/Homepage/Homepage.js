@@ -4,9 +4,11 @@ import profileImage from './Generic_avatar.png';
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 
+
 const HomePage = () => {
   
   const navigate = useNavigate();
+  const [profilePhoto, setProfilePhoto] = useState(null);
   const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
   const [showOverlay, setShowOverlay] = useState(false);
@@ -24,6 +26,33 @@ const HomePage = () => {
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [moodPlaylistName, setMoodPlaylistName] = useState('');
+
+  useEffect(() => {
+    // Fetch the profile photo from the database
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getProfilePhoto.php', {
+        method: 'GET',
+        credentials: 'include',
+    })
+    .then((response) => {
+        if (!response.ok) {
+            throw new Error('No image found');
+        }
+        return response.blob();
+    })
+    .then((blob) => {
+        if (blob.size > 0) {
+            const url = URL.createObjectURL(blob);
+            setProfilePhoto(url); // Set the photo URL if the blob is valid
+        } else {
+            setProfilePhoto(null); // Set to null if blob is empty
+        }
+    })
+    .catch((err) => {
+        console.error('Error fetching profile photo:', err);
+        setProfilePhoto(null); // Set to null if there is an error
+    });
+}, []);
+
 
   const handleShowShareOverlay = () => {
     // Extract the base URL up to the first hash (#) to avoid /home inclusion
@@ -120,7 +149,7 @@ const HomePage = () => {
     };
   
     // First, save to Spotify
-    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/savePlaylistToTBD.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -163,7 +192,7 @@ const HomePage = () => {
 
   const generateGenrePlaylist = (genre) => {
     // Use `genre.value` in the fetch request, which is the API-compatible string
-    fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getGenre.php?genre=${genre.value}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getGenre.php?genre=${genre.value}`, {
         method: 'GET',
         credentials: 'include',
     })
@@ -181,7 +210,7 @@ const HomePage = () => {
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
     setMood(mood.value);
-    fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/generateMoodPlaylist.php?mood=${mood.value}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateMoodPlaylist.php?mood=${mood.value}`, {
         method: 'GET',
         credentials: 'include',
     })
@@ -215,7 +244,7 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -235,7 +264,7 @@ const HomePage = () => {
     };
 
     try {
-      const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateRecommendedPlaylist.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -257,7 +286,7 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
-    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/topArtists.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -279,8 +308,13 @@ const HomePage = () => {
           <p>Playlists Just For You</p>
         </div>
         <div style={styles.iconContainer}>
-          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
-            <img src={profileImage} alt="Profile" style={styles.profileImage} />
+        <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+            {/* Use profile photo if available, otherwise use the default */}
+            <img
+              src={profilePhoto || profileImage}
+              alt="Profile"
+              style={styles.profileImage}
+            />
           </button>
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
             <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
@@ -671,10 +705,11 @@ const styles = {
   profileImage: {
     width: '55px',
     height: '55px',
-    borderRadius: '50%',
+    borderRadius: '50%', // Make the image circular
     objectFit: 'cover',
     border: 'none',
   },
+
   settingsImage: {
     width: '55px',
     height: '55px',
