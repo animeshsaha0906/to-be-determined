@@ -27,15 +27,15 @@ if ($stmt->execute()) {
             echo $row['profile_photo'];
         } else {
             http_response_code(404);
-            echo "이미지가 존재하지 않습니다.";
+            echo "Image does not exist.";
         }
     } else {
         http_response_code(404);
-        echo "사용자 데이터가 존재하지 않습니다.";
+        echo "User data does not exist";
     }
 } else {
     http_response_code(500);
-    echo "쿼리 실행 중 오류가 발생했습니다.";
+    echo "An error occurred while executing the query.";
 }
 
 $stmt->close();
