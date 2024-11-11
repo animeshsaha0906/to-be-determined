@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import './profile.css'; // Import the CSS file
+import './profile.css';
 import profileIcon from '../../asset/Generic_avatar.png';
 import gear from '../../asset/gear.png';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import xSign from "../../asset/x-sign.png";
+import { useNavigate } from 'react-router-dom';
 
 const Profile = () => {
   const [profile, setProfile] = useState({
@@ -10,54 +11,47 @@ const Profile = () => {
     spotifyName: '',
     spotifyLink: 'https://open.spotify.com/',
   });
-
   const [username, setUsername] = useState('');
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [playlists, setPlaylists] = useState([]);
+  const [profilePhoto, setProfilePhoto] = useState(profileIcon); // Default to profileIcon
 
-  const navigate = useNavigate(); // Hook to navigate to another route
+  const navigate = useNavigate();
 
   const handleSettingsClick = () => {
-    navigate('/settings'); // Navigate to the settings page
+    navigate('/settings');
   };
 
+  const handleXClick = () => {
+    navigate('/home');
+  };
+
+  // Fetch Spotify name
   useEffect(() => {
     const fetchSpotifyName = async () => {
       try {
-        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php', {
-          method: 'GET',
-          credentials: 'include',
-        });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getSpotifyName.php', { credentials: 'include' });
         const data = await response.json();
         if (data?.spotifyName) {
           setProfile(prev => ({ ...prev, spotifyName: data.spotifyName }));
-          localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName));
-        } else {
-          console.error('No Spotify name found in response:', data);
         }
       } catch (err) {
         console.error('Error fetching Spotify Name:', err);
       }
     };
-
     fetchSpotifyName();
   }, []);
 
+  // Fetch username
   useEffect(() => {
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
-          method: 'GET',
-          credentials: 'include',
-        });
-
-        if (!response.ok) throw new Error('Network response was not ok');
-
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', { credentials: 'include' });
         const data = await response.json();
         if (data.success) {
           setUsername(data.username);
-          setProfile(prev => ({ ...prev, tdbName: data.username })); // Update profile state
+          setProfile(prev => ({ ...prev, tdbName: data.username }));
         } else {
           setError(data.message);
         }
@@ -67,36 +61,51 @@ const Profile = () => {
         setLoading(false);
       }
     };
-
     fetchUsername();
   }, []);
 
+  // Fetch playlists
   useEffect(() => {
     const fetchPlaylists = async () => {
       try {
-        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUserPlaylists.php', {
-          method: 'GET',
-          credentials: 'include',
-        });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUserPlaylists.php', { credentials: 'include' });
         const data = await response.json();
-        console.log('Playlists data:', data); // Log the fetched playlists data
         setPlaylists(data);
       } catch (error) {
         console.error('Error fetching playlists:', error);
       }
     };
-
     fetchPlaylists();
+  }, []);
+
+  // Fetch profile photo
+  useEffect(() => {
+    const fetchProfilePhoto = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getProfilePhoto.php', { credentials: 'include' });
+        if (response.ok) {
+          const blob = await response.blob();
+          const photoUrl = URL.createObjectURL(blob);
+          setProfilePhoto(photoUrl);
+        }
+      } catch (error) {
+        console.error('Error fetching profile photo:', error);
+      }
+    };
+    fetchProfilePhoto();
   }, []);
 
   return (
     <div className="profile-container">
+      <div className="x-button" onClick={handleXClick} style={{ cursor: 'pointer' }}>
+        <img src={xSign} alt="Close" />
+      </div>
       <div className="profile-box profile-owner">
         <div className="gear-icon" onClick={handleSettingsClick} style={{ cursor: 'pointer' }}>
           <img src={gear} alt="Gear Icon" />
         </div>
         <div className="profile-icon">
-          <img src={profileIcon} alt="Profile Icon" />
+          <img src={profilePhoto || profileIcon} alt="Profile Icon" />
         </div>
         <h2>{username}</h2>
         <div className="profile-info">Spotify: {profile.spotifyName || 'Not Connected'}</div>
@@ -142,7 +151,7 @@ const Profile = () => {
           )}
         </div>
       )}
-      {error && <p className="error-message">{error}</p>} {/* Render error message if any */}
+      {error && <p className="error-message">{error}</p>}
     </div>
   );
 };
