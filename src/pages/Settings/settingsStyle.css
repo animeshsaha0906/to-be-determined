@@ -1,34 +1,49 @@
 
 .desktop {
   background-color: #daf7a6;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  width: 100%;
+  display: block; /* Remove flex centering */
+  width: 100vw;
+  height: 100vh;
   text-align: center;
+  overflow: hidden;
+  
 }
+
 
 .desktop .contain {
   background-color: #daf7a6;
-  height: 1024px;
   position: relative;
-  width: 1440px;
+  width: 100vw;
+  height: 100vh;
 }
 
-.desktop .overlap {
-  height: 570px;
-  left: 846px;
-  position: absolute;
-  top: 290px;
-  width: 549px;
+
+/*Setting Error message styff*/
+.desktop .message {
+  position: absolute; /* Absolute positioning */
+  top: 5px; /* Distance from the top */
+  left: 50%; /* Start the element from the center */
+  transform: translateX(-50%); /* Move the element back by half its width to center it */
+  background-color: #f0f0f0; /* Background color for the message box */
+  padding: 10px 20px; /* Padding inside the message box */
+  border-radius: 5px; /* Rounded corners */
+  z-index: 1000; /* Ensure it's above other elements */
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Add some shadow */
+  font-size: 1vw; /* Adjust font size */
+  color: #333; /* Text color */
+  border: 1px solid #ccc; /* Add a border */
+  width: auto; /* Adjust the width */
+  max-width: 90%; /* Prevent the message from being too wide on small screens */
+  text-align: center; /* Center the text */
 }
 
-.desktop .friends-tab {
-  height: 570px;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 549px;
+/* Success message styling */
+
+/* Error message styling */
+.message.error {
+background-color: #f2dede; /* Light red for error */
+color: #a94442; /* Dark red text for error */
+border-color: #ebccd1; /* Red border */
 }
 
 
@@ -75,15 +90,7 @@
   width: 485px;
 }
 
-.desktop .unusedProfilePic1 {
-  background-image: url(../../asset/image.png);
-  background-size: 100% 100%;
-  height: 95px;
-  left: 13px;
-  position: absolute;
-  top: 10px;
-  width: 92px;
-}
+
 
 .desktop .overlap-3 {
   height: 83px;
@@ -124,15 +131,7 @@
   width: 485px;
 }
 
-.desktop .unusedProfilePic2 {
-  background-image: url(../../asset/image.png);
-  background-size: 100% 100%;
-  height: 95px;
-  left: 13px;
-  position: absolute;
-  top: 5px;
-  width: 92px;
-}
+
 
 .desktop .img {
   height: 56px;
@@ -238,15 +237,7 @@
   width: 485px;
 }
 
-.desktop .unusedProfilePic3 {
-  background-image: url(../../asset/image.png);
-  background-size: 100% 100%;
-  height: 95px;
-  left: 10px;
-  position: absolute;
-  top: 16px;
-  width: 92px;
-}
+
 
 .desktop .text-wrapper-4 {
   color: #000000;
@@ -342,11 +333,13 @@
 }
 
 .desktop .infoChange {
-  height: 709px;
-  left: 47px;
+  height: 500px;
+  left: 0px;
   position: absolute;
-  top: 288px;
-  width: 683px;
+  top: 200px;
+  width: 45vw;
+  margin-left: 3vw;
+  
 }
 
 
@@ -354,11 +347,12 @@
 .desktop .infoPurpleBox {
   background-color: #eaddff;
   border-radius: 10px;
-  height: 608px;
+  height: 95%;
   left: 0;
   position: absolute;
   top: 0;
-  width: 673px;
+  width: 100%;
+  
 }
 
 .desktop .name {
@@ -366,12 +360,14 @@
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
   font-weight: 700;
-  right: 450px;
+  
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
   top: 1px;
-  width: 298px;
+  width: auto;
+  margin-top: 5px;
+  margin-left: 20px;
 }
 
 
@@ -382,12 +378,12 @@
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
   font-weight: 700;
-  right: 450px;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 158px;
-  width: 298px;
+  top: 120px;
+  width: auto;
+  margin-left: 20px;
 }
 
 
@@ -396,12 +392,12 @@
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
   font-weight: 700;
-  right: 410px;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 310px;
-  width: 298px;
+  top: 230px;
+  width: auto;
+  margin-left: 20px;
 }
 
 /*PASSWORD RECTANGLE*/
@@ -412,25 +408,23 @@
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
   font-weight: 700;
-  right: 280px;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 466px;
+  top: 350px;
   white-space: nowrap;
-  width: 429px;
+  width: auto;
+  margin-left: 20px;
 }
 
 
 
-.desktop .updateButton {
+.desktop .infoChange .infoPurpleBox  .updateButton {
   background-color: #3aa141;
   border-radius: 10px;
   border: none;
   height: 84px;
-  left: 191px;
-  position: absolute;
-  top: 625px;
+  top: 360px;
   width: 274px;
 
   color: #000000;
@@ -439,10 +433,18 @@
   font-weight: 400;
   letter-spacing: -0.96px;
   line-height: 38.4px;
-  position: absolute;
-  white-space: nowrap;
   cursor: pointer;
+
+  
+  white-space: nowrap;
+
+  margin: 0 auto; /* Center the button horizontally */
+  display: block; /* Ensures the button takes full width behavior */
+  position: relative; /* Remove absolute positioning */
+  
 }
+
+
 
 .desktop .text-wrapper-12 {
   color: #000000;
@@ -479,19 +481,23 @@
 
 
 .desktop .account-management {
-  height: 142px;
-  left: 846px;
-  position: absolute;
-  top: 871px;
-  width: 551px;
+  height: 120px;
+  position: absolute; /* Position absolutely */
+  top: 84%; /* Keep it at the top */
+  right: 5vw; /* Add some margin on the right (adjust as needed) */
+  width: 37vw;
+  
 }
 
-.desktop .accManagementBox {
+
+
+.desktop .contain .accManagementBox {
   background-color: #eaddff;
   border-radius: 10px;
-  height: 142px;
-  position: relative;
-  width: 547px;
+  height: 100%;
+  position: absolute;
+  width: 100%;
+  
 }
 
 .desktop .signOut {
@@ -503,7 +509,7 @@
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 16px;
+  top: 10px;
   width: 155px;
 
   text-decoration: underline; /* This adds the underline */
@@ -515,9 +521,9 @@
 
 .desktop .cancel-instance {
   height: 10px ;
-  left: 10px ;
+  left: 1vh ;
   position: absolute ;
-  top: 15px ;
+  top: 1vh;
   width: 10px ;
 }
 .cancel-instance img {
@@ -527,24 +533,32 @@
 
 
 .desktop .mainProfile {
-  height: 156px;
-  left: 66px;
+  border-radius: 50px;
+  height: 150px;
+  left: 0px;
   position: absolute;
-  top: 109px;
-  width: 621px;
+  top: 40px;
+  width: 50%;
+  margin-left: 50px;
 }
 
 
 
-.desktop .mainProfilePic{
+.desktop .mainProfilePic {
   background-image: url(../../asset/image.png);
-  background-size: 100% 100%;
-  height: 120px;
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: 120px;
+  background-size: 100%;
+  height: 10vw;
+  width: 10vw;
+
+  position: absolute; /* Stay in relation to its parent */
+  top: 50%; /* Move 50% down from the top of the parent */
+  left: 0; /* Keep it on the left (adjust if you want horizontal centering too) */
+
+  transform: translateY(-50%); /* Move it back up by half of its own height */
+
+  border-radius: 50%;
 }
+
 
 
 
@@ -565,6 +579,11 @@
   cursor: pointer;
 
   overflow: hidden;   /* Ensure the overlay stays inside the button */
+
+
+  left: 25%;
+  width: 30%;
+ 
 }
 
 .coming-soon-overlay {
@@ -597,95 +616,107 @@
   font-size: 36px;
   font-weight: 700;
   height: 58px;
-  left: 0px;
+  left: 25%;
   letter-spacing: -1.08px;
   line-height: 43.2px;
   position: absolute;
   top: 30px;
-  width: 447px;
+  width: auto;
 }
 
-.desktop .spotify-tab {
-  height: 175px;
-  left: 847px;
-  position: absolute;
-  top: 101px;
-  width: 548px;
+.desktop .contain .spotify-tab {
+  height: 150px;
+  width: 37vw;
+  position: absolute; /* Position it absolutely */
+  top: 11%; /* Pin it to the top */
+  right: 5vw; /* Set some space (5vw) from the right edge */
+  /* margin-left: auto; -- Remove this, it's unnecessary */
+  /* margin-right: 5vw; -- Also remove this */
 }
+
 
 .desktop .spotifyBox {
   background-color: #eaddff;
   border-radius: 10px;
-  height: 175px;
+  height: 100%;
   position: relative;
-  width: 544px;
+  width: 100%;
 }
 
-.desktop .spotifyCustomLogo{
-  height: 132px;
-  left: 16px;
-  position: absolute;
-  top: 19px;
-  width: 132px;
+.desktop .spotifyCustomLogo {
+  left: 10px; /* Position from the left */
+  position: absolute; /* Keep it positioned relative to the parent */
+  
+  /* Center vertically */
+  top: 50%; /* Move to the vertical center */
+  transform: translateY(-50%); /* Adjust back by half of its height to center it */
+
+  width: 8vw; /* Responsive width */
+  height: 8vw; /* Same as width for a perfect circle */
+  border-radius: 50%; /* Make it circular */
+  object-fit: cover; /* Ensures content fits well */
 }
 
 
 
-.desktop .ellipse {
-  background-color: #ffffff;
-  border-radius: 55.96px/45.91px;
-  height: 92px;
-  left: 9px;
-  position: absolute;
-  top: 16px;
-  width: 112px;
-}
+
 
 .desktop .spotifyLogoPic {
-  height: 132px;
-  left: 0;
+  
+  
   object-fit: cover;
-  position: absolute;
-  top: 0;
-  width: 132px;
+  position: relative;
+ 
+  width: 100%;
+  height: 100%;
 }
+
+
+
+
 
 .desktop .spotifyName {
   color: #000000;
   font-family: "Inter-Bold", Helvetica;
-  font-size: 40px;
+  font-size: 3vw;
+  
   font-weight: 700;
-  left: 153px;
   letter-spacing: 0;
   line-height: normal;
-  position: absolute;
-  top: 35px;
-  width: 322px;
+  position: absolute; /* Absolute positioning relative to the parent */
+  top: 25px; /* Position from the top */
+  left: 30%; /* Aligns the right edge to the parent’s right edge */
+  width: auto; /* Width adapts to the text */
 }
+
+
+
 
 .desktop .spotifyButtonBox {
   background-color: #EADDFF;
   border-radius: 10px;
   height: 60px;
-  left: 153px;
+  left: 30%;
   position: absolute;
-  top: 97px;
-  width: 355px;
+  top: 80px;
+  width: 60%;
 }
+
 
 .desktop .spotifyButton {
   color: #000000;
   font-family: "Inter-Regular", Helvetica;
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 400;
-  height: 60px;
-  left: 0;
+  height: 100%;
+  width: 100%;
+  left: 0px;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
   text-align: center;
   top: 0;
-  width: 355px;
+  
 
 
  border: none; /* Remove border */
@@ -699,15 +730,23 @@
   font-family: "Inter-Bold", Helvetica;
   font-size: 72px;
   font-weight: 700;
-  height: 86px;
-  left: 520px;
+
+  height: auto;
+  margin: 0 auto; 
   letter-spacing: -2.16px;
   line-height: 86.4px;
-  position: absolute;
-  top: 3px;
   white-space: nowrap;
   width: 415px;
+
+  /* Centering it horizontally and vertically */
+  position: absolute;
+  top: 5%; /* Push it down 50% of the parent’s height */
+  left: 50%; /* Push it from the left by 50% of the parent’s width */
+  transform: translate(-50%, -50%); /* Adjust back by half of its width and height */
 }
+
+
+
 
 
 /* Overlay background style */
@@ -791,27 +830,27 @@
 
 
 
-.name-input {
-  width: 50%; /* Full width */
+.desktop .infoPurpleBox .name-input {
+  width: 90%; /* Full width */
   padding: 10px; /* Padding inside the input field */
-  margin-top: 10px; /* Space above the input field */
+  
   border-radius: 10px; /* Rounded corners */
   border: none; /* Border style */
   
   font-family: "Inter-Regular", Helvetica; /* Font family */
  
   height: 45px;
-  left: 18px;
-  position: absolute;
-  top: 40px;
-  width: 620px;
+  
+  position: relative;
+  top: 50px;
+  
 
   color: #000000;
   font-size: 32px;
   font-weight: 400;
   letter-spacing: -0.96px;
   line-height: 38.4px;
-  position: absolute;
+ 
   white-space: nowrap;
   outline: none;
   
@@ -820,20 +859,20 @@
 
 
 
-.email-input {
-  width: 50%; /* Full width */
+.desktop .infoPurpleBox .email-input {
+  width: 90%; /* Full width */
   padding: 10px; /* Padding inside the input field */
-  margin-top: 10px; /* Space above the input field */
+  
   border-radius: 10px; /* Rounded corners */
   border: none; /* Border style */
   
   font-family: "Inter-Regular", Helvetica; /* Font family */
  
+  height: 45px;
   
+  position: relative;
+  top: 100px;
   
-  position: absolute;
-  
-  width: 620px;
 
   color: #000000;
   font-size: 32px;
@@ -842,11 +881,6 @@
   line-height: 38.4px;
  
   white-space: nowrap;
-  
-  background-color: #ffffff;
-  height: 45px;
-  left: 18px;
-  top: 190px;
   outline: none;
   
 
@@ -857,41 +891,48 @@
 
 
 
-.password-input-container {
-  position: absolute;
-  top: 358px; /* Adjust the top position */
-  left: 18px; /* Adjust the left position */
-  width: 631px;
-  height: 65px;
-  background-color: #ffffff;
-  border-radius: 10px;
+.desktop .infoPurpleBox .password-input-container {
+  position: absolute; 
+  top: 275px; /* Adjust this value to move up as needed */
+  left: 50%; /* Move the left edge of the container to the middle of the parent */
+  width: 95%; /* Set width to 90% of the parent */
+  height: 65px; /* Maintain height */
+  background-color: #ffffff; /* Background color */
+  border-radius: 10px; /* Rounded corners */
   display: flex; /* Use flexbox to align the input and the button inside */
   align-items: center; /* Vertically center the input and the button */
   padding: 0 10px; /* Padding inside the container */
-  box-sizing: border-box;
+  box-sizing: border-box; /* Ensure padding is included in width calculation */
+  transform: translateX(-50%); /* Adjust back to center it horizontally */
 }
 
+
 .password-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  font-family: "Inter-Regular", Helvetica;
-  font-size: 32px;
-  font-weight: 400;
-  height: 50%; /* Stretch the input to fill the container height */
-  padding-left: 10px;
+  flex: 1; /* Take up remaining space */
+  border: none; /* Remove border */
+  outline: none; /* Remove outline */
+  font-family: "Inter-Regular", Helvetica; /* Font family */
+  font-size: 32px; /* Font size */
+  font-weight: 400; /* Font weight */
+  height: 100%; /* Stretch the input to fill the container height */
+  padding-left: 10px; /* Padding on the left */
+  width: 90%;
+  border-radius: 10px;
+  height: 90%;
 }
 
 .toggle-password {
   background: transparent;
-  border: none;
-  cursor: pointer;
+  border: none; /* Remove border */
+  cursor: pointer; /* Change cursor to pointer on hover */
+  height: 100%;
 }
 
 .toggle-password-icon {
-  width: 60px; /* Adjust the size of the icon */
-  
+  width: 40px; /* Adjust the size of the icon as needed */
+  height: auto; /* Maintain aspect ratio */
 }
+
 
 
 
@@ -901,42 +942,44 @@
 
 
 .password-input-container2 {
-  position: relative; /* To keep the toggle button inside the input container */
-  width: 631px;
-  height: 63px;
-  left: 18px;
-  top: 518px;
-  background-color: #ffffff;
-  border-radius: 10px;
-  display: flex;
-  align-items: center; /* Centers content vertically */
+  position: absolute; 
+  top: 390px; /* Adjust this value to move up as needed */
+  left: 50%; /* Move the left edge of the container to the middle of the parent */
+  width: 95%; /* Set width to 90% of the parent */
+  height: 65px; /* Maintain height */
+  background-color: #ffffff; /* Background color */
+  border-radius: 10px; /* Rounded corners */
+  display: flex; /* Use flexbox to align the input and the button inside */
+  align-items: center; /* Vertically center the input and the button */
+  padding: 0 10px; /* Padding inside the container */
+  box-sizing: border-box; /* Ensure padding is included in width calculation */
+  transform: translateX(-50%); /* Adjust back to center it horizontally */
 }
 
 .password-input2 {
-  background-color: transparent; /* Input box will inherit background from container */
-  border: none; /* Removes the default border */
-  outline: none; /* Removes the outline when clicked */
-  width: 100%; /* Input takes full width minus the space for the icon */
-  height: 100%; /* Input takes full height of the container */
-  padding-left: 10px; /* Adds some padding for the text inside */
-  font-family: "Inter-Regular", Helvetica;
-  font-size: 32px;
-  font-weight: 400;
-  color: #000000;
-  letter-spacing: -0.96px;
-  line-height: 38.4px;
+  flex: 1; /* Take up remaining space */
+  border: none; /* Remove border */
+  outline: none; /* Remove outline */
+  font-family: "Inter-Regular", Helvetica; /* Font family */
+  font-size: 32px; /* Font size */
+  font-weight: 400; /* Font weight */
+  height: 100%; /* Stretch the input to fill the container height */
+  padding-left: 10px; /* Padding on the left */
+  width: 90%;
+  border-radius: 10px;
+  height: 90%;
 }
 
 .toggle-password2 {
-  position: absolute;
-  right: 10px;
   background: transparent;
-  border: none;
-  cursor: pointer;
+  border: none; /* Remove border */
+  cursor: pointer; /* Change cursor to pointer on hover */
+  height: 100%;
 }
 
 .toggle-password-icon2 {
-  width: 60px; /* Adjust the size of the icon */
+  width: 40px; /* Adjust the size of the icon as needed */
+  height: auto; /* Maintain aspect ratio */
   
 }
 
@@ -957,10 +1000,10 @@
   line-height: normal;
   position: absolute;
   text-decoration: underline;
-  top: 76px;
-  width: 361px;
+  top: 65px;
+  width: auto;
   cursor: pointer;
-  right: 220px;
+  left: 22px;
 }
 
 
@@ -1092,55 +1135,66 @@
 
 
 
-.friends-tab {
-  background-color: #EADDFF; /* Light background for the friends tab */
-  padding: 20px; /* Padding inside the friends tab */
-  border-radius: 10px; /* Rounded corners */
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Subtle shadow */
-  max-width: 500px !important; /* Max width of the friends tab */
-  position: fixed; /* Fixed positioning */
-  left: 850px !important; /* Increased distance from the right edge */
-  top: 300px !important; /* Distance from the top edge */
-  z-index: 1000; /* Ensure it appears above other elements */
-  height: 500px !important; /* Full height for proper alignment */
-
+.desktop .friends-tab {
+  background-color: #EADDFF;
+  padding-top: 1px;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 20px;
+  border-radius: 10px;
+  
+  position: absolute;
+  z-index: 1000;
+  height: 390px;
+  width: 35vw;
+  margin-left: auto; /* This will push the box to the right */
+  
+  top: 31%;
+  right: 5vw; /* Set some space (5vw) from the right edge */
+  /* margin-left: auto; -- Remove this, it's unnecessary */
+  /* margin-right: 5vw; -- Also remove this */
 }
 
 
 
-.friends-tab h1 {
+
+
+
+
+.desktop .friends-tab h1 {
   font-family: "Inter-Regular", Helvetica, sans-serif; /* Desired font */
   font-size: 30px; /* Font size for the header */
   color: #000; /* Text color for the header */
-  margin-bottom: 10px; /* Space below the header */
+  margin-bottom: 4px; /* Space below the header */
   text-align: left; /* Left align the text */
+  
 }
 
 
-.notifications {
+.desktop .notifications {
   background-color: #ffffff; /* White background for notifications */
   border-radius: 10px; /* Rounded corners */
   padding: 10px; /* Padding inside notifications box */
-  max-height: 150px; /* Max height for the notifications box */
+  max-height: 190px; /* Max height for the notifications box */
   overflow-y: auto; /* Scroll if notifications exceed max height */
   margin-bottom: 10px; /* Space below notifications box */
 }
 
-.notification {
+.desktop  .notification {
   padding: 5px; /* Padding inside each notification */
   border-bottom: 1px solid #eaeaea; /* Bottom border for separation */
 }
 
-.notification:last-child {
+.desktop .notification:last-child {
   border-bottom: none; /* Remove border for the last notification */
 }
 
-.add-friend {
+.desktop .add-friend {
   display: flex; /* Use flexbox for layout */
   align-items: center; /* Center items vertically */
 }
 
-.friend-input {
+.desktop  .friend-input {
   flex: 1; /* Allow input to take available space */
   padding: 10px; /* Padding inside input */
   border: 1px solid #ccc; /* Border for the input */
@@ -1150,7 +1204,7 @@
   height: 40px; /* Set a fixed height for the input box */
 }
 
-.add-button {
+.desktop  .add-button {
   background-color: #D9D9D9; /* Grey background color */
   color: #000000; /* Change text color to white for better contrast */
   font-size: 40px; /* Button text size */
@@ -1162,9 +1216,10 @@
   border-radius: 5px;
 }
 
-.add-button:hover {
+.desktop   .add-button:hover {
   background-color: #bebcbc; /* Darker grey on hover */
 }
+
 
 
 

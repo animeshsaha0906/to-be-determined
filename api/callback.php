@@ -1,14 +1,15 @@
 <?php
 session_start();
-//$_SESSION['callbacl=k']=10;
-//error_log("Callback.php " . print_r($_SESSION, true));
+header('Content-Type: application/json');
 
-$client_id = '6af8d08dc8214a1a9970327659dcb156';
-$client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
-$redirect_uri = 'https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/callback.php';
+$client_id = 'f02797237332464387bf7d9c74b150c8';
+$client_secret = '5a3ffd0d1e7b4330b4b4a81ed5ec3cf3';
+$redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/callback.php';
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
-if ($code) {
+if (isset($_SESSION['access_token'])) {
+    echo json_encode(['access_token' => $_SESSION['access_token']]);
+} elseif ($code) {
     $url = 'https://accounts.spotify.com/api/token';
     $headers = [
         'Content-Type: application/x-www-form-urlencoded',
@@ -35,11 +36,11 @@ if ($code) {
 
     if (isset($token_data['access_token'])) {
         $_SESSION['access_token'] = $token_data['access_token'];
-        header('Location: https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/#/callback'); // Redirect back to React frontend
+        header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/#/callback'); // Redirect back to React frontend
         exit();
     } else {
-        echo 'Error obtaining access token';
+        echo json_encode(['error' => 'Error obtaining access token']);
     }
 } else {
-    echo 'No authorization code provided';
+    echo json_encode(['error' => 'No authorization code provided']);
 }

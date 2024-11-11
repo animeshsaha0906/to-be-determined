@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $email = $_POST['email'];
 
     // Check if the email exists in the database
-    $stmt = $conn->prepare("SELECT * FROM tbdusers WHERE email = ?");
+    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
     $stmt->bind_param('s', $email);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -33,13 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $expiry = date('Y-m-d H:i:s', strtotime('+1 hour')); // 1-hour expiry time
 
         // Store the reset token and expiry in the database
-        $stmt = $conn->prepare("UPDATE tbdusers SET reset_token = ?, reset_token_expiry = ? WHERE email = ?");
+        $stmt = $conn->prepare("UPDATE users SET reset_token = ?, reset_token_expiry = ? WHERE email = ?");
         $stmt->bind_param('sss', $token, $expiry, $email);
         $stmt->execute();
 
         // Prepare the email details
         $subject = "Password Reset Request";
-        $resetLink = "https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/reset-password.php?token=$token";
+        $resetLink = "https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/reset-password.php?token=$token";
         $message = "Hi,\n\nWe received a request to reset your password. Click the link below to reset your password:\n\n$resetLink\n\nThis link will expire in 1 hour.\n\nIf you did not request a password reset, please ignore this email.";
         $headers = "From: asaha5@buffalo.edu\r\n";
         $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";

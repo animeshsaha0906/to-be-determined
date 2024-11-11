@@ -5,7 +5,7 @@ session_start(); // Start the session
 
 
 
-header('Access-Control-Allow-Origin: https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/');
+header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Credentials: true');
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $rememberMe = isset($data['rememberMe']) ? $data['rememberMe'] : false; // Check if Remember Me option is set
 
     // Prepare and execute the SQL query to find the user by email
-    $stmt = $conn->prepare("SELECT * FROM tbdusers WHERE email = ?");
+    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
     if (!$stmt) {
         //error_log("SQL statement preparation error: " . $conn->error);
         echo json_encode(["success" => false, "message" => "Error preparing statement: " . $conn->error]);
