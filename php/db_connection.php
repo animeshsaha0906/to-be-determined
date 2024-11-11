@@ -1,5 +1,4 @@
 <?php
-
 $servername = "localhost"; 
 $username = "asaha5";     
 $password = "50537657";  
