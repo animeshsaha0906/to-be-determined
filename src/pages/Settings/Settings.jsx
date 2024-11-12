@@ -7,6 +7,7 @@ import xSign from "../../asset/x-sign.png";
 import { useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
 import profileImage from '../../asset/image.png';
+import profilePic from '../../asset/image.png';
 
 export const Settings = () => {
   const navigate = useNavigate();
@@ -72,6 +73,12 @@ export const Settings = () => {
 
   //Overlay for Searching Friends By URL
   const [showProfileUrlOverlay, setShowProfileUrlOverlay] = useState(false);
+  const [profileUrl, setProfileUrl] = useState('');
+
+
+    //Found Friend Overlay 
+  const [showFoundFriendOverlay, setShowFoundFriendOverlay] = useState(false);
+  const [foundUser, setFoundUser] = useState(null);
 
 
    // Functions to open/close the Add Friend overlay
@@ -85,6 +92,43 @@ export const Settings = () => {
   };
 
   const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
+
+  
+  const handleSearchURL = () => {
+    const match = profileUrl.match(/#\/profile\/(\d+)$/);
+    
+    if (match) {
+        const userId = match[1];
+        
+        fetch(`http:https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileURL.php?userId=${userId}`, {
+            method: 'GET',
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.username) {
+                // Check if there's a profile photo; if not, use the default profilePic
+                const profilePicSrc = data.profile_photo
+                    ? `data:image/jpeg;base64,${data.profile_photo}` // Decode from base64
+                    : profilePic; // Fallback to default profile pic
+
+                setFoundUser({ username: data.username, profilePic: profilePicSrc });
+                setShowFoundFriendOverlay(true);
+                closeProfileUrlOverlay();
+            } else if (data.error === "Cannot search for your own profile") {
+                alert("You cannot add yourself as a friend!");
+            } else {
+                alert("User not found");
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching user:", error);
+            alert("Error fetching user data");
+        });
+    } else {
+        alert("Invalid profile URL format. Please enter a valid profile URL.");
+    }
+};
 
 
   
@@ -319,25 +363,43 @@ const handleUploadPhoto = () => {
       )}
 
 
-    {/* Search By Profile URL Overlay */}
+  {/* Search By Profile URL Overlay */}
     {showProfileUrlOverlay && (
         <div className="overlay">
-          <div className="overlay-content">
+        <div className="overlay-content">
             <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
             <h2>Find Friends by Profile URL</h2>
             <input
-              type="text"
-              placeholder="Enter Profile URL"
-              className="profile-url-input"
+                type="text"
+                placeholder="Enter Profile URL"
+                className="profile-url-input"
+                value={profileUrl}
+                onChange={(e) => setProfileUrl(e.target.value)}
             />
-            
-               <button className="search-profile-url-btn" onClick={() => alert('Feature Coming Soon!')}>
-                  Search
-                 </button>
-            
-          </div>
+            <button className="search-profile-url-btn" onClick={handleSearchURL}>
+                Search
+            </button>
         </div>
+    </div>
       )}
+
+
+     {showFoundFriendOverlay && foundUser && (
+    <div className="overlay">
+        <div className="found-friend-content">
+            <button className="found-friend-close-btn" onClick={() => setShowFoundFriendOverlay(false)}>X</button>
+            <img src={foundUser.profilePic} alt="Profile" className="found-friend-profile-pic" />
+            <h2 className="found-friend-username">{foundUser.username}</h2>
+            <button className="found-friend-add-btn" onClick={() => {
+              setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
+
+                setShowFoundFriendOverlay(false);
+            }}>
+                Add Friend
+            </button>
+        </div>
+    </div>
+)}
 
 
 
