@@ -4,11 +4,9 @@ import profileImage from './Generic_avatar.png';
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 
-
 const HomePage = () => {
   
   const navigate = useNavigate();
-  const [profilePhoto, setProfilePhoto] = useState(null);
   const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
   const [showOverlay, setShowOverlay] = useState(false);
@@ -27,39 +25,94 @@ const HomePage = () => {
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [moodPlaylistName, setMoodPlaylistName] = useState('');
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+
+  //search
+  const [accessToken, setAccessToken] = useState('');
   useEffect(() => {
-    // Fetch the profile photo from the database
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getProfilePhoto.php', {
+    const delayDebounceFn = setTimeout(() => {
+      if (searchQuery) {
+        handleSearch();
+      } else {
+        setShowSearchOverlay(false); // Hide overlay if query is cleared
+        setSearchResults([]);
+      }
+    }, 500); // 500ms delay for debounce
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const fetchAccessToken = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/callback.php', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        const data = await response.json();
+        
+        if (data.access_token) {
+          setAccessToken(data.access_token);
+        } else {
+          console.error('Access token is missing or invalid:', data);
+        }
+      } catch (error) {
+        console.error('Error fetching access token:', error);
+      }
+    };
+  
+    fetchAccessToken();
+  }, []);
+  useEffect(() => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data && data.items) {
+          setRecentlyPlayed(data.items);
+        }
+      })
+      .catch((err) => console.error('Error fetching recently played tracks:', err));
+  }, []);
+
+  const handleSearchChange = (event) => {
+    setSearchQuery(event.target.value);
+  };
+
+  const handleSearch = async () => {
+    try {
+      const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/searchUsers.php?query=${encodeURIComponent(searchQuery)}`, {
         method: 'GET',
         credentials: 'include',
-    })
-    .then((response) => {
-        if (!response.ok) {
-            throw new Error('No image found');
-        }
-        return response.blob();
-    })
-    .then((blob) => {
-        if (blob.size > 0) {
-            const url = URL.createObjectURL(blob);
-            setProfilePhoto(url); // Set the photo URL if the blob is valid
-        } else {
-            setProfilePhoto(null); // Set to null if blob is empty
-        }
-    })
-    .catch((err) => {
-        console.error('Error fetching profile photo:', err);
-        setProfilePhoto(null); // Set to null if there is an error
-    });
-}, []);
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        setSearchResults(data.users);
+        setShowSearchOverlay(true); // Show overlay when there are results
+        console.log("Search results:", data.users);
+      } else {
+        console.error(data.message);
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    }
+  };
 
-
+  const handleCloseSearchOverlay = () => {
+    setShowSearchOverlay(false);
+    setSearchQuery('');
+  };
   const handleShowShareOverlay = () => {
     // Extract the base URL up to the first hash (#) to avoid /home inclusion
     const baseUrl = window.location.href.split('#')[0]; 
     
     // Construct the correct profile URL
-    const profileLink = `${baseUrl}#/profile`;
+    const profileLink = `${baseUrl}#/profile/`;
   
     setSpotifyProfileLink(profileLink);
     setShowShareOverlay(true);
@@ -114,24 +167,13 @@ const HomePage = () => {
   
     if (playlistType === 'mood') {
       moodValue = mood; // Use the mood from state
-      if (typeof moodValue === 'string' && moodValue.length > 0) {
-        playlistName = `${moodValue.charAt(0).toUpperCase() + moodValue.slice(1)} Songs`;
-        playlistDescription = `You are ${moodValue}, so are we. Here is the playlist by TBD based on your ${moodValue} mood.`;
-      } else {
-        playlistName = 'Mood Songs'; // Fallback in case mood is not valid
-      }
+      playlistName = `${moodValue.charAt(0).toUpperCase() + moodValue.slice(1)} Songs`;
+      playlistDescription = `You are ${moodValue}, so are we. Here is the playlist by TBD based on your ${moodValue} mood`;
+    } else if (playlistType === 'genre') {
+      genreValue = selectedGenre; // Use the selected genre from your state
+      playlistName = `${genreValue.charAt(0).toUpperCase() + genreValue.slice(1)} Songs`;
+      playlistDescription = `Here is a playlist of ${genreValue} songs.`;
     }
-
-      else if (playlistType === 'genre') {
-        // Check if selectedGenre is properly set and has a `value` property
-        genreValue = selectedGenre?.value || ''; // Use empty string if undefined
-        if (typeof genreValue === 'string' && genreValue.length > 0) {
-          playlistName = `${genreValue.charAt(0).toUpperCase() + genreValue.slice(1)} Songs`;
-          playlistDescription = `Here is a playlist of ${genreValue} songs.`;
-        } else {
-          playlistName = 'Genre Songs'; // Fallback if genre is not valid
-        }
-      }
   
     // Prepare the request body
     const requestBodySpotify = {
@@ -149,7 +191,7 @@ const HomePage = () => {
     };
   
     // First, save to Spotify
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/savePlaylistToTBD.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -191,39 +233,37 @@ const HomePage = () => {
   ];
 
   const generateGenrePlaylist = (genre) => {
-    // Use `genre.value` in the fetch request, which is the API-compatible string
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getGenre.php?genre=${genre.value}`, {
-        method: 'GET',
-        credentials: 'include',
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getGenre.php?genre=${genre}`, {
+      method: 'GET',
+      credentials: 'include',
     })
-        .then((response) => response.json())
-        .then((data) => {
-            if (data.songs) {
-                setGenrePlaylist(data.songs);
-                setShowPreviewOverlay(true);
-                setSelectedGenre(genre);  //  selectedGenre will have both `name` and `value`
-            }
-        })
-        .catch((err) => console.error('Error generating playlist:', err));
-};
-
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.songs) {
+          setGenrePlaylist(data.songs);
+          setShowPreviewOverlay(true);
+          setSelectedGenre(genre);
+        }
+      })
+      .catch((err) => console.error('Error generating playlist:', err));
+  };
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
-    setMood(mood.value);
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateMoodPlaylist.php?mood=${mood.value}`, {
-        method: 'GET',
-        credentials: 'include',
+    setMood(mood);
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateMoodPlaylist.php?mood=${mood}`, {
+      method: 'GET',
+      credentials: 'include',
     })
-        .then((response) => response.json())
-        .then((data) => {
-            if (data.tracks) {
-                setMoodPlaylist(data.tracks);
-                setShowPreviewOverlay(true);
-                setSelectedMood(mood);
-            }
-        })
-        .catch((err) => console.error('Error generating mood playlist:', err));
-};
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.tracks) {
+          setMoodPlaylist(data.tracks);
+          setShowPreviewOverlay(true);
+          setSelectedMood(mood);
+        }
+      })
+      .catch((err) => console.error('Error generating playlist:', err));
+  };
 
   
   const openGenreOverlay = () => setShowGenreOverlay(true);
@@ -243,19 +283,7 @@ const HomePage = () => {
     setMoodPlaylist(null);
   };
 
-  useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
-      method: 'GET',
-      credentials: 'include',
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data && data.items) {
-          setRecentlyPlayed(data.items);
-        }
-      })
-      .catch((err) => console.error('Error fetching recently played tracks:', err));
-  }, []);
+  
 
   {/*Function to generate Recently Played Recommendations playlist and display overlay*/}
   const handleGeneratePlaylist = async () => {
@@ -302,19 +330,50 @@ const HomePage = () => {
 
   return (
     <div style={styles.container}>
+
+      <div style={styles.searchContainer}>
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={handleSearchChange}
+          placeholder="Search for Spotify account"
+          style={styles.searchInput}
+        />
+        
+      </div>
+
+      {showSearchOverlay && (
+        <div style={styles.searchoverlay}>
+          <div style={styles.overlayContainer}>
+            <button style={styles.closeButton} onClick={handleCloseSearchOverlay}>Close</button>
+            <h3>Search Results</h3>
+            <div style={styles.searchResultsContainer}>
+              {searchResults.length > 0 ? (
+                searchResults.map((user) => (
+                  
+                  
+                  <div key={user.id} style={styles.searchResultItem}>
+                    <img src={profileImage} alt="User Profile" style={styles.userImage} />
+                    <div>
+                     <p><a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/#/profile">{user.username}</a></p> 
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p>No users found.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       <div style={styles.headerContainer}>
         <div style={styles.welcomeMessage}>
           <h1>Welcome to TBD!</h1>
           <p>Playlists Just For You</p>
         </div>
         <div style={styles.iconContainer}>
-        <button style={styles.iconButton} onClick={() => navigate('/profile')}>
-            {/* Use profile photo if available, otherwise use the default */}
-            <img
-              src={profilePhoto || profileImage}
-              alt="Profile"
-              style={styles.profileImage}
-            />
+          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+            <img src={profileImage} alt="Profile" style={styles.profileImage} />
           </button>
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
             <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
@@ -342,18 +401,6 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
-
-      {showShareOverlay && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={handleCloseShareOverlay}>Close</button>
-            <p>Your Spotify Profile Link:</p>
-            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer">
-              {spotifyProfileLink}
-            </a>
-          </div>
-        </div>
-      )}
   
       <h2 style={styles.subtitle}>Playlists based on</h2>
       <div style={styles.generationContainer}>
@@ -364,28 +411,27 @@ const HomePage = () => {
   
       {/* Genre Selection Overlay */}
       {showGenreOverlay && (
-  <div style={styles.overlay}>
-    <div style={styles.overlayContent}>
-      <button style={styles.closeButton} onClick={closeGenreOverlay}>Close</button>
-      <h3>Select a Genre</h3>
-      <div style={styles.genreGridContainer}>
-        {genres.map((genre) => (
-          <button
-            key={genre.value}
-            style={styles.genreGridItem}
-            onClick={() => {
-              closeGenreOverlay();
-              generateGenrePlaylist(genre);
-            }}
-          >
-            {genre.name}
-          </button>
-        ))}
-      </div>
-    </div>
-  </div>
-)}
-       {/* Mood Selection Overlay */}
+        <div style={styles.overlay}>
+          <div style={styles.overlayContent}>
+            <button style={styles.closeButton} onClick={closeGenreOverlay}>Close</button>
+            <h3>Select a Genre</h3>
+            {genres.map((genre) => (
+              <button
+                key={genre.value}
+                style={styles.genreOption}
+                onClick={() => {
+                  closeGenreOverlay();
+                  generateGenrePlaylist(genre.value);
+                }}
+              >
+                {genre.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+  
+      {/* Mood Selection Overlay */}
       {showMoodOverlay && (
         <div style={styles.overlay}>
           <div style={styles.overlayContent}>
@@ -394,11 +440,11 @@ const HomePage = () => {
             <div style={styles.moodContainer}> 
             {moods.map((mood) => (
               <button
-                key={mood}
+                key={mood.value}
                 style={styles.genreOption}
                 onClick={() => {
                   closeMoodOverlay();
-                  generateMoodPlaylist(mood); 
+                  generateMoodPlaylist(mood.value); 
                   setShowPreviewOverlay(true);
                   setSelectedMood(mood.value);
                 }}
@@ -416,22 +462,7 @@ const HomePage = () => {
 {showRecentlyPlayedOverlay && recommendedTrackUris && (
   <div style={styles.overlay}>
     <div style={styles.overlayContent}>
-      <button style={{...styles.closeButton, marginRight: '8px'}} onClick={closeRecentlyPlayedOverlay}>Close</button>
-      <div style={styles.tooltipContainer}>
-        <button
-          style={styles.overlayButton}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onClick={() => savePlaylistNew(recommendedTrackUris, 'recent')}
-        >
-          Save to Spotify
-        </button>
-        {isHovered && (
-          <div style={styles.tooltip}>
-            This action will import the playlist into your Spotify account and save it to your TDB account.
-          </div>
-        )}
-      </div>
+      <button style={styles.closeButton} onClick={closeRecentlyPlayedOverlay}>Close</button>
       <h3>Your Recommended Playlist</h3>
       <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
         {recommendedTrackUris.slice(0, 20).map((tracks) => ( // Limit to 20 tracks for a 5x4 grid
@@ -453,6 +484,21 @@ const HomePage = () => {
           </div>
         ))}
       </div>
+      <div style={styles.tooltipContainer}>
+        <button
+          style={styles.overlayButton}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onClick={() => savePlaylistNew(recommendedTrackUris, 'recent')}
+        >
+          Save to Spotify
+        </button>
+        {isHovered && (
+          <div style={styles.tooltip}>
+            This action will import the playlist into your Spotify account and save it to your TDB account.
+          </div>
+        )}
+      </div>
     </div>
   </div>
 )}
@@ -463,7 +509,19 @@ const HomePage = () => {
 {showPreviewOverlay && selectedGenre && (
   <div style={styles.overlay}>
     <div style={styles.overlayContent}>
-      <button style={{...styles.closeButton, marginRight: '8px'}} onClick={closePreviewOverlay}>Close</button>
+      <button style={styles.closeButton} onClick={closePreviewOverlay}>Close</button>
+      <h3>Your {selectedGenre} Genre Playlist</h3>
+      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
+        {genrePlaylist?.slice(0, 20).map((song) => ( // Limit to 20 songs for a 5x4 grid
+          <div key={song.external_urls.spotify} style={styles.playlistCard}>
+            <a href={song.external_urls.spotify} target="_blank" rel="noopener noreferrer">
+              <img src={song.album_images[0]?.url || 'https://via.placeholder.com/80'} alt={song.song_name} style={styles.playlistImage} />
+              <p style={styles.trackTitle}>{song.song_name}</p>
+              <p style={styles.artistName}>{song.artist_name}</p>
+            </a>
+          </div>
+        ))}
+      </div>
       <div style={styles.tooltipContainer}>
         <button
           style={styles.overlayButton}
@@ -479,18 +537,6 @@ const HomePage = () => {
           </div>
         )}
       </div>
-      <h3>Your {selectedGenre ? selectedGenre.name : ''} Genre Playlist</h3>
-      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
-        {genrePlaylist?.slice(0, 20).map((song) => ( // Limit to 20 songs for a 5x4 grid
-          <div key={song.external_urls.spotify} style={styles.playlistCard}>
-            <a href={song.external_urls.spotify} target="_blank" rel="noopener noreferrer">
-              <img src={song.album_images[0]?.url || 'https://via.placeholder.com/80'} alt={song.song_name} style={styles.playlistImage} />
-              <p style={styles.trackTitle}>{song.song_name}</p>
-              <p style={styles.artistName}>{song.artist_name}</p>
-            </a>
-          </div>
-        ))}
-      </div>
     </div>
   </div>
 )}
@@ -501,7 +547,19 @@ const HomePage = () => {
 {showPreviewOverlay && selectedMood && (
   <div style={styles.overlay}>
     <div style={styles.overlayContent}>
-      <button style={{...styles.closeButton, marginRight: '8px'}} onClick={closePreviewOverlay}>Close</button>
+      <button style={styles.closeButton} onClick={closePreviewOverlay}>Close</button>
+      <h3>Your {selectedMood} Mood Playlist</h3>
+      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
+        {moodPlaylist?.slice(0, 20).map((track) => ( // Limit to 20 tracks for a 5x4 grid
+          <div key={track.uri} style={styles.playlistCard}>
+            <a href={track.external_urls?.spotify} target="_blank" rel="noopener noreferrer">
+              <img src={track.album.images[0]?.url || 'https://via.placeholder.com/80'} alt={track.name} style={styles.playlistImage} />
+              <p style={styles.trackTitle}>{track.name}</p>
+              <p style={styles.artistName}>{track.artists.map((artist) => artist.name).join(', ')}</p>
+            </a>
+          </div>
+        ))}
+      </div>
       <div style={styles.tooltipContainer}>
         <button
           style={styles.overlayButton}
@@ -517,18 +575,6 @@ const HomePage = () => {
           </div>
         )}
       </div>
-      <h3>Your {selectedMood ? selectedMood.name : ''} Mood Playlist</h3>
-      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
-        {moodPlaylist?.slice(0, 20).map((track) => ( // Limit to 20 tracks for a 5x4 grid
-          <div key={track.uri} style={styles.playlistCard}>
-            <a href={track.external_urls?.spotify} target="_blank" rel="noopener noreferrer">
-              <img src={track.album.images[0]?.url || 'https://via.placeholder.com/80'} alt={track.name} style={styles.playlistImage} />
-              <p style={styles.trackTitle}>{track.name}</p>
-              <p style={styles.artistName}>{track.artists.map((artist) => artist.name).join(', ')}</p>
-            </a>
-          </div>
-        ))}
-      </div>
     </div>
   </div>
 )}
@@ -540,30 +586,65 @@ const HomePage = () => {
 
 
 const styles = {
-  //mood container horizontal view
-  genreGridContainer: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(4, 1fr)', // 4 columns for a 4x4 matrix
-    gap: '10px', // Gap between buttons
-    justifyItems: 'center',
-    alignItems: 'center',
-    marginTop: '20px', // Optional spacing from the top
+  //link style change
+  a:{
+    color: '#333', 
+    textDecoration: 'none'
+},
+
+ 
+  //search
+  
+  container: {
+    padding: '20px',
+    backgroundColor: '#d7ff9e',
+    fontFamily: 'Arial, sans-serif',
   },
-  genreGridItem: {
-    backgroundColor: '#D9D9D9',
-    color: '#333',
-    fontSize: '20px',
-    fontWeight: 'bold',
-    width: '120px',
-    height: '60px',
-    borderRadius: '8px',
-    cursor: 'pointer',
+  searchContainer: {
     display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-    transition: 'transform 0.2s ease',
+    marginBottom: '20px',
+    position: 'relative',
   },
+  searchInput: {
+    width: '300px',
+    padding: '10px',
+    fontSize: '1em',
+  },
+  searchOverlay: {
+    position: 'absolute',
+    top: '100%', // Position below the search bar
+    left: '0',
+    width: '300px', // Match the search bar width
+    backgroundColor: 'white',
+    border: '1px solid #ddd',
+    borderRadius: '5px',
+    boxShadow: '0px 4px 8px rgba(0,0,0,0.1)',
+    zIndex: 1000,
+    marginTop: '5px',
+  },
+  searchResultsContainer: {
+    padding: '10px',
+    maxHeight: '200px',
+    overflowY: 'auto',
+  },
+  searchResultItem: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '10px 0',
+    borderBottom: '1px solid #ddd',
+  },
+  userImage: {
+    width: '40px',
+    height: '40px',
+    borderRadius: '50%',
+    marginRight: '10px',
+  },
+  noResults: {
+    padding: '10px',
+    textAlign: 'center',
+    color: 'gray',
+  },
+  //mood container horizontal view
   moodContainer: {
     display: 'flex',
     flexDirection: 'row',  // Set mood buttons to display in a row
@@ -649,7 +730,7 @@ const styles = {
     flexShrink: 0,
   },
   playlistImage: {
-    width: '100%', // Fixed size for the track image
+    width: '90%', // Fixed size for the track image
     height: 'auto',
     borderRadius: '10px',
     alignSelf: 'center',
@@ -705,11 +786,10 @@ const styles = {
   profileImage: {
     width: '55px',
     height: '55px',
-    borderRadius: '50%', // Make the image circular
+    borderRadius: '50%',
     objectFit: 'cover',
     border: 'none',
   },
-
   settingsImage: {
     width: '55px',
     height: '55px',
@@ -845,4 +925,5 @@ genreOption: {
   boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
 },
 };
+
 export default HomePage;
