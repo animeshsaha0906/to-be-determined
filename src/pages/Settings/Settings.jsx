@@ -75,6 +75,10 @@ export const Settings = () => {
   const [showProfileUrlOverlay, setShowProfileUrlOverlay] = useState(false);
   const [profileUrl, setProfileUrl] = useState('');
 
+   //Overlay for Searching Friends By Name
+  const [showProfileNameOverlay, setShowProfileNameOverlay] = useState(false);
+  const [profileName, setProfileName] = useState('');
+
 
     //Found Friend Overlay 
   const [showFoundFriendOverlay, setShowFoundFriendOverlay] = useState(false);
@@ -92,6 +96,17 @@ export const Settings = () => {
   };
 
   const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
+
+  
+   //Functions to open/close the Overylay for Searching friends by Name
+   const openProfileNameOverlay = () => {
+    setShowProfileNameOverlay(true);
+    closeAddFriendOverlay(); // Close the Add Friend overlay
+  };
+
+  const closeProfileNameOverlay = () => setShowProfileNameOverlay(false);
+
+
 
   
   const handleSearchURL = () => {
@@ -129,6 +144,68 @@ export const Settings = () => {
         alert("Invalid profile URL format. Please enter a valid profile URL.");
     }
 };
+
+  
+// Function to handle searching by name
+const handleSearchName = () => {
+  if (!profileName || profileName.trim() === "") {
+      alert("Please enter a valid username.");
+      return;
+  }
+
+  fetch('http:https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+      method: 'GET',
+      credentials: 'include'
+  })
+  .then(response => response.json())
+  .then(userData => {
+      if (userData.success) {
+          const loggedInUsername = userData.username.trim();
+
+          if (profileName.trim() === loggedInUsername) {
+              alert("You cannot add yourself as a friend!");
+              return;
+          }
+
+          fetch('http:https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileNameSearch.php', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/x-www-form-urlencoded'
+              },
+              body: new URLSearchParams({
+                  username: profileName.trim(),
+                  loggedInUsername: loggedInUsername
+              })
+          })
+          .then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  // If user is found, check if they have a profile photo
+                  const profilePicSrc = data.profile_photo
+                      ? `data:image/jpeg;base64,${data.profile_photo}`
+                      : profilePic; // Use default if no profile photo
+
+                  setFoundUser({ username: profileName.trim(), profilePic: profilePicSrc });
+                  setShowFoundFriendOverlay(true);
+                  closeProfileNameOverlay();
+              } else {
+                  alert("No User Found By That Name");
+              }
+          })
+          .catch(error => {
+              console.error("Error searching for user:", error);
+              alert("Error fetching user data");
+          });
+      } else {
+          alert("Error retrieving logged-in user info.");
+      }
+  })
+  .catch(error => {
+      console.error("Error fetching logged-in user data:", error);
+      alert("Error retrieving logged-in user info.");
+  });
+};
+
 
 
   
@@ -355,7 +432,7 @@ const handleUploadPhoto = () => {
             <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
             <h2>Add a Friend!</h2>
             <div className="overlay-buttons">
-              <button onClick={() => alert('Feature Coming Soon!')}>Search By Name</button>
+              <button onClick={openProfileNameOverlay}>Search By Name</button>
               <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
             </div>
           </div>
@@ -377,6 +454,26 @@ const handleUploadPhoto = () => {
                 onChange={(e) => setProfileUrl(e.target.value)}
             />
             <button className="search-profile-url-btn" onClick={handleSearchURL}>
+                Search
+            </button>
+        </div>
+    </div>
+      )}
+
+  {/* Search By profile name Overlay */}
+  {showProfileNameOverlay && (
+        <div className="overlay">
+        <div className="overlay-content">
+            <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
+            <h2>Find Friends by Name!</h2>
+            <input
+                type="text"
+                placeholder="Enter TBD Username"
+                className="profile-url-input"
+                value={profileName}
+                onChange={(e) => setProfileName(e.target.value)}
+            />
+            <button className="search-profile-url-btn" onClick={handleSearchName}>
                 Search
             </button>
         </div>
