@@ -33,7 +33,8 @@ if (isset($_GET['query'])) {
         $users[] = $row;
     }
 
-    echo json_encode(["success" => true, "users" => $user]);
+    // Corrected this line to use $users instead of $user
+    echo json_encode(["success" => true, "users" => $users]);
 } else {
     echo json_encode(["success" => false, "message" => "No search query provided."]);
 }

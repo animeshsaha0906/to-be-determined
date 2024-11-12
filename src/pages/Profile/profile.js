@@ -26,7 +26,7 @@ const Profile = () => {
 
   // Fetch Spotify Name on mount
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
@@ -46,7 +46,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -74,7 +74,7 @@ const Profile = () => {
   // Fetch playlists on mount (updated to not use recently played tracks)
   useEffect(() => {
     // Fetch the user's playlists from the server
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUserPlaylists.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getUserPlaylists.php', {
       method: 'GET',
       credentials: 'include',
     })

@@ -25,10 +25,25 @@ const HomePage = () => {
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [moodPlaylistName, setMoodPlaylistName] = useState('');
 
-  //search
-  const [accessToken, setAccessToken] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+
+  //search
+  const [accessToken, setAccessToken] = useState('');
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      if (searchQuery) {
+        handleSearch();
+      } else {
+        setShowSearchOverlay(false); // Hide overlay if query is cleared
+        setSearchResults([]);
+      }
+    }, 500); // 500ms delay for debounce
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery]);
+
   useEffect(() => {
     const fetchAccessToken = async () => {
       try {
@@ -69,27 +84,35 @@ const HomePage = () => {
   };
 
   const handleSearch = async () => {
-    const query = "search_term"; // Replace with actual search term from input
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/searchUsers.php?query=${encodeURIComponent(query)}`, {
-      method: 'GET',
-      credentials: 'include',
-    })
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          console.log(data.users); // This will contain an array of matching users
-        } else {
-          console.error(data.message);
-        }
-      })
-      .catch(error => console.error('Error fetching user data:', error));
+    try {
+      const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/searchUsers.php?query=${encodeURIComponent(searchQuery)}`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        setSearchResults(data.users);
+        setShowSearchOverlay(true); // Show overlay when there are results
+        console.log("Search results:", data.users);
+      } else {
+        console.error(data.message);
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    }
+  };
+
+  const handleCloseSearchOverlay = () => {
+    setShowSearchOverlay(false);
+    setSearchQuery('');
   };
   const handleShowShareOverlay = () => {
     // Extract the base URL up to the first hash (#) to avoid /home inclusion
     const baseUrl = window.location.href.split('#')[0]; 
     
     // Construct the correct profile URL
-    const profileLink = `${baseUrl}#/profile`;
+    const profileLink = `${baseUrl}#/profile/`;
   
     setSpotifyProfileLink(profileLink);
     setShowShareOverlay(true);
@@ -307,10 +330,7 @@ const HomePage = () => {
 
   return (
     <div style={styles.container}>
-      {/* Existing code for your HomePage component */}
-      <h1>Welcome to TBD!</h1>
-      
-      {/* Add Search Bar */}
+
       <div style={styles.searchContainer}>
         <input
           type="text"
@@ -319,23 +339,33 @@ const HomePage = () => {
           placeholder="Search for Spotify account"
           style={styles.searchInput}
         />
-        <button onClick={handleSearch} style={styles.searchButton}>Search</button>
+        
       </div>
 
-      {/* Display Search Results */}
-      <div style={styles.searchResultsContainer}>
-        {searchResults.map((user) => (
-          <div key={user.id} style={styles.searchResultItem}>
-            <img src={user.images[0]?.url || profileImage} alt="User Profile" style={styles.userImage} />
-            <div>
-              <p>{user.display_name}</p>
-              <a href={user.external_urls.spotify} target="_blank" rel="noopener noreferrer">
-                View on Spotify
-              </a>
+      {showSearchOverlay && (
+        <div style={styles.searchoverlay}>
+          <div style={styles.overlayContainer}>
+            <button style={styles.closeButton} onClick={handleCloseSearchOverlay}>Close</button>
+            <h3>Search Results</h3>
+            <div style={styles.searchResultsContainer}>
+              {searchResults.length > 0 ? (
+                searchResults.map((user) => (
+                  
+                  
+                  <div key={user.id} style={styles.searchResultItem}>
+                    <img src={profileImage} alt="User Profile" style={styles.userImage} />
+                    <div>
+                     <p><a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/#/profile">{user.username}</a></p> 
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p>No users found.</p>
+              )}
             </div>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
       <div style={styles.headerContainer}>
         <div style={styles.welcomeMessage}>
           <h1>Welcome to TBD!</h1>
@@ -556,7 +586,15 @@ const HomePage = () => {
 
 
 const styles = {
+  //link style change
+  a:{
+    color: '#333', 
+    textDecoration: 'none'
+},
+
+ 
   //search
+  
   container: {
     padding: '20px',
     backgroundColor: '#d7ff9e',
@@ -565,33 +603,46 @@ const styles = {
   searchContainer: {
     display: 'flex',
     marginBottom: '20px',
+    position: 'relative',
   },
   searchInput: {
     width: '300px',
     padding: '10px',
     fontSize: '1em',
   },
-  searchButton: {
-    padding: '10px',
-    fontSize: '1em',
-    backgroundColor: '#4CAF50',
-    color: 'white',
-    border: 'none',
-    cursor: 'pointer',
+  searchOverlay: {
+    position: 'absolute',
+    top: '100%', // Position below the search bar
+    left: '0',
+    width: '300px', // Match the search bar width
+    backgroundColor: 'white',
+    border: '1px solid #ddd',
+    borderRadius: '5px',
+    boxShadow: '0px 4px 8px rgba(0,0,0,0.1)',
+    zIndex: 1000,
+    marginTop: '5px',
   },
   searchResultsContainer: {
-    marginTop: '20px',
+    padding: '10px',
+    maxHeight: '200px',
+    overflowY: 'auto',
   },
   searchResultItem: {
     display: 'flex',
     alignItems: 'center',
-    marginBottom: '10px',
+    padding: '10px 0',
+    borderBottom: '1px solid #ddd',
   },
   userImage: {
-    width: '50px',
-    height: '50px',
+    width: '40px',
+    height: '40px',
     borderRadius: '50%',
     marginRight: '10px',
+  },
+  noResults: {
+    padding: '10px',
+    textAlign: 'center',
+    color: 'gray',
   },
   //mood container horizontal view
   moodContainer: {
