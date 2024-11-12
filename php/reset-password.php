@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $new_password = htmlspecialchars($_POST['password']);
 
     // Check if the token is valid and not expired
-    $stmt = $conn->prepare("SELECT * FROM tbdusers WHERE reset_token = ? AND reset_token_expiry > NOW()");
+    $stmt = $conn->prepare("SELECT * FROM users WHERE reset_token = ? AND reset_token_expiry > NOW()");
     $stmt->bind_param('s', $token);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($user) {
         // Update the user's password and clear the token
         $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
-        $stmt = $conn->prepare("UPDATE tbdusers SET password = ?, reset_token = NULL, reset_token_expiry = NULL WHERE reset_token = ?");
+        $stmt = $conn->prepare("UPDATE users SET password = ?, reset_token = NULL, reset_token_expiry = NULL WHERE reset_token = ?");
         $stmt->bind_param('ss', $hashed_password, $token);
         $stmt->execute();
         $message = "Your password has been reset successfully! Redirecting to login...";
