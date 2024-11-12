@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/');
+header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Credentials: true');
@@ -24,7 +24,7 @@ if (!isset($_GET['genre'])) {
 $genre = $_GET['genre'];  // Grab genre from query string
 
 // Spotify API endpoint for getting recommendations based on the provided genre
-$recommendations_url = "https://api.spotify.com/v1/recommendations?seed_genres=" . urlencode($genre) . "&limit=10";
+$recommendations_url = "https://api.spotify.com/v1/recommendations?seed_genres=" . urlencode($genre) . "&limit=20";
 
 $ch = curl_init();
 curl_setopt($ch, CURLOPT_URL, $recommendations_url);
@@ -51,6 +51,7 @@ if (isset($recommendations_data['tracks'])) {
     $songs = [];
     foreach ($recommendations_data['tracks'] as $track) {
         $songs[] = [
+            'uri' => $track['uri'],  // Fetching the track URI
             'song_name' => $track['name'],
             'artist_name' => $track['artists'][0]['name'],
             'album_images' => $track['album']['images'],

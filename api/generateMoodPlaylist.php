@@ -19,3 +19,4 @@ curl_close($ch);
 error_log('Spotify Recommendations Response: ' . $response);
 
 echo $response;
+?>

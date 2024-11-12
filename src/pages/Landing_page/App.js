@@ -60,6 +60,7 @@ export default function AppWrapper() {
         <Route path="/callback" element={<Callback/>}/>
         <Route path="/profile" element={<Profile/>}/>
         <Route path="/playlist" element={<Playlist/>}/>
+
       </Routes>
     </Router>
   );

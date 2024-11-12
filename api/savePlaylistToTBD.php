@@ -1,42 +1,61 @@
 <?php
 session_start();
 
-// Enable error reporting for debugging
+// Enable error reporting for debugging (should be turned off in production)
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-$accessToken = $_SESSION['access_token'];
-$data = json_decode(file_get_contents('php://input'), true);
+// Add CORS headers
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Credentials: true');
+header('Content-Type: application/json');
 
-$trackUris = $data['tracks']; // Array of track URIs
-$mood = $data['mood'] ?? null;
-$genre = $data['genre'] ?? null;
-$playlistDescription = $data['description'] ?? 'Generated playlist description.';
-
-// Debug: Log received URIs to ensure they're valid
-error_log('Received URIs: ' . print_r($trackUris, true));
-
-// Check if we have valid URIs
-if (empty($trackUris)) {
-    echo json_encode(['success' => false, 'message' => 'No track URIs provided.']);
+// Handle preflight request
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
     exit;
 }
 
+// Ensure session variables are set
+if (!isset($_SESSION['access_token'], $_SESSION['username'], $_SESSION['user_id'])) {
+    echo json_encode(['success' => false, 'message' => 'Session not properly set.']);
+    exit;
+}
+
+// Extract session variables
+$accessToken = $_SESSION['access_token'];
+$userName = $_SESSION['username'];
+$userId = $_SESSION['user_id'];
+
+// Parse incoming JSON data
+$data = json_decode(file_get_contents('php://input'), true);
+
+// Validate input data
+if (!isset($data['tracks']) || empty($data['tracks'])) {
+    echo json_encode(['success' => false, 'message' => 'No tracks provided.']);
+    exit;
+}
+
+$trackUris = $data['tracks']; // Array of track URIs
+$playlistName = $data['name'] ?? 'Default Playlist Name';
+$playlistDescription = $data['description'] ?? 'Default playlist description.';
+$genre = $data['genre'] ?? null;
+$mood = $data['mood'] ?? null;
+
 // Determine the base name and pattern for matching existing playlists
 if ($genre) {
-    // Handle genre-based playlist
     $baseName = ucfirst($genre) . ' Songs';
-} else if ($mood) {
-    // Handle mood-based playlist
+} elseif ($mood) {
     $baseName = ucfirst($mood) . ' Songs';
 } else {
-    // Default playlist
     $baseName = 'My Playlist';
 }
 
 $pattern = "/^" . preg_quote($baseName, '/') . " (\\d+)$/";
 
-// Function to fetch all playlists
+// Function to fetch all playlists from Spotify
 function fetchAllPlaylists($accessToken) {
     $playlists = [];
     $limit = 50;
@@ -64,9 +83,6 @@ function fetchAllPlaylists($accessToken) {
 
         $playlistsData = json_decode($playlistsResponse, true);
 
-        // Log the fetched data
-        error_log('Fetched Playlists Data: ' . print_r($playlistsData, true));
-
         if (isset($playlistsData['items'])) {
             $playlists = array_merge($playlists, $playlistsData['items']);
             $offset += $limit;
@@ -79,10 +95,10 @@ function fetchAllPlaylists($accessToken) {
     return $playlists;
 }
 
-// Fetch all existing playlists
+// Fetch all existing playlists from Spotify
 $playlists = fetchAllPlaylists($accessToken);
 
-// Calculate the max count
+// Calculate the max count for playlists with the same base name
 $maxCount = 0;
 foreach ($playlists as $playlist) {
     if (preg_match($pattern, $playlist['name'], $matches)) {
@@ -93,16 +109,13 @@ foreach ($playlists as $playlist) {
     }
 }
 
-// Log the max count
-error_log('Max Count Found: ' . $maxCount);
-
 // Generate the new playlist name
 $playlistName = $baseName . ' ' . ($maxCount + 1);
 
 // Log the new playlist name
 error_log('New Playlist Name: ' . $playlistName);
 
-// Step 1: Create a new playlist for the user
+// Step 1: Create a new playlist on Spotify
 $createPlaylistEndpoint = "https://api.spotify.com/v1/me/playlists";
 $playlistData = json_encode([
     'name' => $playlistName,
@@ -147,14 +160,39 @@ if ($httpCode === 201 && isset($playlist['id'])) {
     $addHttpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    error_log('Add Tracks Response: ' . print_r($addResult, true));
+    if (isset($addResult['snapshot_id'])) {
+        // Step 3: Retrieve track details and create track_name and track_artist strings
+        $trackNames = [];
+        $trackArtists = [];
+        foreach ($trackUris as $uri) {
+            $trackId = str_replace("spotify:track:", "", $uri);
+            $trackDetailsEndpoint = "https://api.spotify.com/v1/tracks/{$trackId}";
 
-    if ($addHttpCode === 201 && isset($addResult['snapshot_id'])) {
-        // Step 3: Connect to MySQL database and save playlist info
+            $ch = curl_init($trackDetailsEndpoint);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                "Authorization: Bearer $accessToken"
+            ]);
+
+            $trackResponse = curl_exec($ch);
+            $trackInfo = json_decode($trackResponse, true);
+            curl_close($ch);
+
+            if (isset($trackInfo['name']) && isset($trackInfo['artists'][0]['name'])) {
+                $trackNames[] = $trackInfo['name'];
+                $trackArtists[] = $trackInfo['artists'][0]['name'];
+            }
+        }
+
+        // Join track names and artist names into single strings separated by semicolons
+        $trackNamesString = implode('; ', $trackNames);
+        $trackArtistsString = implode('; ', $trackArtists);
+
+        // Step 4: Connect to MySQL database and save playlist info
         $servername = "localhost";
         $username = "skim243";
         $password = "50440102";
-        $dbname = "skim243_db";
+        $dbname = "cse442_2024_fall_team_l_db";
 
         // Create connection
         $conn = new mysqli($servername, $username, $password, $dbname);
@@ -165,12 +203,11 @@ if ($httpCode === 201 && isset($playlist['id'])) {
             exit;
         }
 
-        $userId = $_SESSION['user_id']; // Assuming user_id is stored in session
         $trackUrisString = implode(';', $trackUris); // Convert track URIs array to a semicolon-separated string
 
         // Prepare and bind the SQL statement
-        $stmt = $conn->prepare("INSERT INTO playlists (user_id, playlist_id, playlist_name, track_uris) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("ssss", $userId, $playlistId, $playlistName, $trackUrisString);
+        $stmt = $conn->prepare("INSERT INTO playlists (user_id, userName, playlist_id, playlist_name, track_uris, track_name, track_artist) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("issssss", $userId, $userName, $playlistId, $playlistName, $trackUrisString, $trackNamesString, $trackArtistsString);
 
         // Execute the statement
         if ($stmt->execute()) {

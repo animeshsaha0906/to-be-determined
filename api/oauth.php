@@ -1,3 +1,5 @@
+
+
 <?php
 session_start();
 
@@ -26,8 +28,14 @@ $params = [
 ];
 
 $auth_url = 'https://accounts.spotify.com/authorize?' . http_build_query($params);
+    'user-read-private', 'user-read-email', 'user-library-read', 'user-top-read',
+    'playlist-read-private', 'user-read-recently-played','playlist-modify-public',  // Allows creating and modifying public playlists
+    'playlist-modify-private'  // Allows creating and modifying private playlists
+]);
 
 // Redirect to Spotify authorization page
 header("Location: $auth_url");
 exit();
+?>
+
 ?>

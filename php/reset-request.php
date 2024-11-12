@@ -39,7 +39,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         // Prepare the email details
         $subject = "Password Reset Request";
+<<<<<<< HEAD
         $resetLink = "https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/reset-password.php?token=$token";
+=======
+        $resetLink = "https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/reset-password.php?token=$token";
+>>>>>>> dev
         $message = "Hi,\n\nWe received a request to reset your password. Click the link below to reset your password:\n\n$resetLink\n\nThis link will expire in 1 hour.\n\nIf you did not request a password reset, please ignore this email.";
         $headers = "From: asaha5@buffalo.edu\r\n";
         $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";

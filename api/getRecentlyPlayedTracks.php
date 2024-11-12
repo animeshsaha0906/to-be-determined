@@ -2,7 +2,7 @@
 session_start();
 //$_SESSION['get played tracks']=10;
 //error_log("Get recently played tracks " . print_r($_SESSION, true));
-header('Access-Control-Allow-Origin: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/');
+header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Credentials: true');

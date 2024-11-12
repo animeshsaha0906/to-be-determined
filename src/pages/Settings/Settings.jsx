@@ -90,7 +90,7 @@ export const Settings = () => {
   
   // Fetch Spotify Name on mount
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getSpotifyName.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
@@ -113,7 +113,7 @@ export const Settings = () => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/delete_account.php', {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },
@@ -148,7 +148,7 @@ const handleDeleteAccount = async () => {
     // Function to fetch username
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getUsername.php', {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -214,7 +214,7 @@ const handleDeleteAccount = async () => {
     };
 
     try {
-      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/update_settings.php", {
+      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/update_settings.php", {
         method: "POST",
         credentials: 'include', // Ensure session cookies are included
         headers: {

@@ -9,13 +9,25 @@ body {
 /* Container to center the profile content */
 .profile-container {
     display: flex;
-    justify-content: center;
-    align-items: center; /* Align content to top */
-    flex-direction: column;
+    justify-content: center; /* Center horizontally */
+    align-items: flex-start; /* Align items at the start vertically */
+    flex-direction: column; /* Stack items vertically */
     height: 100vh; /* Full viewport height */
-    padding: 20px;
+    padding: 50px;
     overflow-y: auto; /* Allow scrolling if content exceeds viewport */
 }
+
+.x-button {
+    position: absolute;
+    top: 27px;
+    left: 29px;
+    width: 56px;
+    height: 56px;
+  }
+  .x-button img {
+    width: 100%;
+    height: auto;
+  }
 
 /* Title for the saved playlists section */
 .playlists-title {
@@ -23,20 +35,22 @@ body {
     font-size: 24px; /* Title font size */
     font-weight: bold; /* Make the title bold */
     color: #333; /* Dark gray color for the title */
-    margin-bottom: 20px; /* Space between the title and the playlist box */
+    margin: 0 auto 20px; /* Center the title and add space below */
+    width: fit-content; /* Allow the title to take only the necessary width */
 }
 
-/* Remove the profile box styling */
+/* Styling for the profile box */
 .profile-box {
-    background-color: #fff;
-    border-radius: 10px;
-    padding:40px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */;
+    background-color: #fff; /* White background */
+    border-radius: 10px; /* Rounded corners */
+    padding: 40px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
     text-align: center; /* Center-align the content */
-    width: 400px; /* Fixed width */
+    width: 40%; /* Fixed width */
     max-width: 100%;
-    position:relative;
     margin-bottom: 30px; /* Space between profile and playlist sections */
+    position: relative;
+    align-self: center; /* Ensure the profile box is centered within the flex container */
 }
 
 /* Profile icon styling */
@@ -98,51 +112,99 @@ h2 {
     display: block;
 }
 
-/* Playlist container styling */
+/* Playlist container styling - vertical scrolling */
 .playlist-container {
     margin-top: 30px; /* Space above the playlist section */
     padding: 20px;
-    background-color: #fff; /* White background */
-    border-radius: 10px; /* Rounded corners */
+    background-color: #525252;
+    border-radius: 10px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
-    width: 100%;
-    max-width: 400px;
-    overflow-x:auto;
+    width: 90%; /* Increase width to 90% of the screen */
+    max-width: 1250px; /* Set a max width for larger screens */
+    overflow-y: auto; /* Allow vertical scrolling */
+    height: 1500px; /* Fixed height for the playlist container */
+    display: flex; /* Use flexbox for vertical layout */
+    flex-direction: column; /* Stack playlists vertically */
+    position: relative; /* Make the container position relative */
+    margin: 30px auto 0; /* Center the container with auto margins */
 }
 
-/* Individual playlist item styling */
-.playlist-item {
-    margin-bottom: 20px;
+/* Individual playlist box styling */
+.playlist-box {
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px; /* Space between playlists */
+}
+
+/* Playlist information styling */
+.playlist-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.playlist-info h3 {
+    font-size: 1.2em;
+    margin: 0;
+}
+
+/* Scrollable song container styling */
+.track-list {
+    display: flex;
+    overflow-x: auto; /* Horizontal scroll for songs */
+    gap: 10px;
+    padding: 10px 0;
+}
+
+/* Styling for each song box */
+.track-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 120px; /* Minimum width for track items */
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
     padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    text-align: left; /* Left-align playlist items */
 }
 
-.playlist-item p {
-    margin: 0 0 10px;
-    font-size: 14px;
-    font-weight: 500;
+/* Ensure the album image displays correctly */
+.track-item img {
+    width: 100%; /* Ensure image takes full width */
+    height: auto; /* Maintain aspect ratio */
+    max-width: 80px; /* Set a maximum width for album image */
+    border-radius: 4px; /* Rounded corners for album image */
+}
+
+/* Track information styling */
+.track-info {
+    margin-top: 8px;
+}
+
+.track-name {
+    font-weight: bold;
+    font-size: 0.9em;
     color: #333;
 }
 
+.track-artist {
+    font-size: 0.8em;
+    color: #666;
+}
+
 /* Link to listen on Spotify */
-.playlist-item a {
+.playlist-box a {
     color: #1DB954;
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
 }
 
-.playlist-item a:hover {
+.playlist-box a:hover {
     text-decoration: underline;
 }
 
-/* Responsive design adjustments */
-@media screen and (max-width: 600px) {
-    .profile-box, .playlist-container {
-        padding: 20px;
-        width: 100%;
-        margin: 0 16px;
-    }
-}

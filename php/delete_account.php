@@ -19,7 +19,7 @@ $user_id = $_SESSION['user_id'];
 
 try {
     // Prepare the SQL statement to delete the user
-    $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
+    $stmt = $conn->prepare("DELETE FROM tbdusers WHERE id = ?");
     $stmt->bind_param("i", $user_id); // Bind user ID as an integer parameter
 
     // Execute the query

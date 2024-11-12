@@ -28,7 +28,7 @@
   padding: 10px 20px; /* Padding inside the message box */
   border-radius: 5px; /* Rounded corners */
   z-index: 1000; /* Ensure it's above other elements */
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Add some shadow */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
   font-size: 1vw; /* Adjust font size */
   color: #333; /* Text color */
   border: 1px solid #ccc; /* Add a border */
@@ -139,6 +139,7 @@ border-color: #ebccd1; /* Red border */
   position: absolute;
   top: 31px;
   width: 56px;
+  
 }
 
 .desktop .overlap-5 {
@@ -352,6 +353,8 @@ border-color: #ebccd1; /* Red border */
   position: absolute;
   top: 0;
   width: 100%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
+
   
 }
 
@@ -441,7 +444,15 @@ border-color: #ebccd1; /* Red border */
   margin: 0 auto; /* Center the button horizontally */
   display: block; /* Ensures the button takes full width behavior */
   position: relative; /* Remove absolute positioning */
-  
+   
+
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Drop shadow */
+}
+
+/* Hover effect */
+.desktop .infoChange .infoPurpleBox .updateButton:hover {
+background-color: #318436; /* Slightly darker shade for hover effect */
+transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 
@@ -497,7 +508,8 @@ border-color: #ebccd1; /* Red border */
   height: 100%;
   position: absolute;
   width: 100%;
-  
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
+
 }
 
 .desktop .signOut {
@@ -540,6 +552,7 @@ border-color: #ebccd1; /* Red border */
   top: 40px;
   width: 50%;
   margin-left: 50px;
+  
 }
 
 
@@ -557,6 +570,8 @@ border-color: #ebccd1; /* Red border */
   transform: translateY(-50%); /* Move it back up by half of its own height */
 
   border-radius: 50%;
+   
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Drop shadow */
 }
 
 
@@ -583,6 +598,8 @@ border-color: #ebccd1; /* Red border */
 
   left: 25%;
   width: 30%;
+   
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
  
 }
 
@@ -636,12 +653,14 @@ border-color: #ebccd1; /* Red border */
 
 
 .desktop .spotifyBox {
-  background-color: #eaddff;
-  border-radius: 10px;
-  height: 100%;
-  position: relative;
-  width: 100%;
+background-color: #eaddff;
+border-radius: 10px;
+height: 100%;
+position: relative;
+width: 100%;
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
+
 
 .desktop .spotifyCustomLogo {
   left: 10px; /* Position from the left */
@@ -716,13 +735,18 @@ border-color: #ebccd1; /* Red border */
   position: absolute;
   text-align: center;
   top: 0;
-  
-
-
- border: none; /* Remove border */
-  border-radius: 10px; /* Rounder edges - adjust value as needed */
-  cursor: pointer; /* Changes the cursor to a pointer on hover */
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
   transition: background-color 0.3s ease;
+  
+  /* Basic drop shadow */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
+}
+
+.desktop .spotifyButton:hover {
+background-color: #dddddd; /* Slightly darker shade for hover effect */
+transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 .desktop .pageSettingsLabel {
@@ -831,80 +855,73 @@ border-color: #ebccd1; /* Red border */
 
 
 .desktop .infoPurpleBox .name-input {
-  width: 90%; /* Full width */
-  padding: 10px; /* Padding inside the input field */
-  
-  border-radius: 10px; /* Rounded corners */
-  border: none; /* Border style */
-  
-  font-family: "Inter-Regular", Helvetica; /* Font family */
- 
+  width: 90%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  font-family: "Inter-Regular", Helvetica;
   height: 45px;
-  
   position: relative;
   top: 50px;
-  
-
   color: #000000;
   font-size: 32px;
   font-weight: 400;
   letter-spacing: -0.96px;
   line-height: 38.4px;
- 
   white-space: nowrap;
   outline: none;
-  
-  
+
+  /* Add a subtle drop shadow */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
+
 
 
 
 .desktop .infoPurpleBox .email-input {
-  width: 90%; /* Full width */
-  padding: 10px; /* Padding inside the input field */
-  
-  border-radius: 10px; /* Rounded corners */
-  border: none; /* Border style */
-  
-  font-family: "Inter-Regular", Helvetica; /* Font family */
- 
-  height: 45px;
-  
-  position: relative;
-  top: 100px;
-  
+width: 90%;
+padding: 10px;
+border-radius: 10px;
+border: none;
+font-family: "Inter-Regular", Helvetica;
+height: 45px;
+position: relative;
+top: 100px;
+color: #000000;
+font-size: 32px;
+font-weight: 400;
+letter-spacing: -0.96px;
+line-height: 38.4px;
+white-space: nowrap;
+outline: none;
 
-  color: #000000;
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: -0.96px;
-  line-height: 38.4px;
- 
-  white-space: nowrap;
-  outline: none;
-  
-
-  
+/* Subtle shadow */
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
+
 
 
 
 
 
 .desktop .infoPurpleBox .password-input-container {
-  position: absolute; 
-  top: 275px; /* Adjust this value to move up as needed */
-  left: 50%; /* Move the left edge of the container to the middle of the parent */
-  width: 95%; /* Set width to 90% of the parent */
-  height: 65px; /* Maintain height */
-  background-color: #ffffff; /* Background color */
-  border-radius: 10px; /* Rounded corners */
-  display: flex; /* Use flexbox to align the input and the button inside */
-  align-items: center; /* Vertically center the input and the button */
-  padding: 0 10px; /* Padding inside the container */
-  box-sizing: border-box; /* Ensure padding is included in width calculation */
-  transform: translateX(-50%); /* Adjust back to center it horizontally */
+position: absolute;
+top: 275px;
+left: 50%;
+width: 95%;
+height: 65px;
+background-color: #ffffff;
+border-radius: 10px;
+display: flex;
+align-items: center;
+padding: 0 10px;
+box-sizing: border-box;
+transform: translateX(-50%);
+
+/* Soft shadow */
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
+
 
 
 .password-input {
@@ -954,6 +971,7 @@ border-color: #ebccd1; /* Red border */
   padding: 0 10px; /* Padding inside the container */
   box-sizing: border-box; /* Ensure padding is included in width calculation */
   transform: translateX(-50%); /* Adjust back to center it horizontally */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
 
 .password-input2 {
@@ -1146,11 +1164,13 @@ border-color: #ebccd1; /* Red border */
   position: absolute;
   z-index: 1000;
   height: 390px;
-  width: 35vw;
+  width: 34vw;
   margin-left: auto; /* This will push the box to the right */
   
   top: 31%;
   right: 5vw; /* Set some space (5vw) from the right edge */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
+
   /* margin-left: auto; -- Remove this, it's unnecessary */
   /* margin-right: 5vw; -- Also remove this */
 }
@@ -1178,7 +1198,9 @@ border-color: #ebccd1; /* Red border */
   max-height: 190px; /* Max height for the notifications box */
   overflow-y: auto; /* Scroll if notifications exceed max height */
   margin-bottom: 10px; /* Space below notifications box */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
+
 
 .desktop  .notification {
   padding: 5px; /* Padding inside each notification */
@@ -1204,38 +1226,60 @@ border-color: #ebccd1; /* Red border */
   height: 40px; /* Set a fixed height for the input box */
 }
 
+
+
+
+
+
+/* Close Button Styling */
+.desktop .overlay-content .add-friend-close-btn {
+position: relative;
+top: 5px;   /* Distance from the top edge */
+left: -45%;  /* Distance from the left edge */
+background: transparent;
+border: none;
+font-size: 1.5rem;
+font-weight: bold;
+color: #000000;
+cursor: pointer;
+transition: color 0.3s ease;
+}
+
+.profile-url-input {
+width: 80%; /* Adjust width as needed */
+padding: 10px;
+margin: 10px 0; /* Space around the input */
+border: 1px solid #ccc; /* Light border */
+border-radius: 5px; /* Rounded corners */
+}
+
+.search-profile-url-btn {
+padding: 10px 20px;
+border: none;
+border-radius: 8px;
+font-size: 1rem;
+cursor: pointer;
+transition: background-color 0.3s ease, transform 0.2s ease;
+background-color: #EADDFF; /* Example background color */
+color: #000000; /* Text color */
+margin: 10px;
+}
+
 .desktop  .add-button {
-  background-color: #D9D9D9; /* Grey background color */
-  color: #000000; /* Change text color to white for better contrast */
-  font-size: 40px; /* Button text size */
-  border: none; /* No border */
-  border-radius: 0; /* Square corners */
-  padding: 8px 20px; /* Adjust padding for a more square shape */
-  cursor: pointer; /* Pointer cursor on hover */
-  transition: background-color 0.3s ease; /* Transition for hover effect */
-  border-radius: 5px;
+background-color: #D9D9D9; /* Grey background color */
+color: #000000; /* Change text color to white for better contrast */
+font-size: 40px; /* Button text size */
+border: none; /* No border */
+border-radius: 0; /* Square corners */
+padding: 8px 20px; /* Adjust padding for a more square shape */
+cursor: pointer; /* Pointer cursor on hover */
+transition: background-color 0.3s ease; /* Transition for hover effect */
+border-radius: 5px;
+font-size: 3vw;
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
+
 }
 
 .desktop   .add-button:hover {
-  background-color: #bebcbc; /* Darker grey on hover */
+background-color: #bebcbc; /* Darker grey on hover */
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

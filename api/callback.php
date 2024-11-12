@@ -36,7 +36,7 @@ if (isset($_SESSION['access_token'])) {
 
     if (isset($token_data['access_token'])) {
         $_SESSION['access_token'] = $token_data['access_token'];
-        header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/#/callback'); // Redirect back to React frontend
+        header('Location:https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/#/callback'); // Redirect back to React frontend
         exit();
     } else {
         echo json_encode(['error' => 'Error obtaining access token']);
