@@ -11,32 +11,6 @@ import Callback from '../Callback/Callback';
 import Profile from '../Profile/profile';
 import Playlist from '../Playlist/playlist';
 
-function App() {
-  const navigate = useNavigate();
-
-  // Function to handle logo click
-  const handleClick = () => {
-    // Check if the "logged_in" cookie exists and is set to true
-    const isLoggedIn = getCookie("logged_in") === "true";
-
-    if (isLoggedIn) {
-      navigate('/home'); // If logged in, redirect to home page
-    } else {
-      navigate('/login'); // If not logged in, redirect to login page
-    }
-  };
-
-  return (
-    <div className="container">
-      <div className="centered-circle" onClick={handleClick} style={{ cursor: 'pointer' }}>
-        <p>TBD</p>
-      </div>
-      <div className="footer-text">
-        Click logo to continue
-      </div>
-    </div>
-  );
-}
 
 // Utility function to get cookie by name
 function getCookie(name) {
@@ -50,7 +24,7 @@ export default function AppWrapper() {
     <Router basename="/">
       <Routes>
         {/* Check login status and redirect accordingly */}
-        <Route path="/" element={<App />} />
+        <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Registration_Page />} />
         <Route path="/forgot" element={<ForgotPasswordPage />} />
