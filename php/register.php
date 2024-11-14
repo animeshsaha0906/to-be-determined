@@ -77,7 +77,7 @@ if (empty($username) ||  empty($email) || empty($password) || empty($confirmPass
 }
 
 // Check if the email already exists
-$checkEmailQuery = "SELECT * FROM tbdusers WHERE email='$email'";
+$checkEmailQuery = "SELECT * FROM users WHERE email='$email'";
 $result = $conn->query($checkEmailQuery);
 
 if ($result->num_rows > 0) {
@@ -91,7 +91,7 @@ if ($result->num_rows > 0) {
   $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
   // Insert user into the database
-  $sql = "INSERT INTO tbdusers (username, email, password) VALUES ('$username', '$email', '$hashedPassword')";
+  $sql = "INSERT INTO users (username, email, password) VALUES ('$username', '$email', '$hashedPassword')";
 
   if ($conn->query($sql) === TRUE) {
       echo "Registration successful!";
