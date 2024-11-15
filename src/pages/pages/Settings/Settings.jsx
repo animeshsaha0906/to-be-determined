@@ -6,13 +6,42 @@ import "./settingsStyle.css";
 import xSign from "../../asset/x-sign.png";
 import { useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
+import profileImage from '../../asset/image.png';
 
 export const Settings = () => {
   const navigate = useNavigate();
-  
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  //profile image
+  useEffect(() => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('No image found');
+        }
+        return response.blob();
+      })
+      .then((blob) => {
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          setProfilePhoto(url); 
+        } else {
+          setProfilePhoto(null); 
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching profile photo:', err);
+        setProfilePhoto(null); 
+      });
+  }, []);
+
+
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
   const [isDeleteOverlayVisible, setDeleteOverlayVisible] = useState(false);
+  const [newProfilePhoto, setNewProfilePhoto] = useState(null);
 
   // Form states
   const [name, setName] = useState(''); // Name input
@@ -39,9 +68,30 @@ export const Settings = () => {
   // Message state for form submission feedback
   const [message, setMessage] = useState(null);
 
+  //Overlay for adding friends 
+  const [showAddFriendOverlay, setShowAddFriendOverlay] = useState(false);
+
+  //Overlay for Searching Friends By URL
+  const [showProfileUrlOverlay, setShowProfileUrlOverlay] = useState(false);
+
+
+   // Functions to open/close the Add Friend overlay
+   const openAddFriendOverlay = () => setShowAddFriendOverlay(true);
+   const closeAddFriendOverlay = () => setShowAddFriendOverlay(false);
+
+   //Functions to open/close the Overylay for Searching friends by URL
+   const openProfileUrlOverlay = () => {
+    setShowProfileUrlOverlay(true);
+    closeAddFriendOverlay(); // Close the Add Friend overlay
+  };
+
+  const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
+
+
+  
   // Fetch Spotify Name on mount
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getSpotifyName.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
@@ -57,14 +107,48 @@ export const Settings = () => {
       .catch(err => console.error('Error fetching Spotify Name:', err));
   }, []);
 
-
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setNewProfilePhoto(e.target.files[0]);
+    }
+  };
+  const handleUploadPhoto = async () => {
+    if (!newProfilePhoto) {
+      alert("Please select a photo to upload.");
+      return;
+    }
+  
+    const formData = new FormData();
+    formData.append("profile_photo", newProfilePhoto);
+  
+    try {
+      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/uploadProfilePhoto.php", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+  
+      const result = await response.json();
+  
+      if (result.success) {
+        alert("Photo uploaded successfully!");
+        setProfilePhoto(URL.createObjectURL(newProfilePhoto)); // Update profile photo preview
+      } else {
+        alert("Failed to upload photo: " + result.message);
+      }
+    } catch (error) {
+      console.error("Error uploading photo:", error);
+      alert("An error occurred while uploading the photo.");
+    }
+  };
+    
 
 //function to handle deletion logic
 // Function to handle deletion logic
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/delete_account.php', {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },
@@ -99,7 +183,7 @@ const handleDeleteAccount = async () => {
     // Function to fetch username
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/getUsername.php', {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -165,7 +249,7 @@ const handleDeleteAccount = async () => {
     };
 
     try {
-      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/update_settings.php", {
+      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/update_settings.php", {
         method: "POST",
         credentials: 'include', // Ensure session cookies are included
         headers: {
@@ -217,10 +301,6 @@ const handleDeleteAccount = async () => {
 
 
   // Placeholder for upload photo function
-const handleUploadPhoto = () => {
-  console.log("Photo uploaded!"); // Replace with your upload logic
-  toggleOverlay(); // Close the overlay after action
-};
 
 
   return (
@@ -229,8 +309,6 @@ const handleUploadPhoto = () => {
         {/* FRIENDS MANAGEMENT */}
         <div className="friends-tab">
           {/* Overlay shown on hover */}
-          <div className="coming-soon-overlay">Coming Soon</div>
-
           <h1>Manage Friends</h1>
           <div className="notifications">
             {notifications.length > 0 ? (
@@ -245,18 +323,60 @@ const handleUploadPhoto = () => {
           </div>
 
           <div className="add-friend">
-            <input
-              type="text"
-              value={friendName}
-              onChange={(e) => setFriendName(e.target.value)}
-              placeholder="Enter friend's name"
-              className="friend-input"
-            />
-            <button className="add-button" onClick={handleAddFriend}>
-              +
+            
+            <button className="add-button" onClick={openAddFriendOverlay}>
+            Add Friend
             </button>
+
           </div>
         </div>
+
+
+
+
+
+{/* Add Friend Overlay */}
+{showAddFriendOverlay && (
+        <div className="overlay">
+          <div className="overlay-content">
+            <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
+            <h2>Add a Friend!</h2>
+            <div className="overlay-buttons">
+              <button onClick={() => alert('Feature Coming Soon!')}>Search By Name</button>
+              <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+    {/* Search By Profile URL Overlay */}
+    {showProfileUrlOverlay && (
+        <div className="overlay">
+          <div className="overlay-content">
+            <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
+            <h2>Find Friends by Profile URL</h2>
+            <input
+              type="text"
+              placeholder="Enter Profile URL"
+              className="profile-url-input"
+            />
+            
+               <button className="search-profile-url-btn" onClick={() => alert('Feature Coming Soon!')}>
+                  Search
+                 </button>
+            
+          </div>
+        </div>
+      )}
+
+
+
+
+
+
+
+        
 
         {/* CHANGE INFO */}
         <div className="infoChange">
@@ -400,7 +520,14 @@ const handleUploadPhoto = () => {
 
         {/* USERNAME PROFILE PIC */}
         <div className="mainProfile">
-          <div className="mainProfilePic" />
+        <div
+    className="mainProfilePic"
+    style={{
+      backgroundImage: `url(${profilePhoto || profileImage})`, 
+      backgroundSize: 'cover', 
+      backgroundPosition: 'center', 
+    }}
+  />
 
           <button 
             className="changePicButt" 
@@ -410,20 +537,23 @@ const handleUploadPhoto = () => {
             Change Photo
           </button>
 
+
           {/* Overlay for profile pic */}
           {isOverlayVisible && (
-            <div className="overlay">
-              <div className="overlay-content">
-                <h1>Change Profile Photo</h1>
-                <h3>Your Photo Must be 200x200</h3>
-                <div className="overlay-buttons">
-                  <button onClick={handleUploadPhoto}>Upload Photo</button>
-                  <button onClick={toggleOverlay}>Cancel</button>
-                </div>
-              </div>
-            </div>
-          )}
-            
+  <div className="overlay">
+    <div className="overlay-content">
+      <h1>Change Profile Photo</h1>
+      <h3>Your Photo Must be 200x200</h3>
+      {/* File Input for selecting photo */}
+      <input type="file" onChange={handleFileChange} />
+      <div className="overlay-buttons">
+        <button onClick={handleUploadPhoto}>Upload Photo</button>
+        <button onClick={toggleOverlay}>Cancel</button>
+      </div>
+    </div>
+  </div>
+)}
+
           <div className="username" >{username}</div>
         </div>
 
@@ -431,7 +561,7 @@ const handleUploadPhoto = () => {
         <div className="spotify-tab">
           <div className="spotifyBox">
             <div className="spotifyCustomLogo">
-              
+              <div className="ellipse" />
               <img className="spotifyLogoPic" alt="Spotifylogo" src={spotifylogo1} />
             </div>
 
