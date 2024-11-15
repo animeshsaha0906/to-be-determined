@@ -99,7 +99,9 @@ const Profile = () => {
                 if (response.ok) {
                     const blob = await response.blob();  // Convert response to blob
                     const photoUrl = URL.createObjectURL(blob);  // Generate object URL
-                    setProfilePhoto(photoUrl);
+                    setProfilePhoto(photoUrl);  // Set the profile photo if it exists
+                } else if (response.status === 404) {
+                    setProfilePhoto(null);  // Reset to default if photo doesn't exist
                 } else {
                     console.error('Failed to fetch profile photo:', await response.text());
                 }
