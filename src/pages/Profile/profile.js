@@ -66,6 +66,8 @@ const Profile = () => {
           }
       } catch (err) {
           setError(err.message);
+      } finally {
+          setLoading(false);
       }
   };
 
