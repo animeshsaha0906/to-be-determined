@@ -76,18 +76,28 @@ const Profile = () => {
 
   
   // Fetch playlists
-  useEffect(() => {
-    const fetchPlaylists = async () => {
+ useEffect(() => {
+  const fetchPlaylists = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUserPlaylists.php', { credentials: 'include' });
-        const data = await response.json();
-        setPlaylists(data);
+          // Include the username in the API request
+          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUserPlaylists.php?username=${username}`, {
+              method: 'GET',
+              credentials: 'include',
+          });
+          const data = await response.json();
+          console.log('Playlists data:', data); // Log the fetched playlists data
+          setPlaylists(data);
       } catch (error) {
-        console.error('Error fetching playlists:', error);
+          console.error('Error fetching playlists:', error);
+      } finally {
+          setLoading(false); // Ensure loading is set to false
       }
-    };
-    fetchPlaylists();
-  }, []);
+  };
+
+  if (username) {
+      fetchPlaylists(); // Only fetch playlists when a username is present
+  }
+}, [username]); // Re-fetch if username changes
 
   
   // Fetch profile photo
