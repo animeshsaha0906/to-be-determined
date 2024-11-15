@@ -9,15 +9,18 @@ ini_set('display_errors', 1);
 
 include 'db_connection.php';
 
-if (!isset($_SESSION['user_id'])) {
+// Check if the `username` parameter is provided in the GET request
+if (!isset($_GET['username'])) {
     http_response_code(400);
-    die("User ID is not set in the session.");
+    die("Username parameter is missing.");
 }
 
-$userId = $_SESSION['user_id'];
+$username = $_GET['username'];
 
-$stmt = $conn->prepare("SELECT profile_photo FROM tbdusers WHERE id = ?");
-$stmt->bind_param("i", $userId);
+
+// Query the database to get the profile photo for the given username
+$stmt = $conn->prepare("SELECT profile_photo FROM tbdusers WHERE username = ?");
+$stmt->bind_param("s", $username);
 
 if ($stmt->execute()) {
     $result = $stmt->get_result();
