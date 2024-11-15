@@ -3,7 +3,7 @@ import './profile.css';
 import profileIcon from '../../asset/Generic_avatar.png';
 import gear from '../../asset/gear.png';
 import xSign from "../../asset/x-sign.png";
-import { useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom'; //for settings button
 
 const Profile = () => {
   const [profile, setProfile] = useState({
@@ -11,7 +11,11 @@ const Profile = () => {
     spotifyName: '',
     spotifyLink: 'https://open.spotify.com/',
   });
-  const [username, setUsername] = useState('');
+  
+  //const [username, setUsername] = useState('');
+  const { username } = useParams();  // Get the username from the URL
+  const [loggedInUsername, setLoggedInUsername] = useState(null);
+  
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [playlists, setPlaylists] = useState([]);
@@ -43,27 +47,32 @@ const Profile = () => {
     fetchSpotifyName();
   }, []);
 
-  // Fetch username
-  useEffect(() => {
-    const fetchUsername = async () => {
+  // Fetch logged-in user's username (for settings button disappearing) 
+ useEffect(() => {
+  const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', { credentials: 'include' });
-        const data = await response.json();
-        if (data.success) {
-          setUsername(data.username);
-          setProfile(prev => ({ ...prev, tdbName: data.username }));
-        } else {
-          setError(data.message);
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUsername();
-  }, []);
+          const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+              method: 'GET',
+              credentials: 'include',
+          });
 
+          if (!response.ok) throw new Error('Network response was not ok');
+
+          const data = await response.json();
+          if (data.success) {
+              setLoggedInUsername(data.username);  // Store logged-in user's username
+          } else {
+              setError(data.message);
+          }
+      } catch (err) {
+          setError(err.message);
+      }
+  };
+
+  fetchUsername();
+}, []);
+
+  
   // Fetch playlists
   useEffect(() => {
     const fetchPlaylists = async () => {
@@ -78,6 +87,7 @@ const Profile = () => {
     fetchPlaylists();
   }, []);
 
+  
   // Fetch profile photo
   useEffect(() => {
     const fetchProfilePhoto = async () => {
@@ -101,9 +111,14 @@ const Profile = () => {
         <img src={xSign} alt="Close" />
       </div>
       <div className="profile-box profile-owner">
-        <div className="gear-icon" onClick={handleSettingsClick} style={{ cursor: 'pointer' }}>
-          <img src={gear} alt="Gear Icon" />
-        </div>
+
+      {/* Only show the settings button if the logged-in user is viewing their own profile */}
+            {loggedInUsername === username && (
+                <div className="gear-icon" onClick={handleSettingsClick} style={{ cursor: 'pointer' }}>
+                    <img src={gear} alt="Settings" />
+                </div>
+            )}
+       
         <div className="profile-icon">
           <img src={profilePhoto || profileIcon} alt="Profile Icon" />
         </div>
