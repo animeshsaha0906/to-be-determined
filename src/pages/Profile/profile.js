@@ -112,12 +112,38 @@ const Profile = () => {
 
         fetchProfilePhoto();
     }, [username]);  // Re-fetch if the URL username changes
-  
-
-
 
   
+  //checks to see if custom url is of an existing user
+//if the url DOESNT include an existing user (ex. "profile/nonexistant_user")
+//then the page will redirect back to the homepage
+useEffect(() => {
+  const validateUsername = async () => {
+      try {
+          const response = await fetch(`http://localhost/checkUsername.php?username=${username}`, {
+              credentials: 'include',
+          });
 
+          if (response.ok) {
+              const data = await response.json();
+              if (!data.success) {
+                  console.warn("User not found, redirecting to homepage.");
+                  navigate('/home');  // Redirect to homepage if username is invalid
+              }
+          } else if (response.status === 404) {
+              console.warn("User not found, redirecting to homepage.");
+              navigate('/home');  // Redirect if user doesn't exist
+          } else {
+              console.error("Failed to validate username:", await response.text());
+          }
+      } catch (error) {
+          console.error("Error validating username:", error);
+      }
+  };
+
+  validateUsername();
+}, [username, navigate]);
+  
   return (
     <div className="profile-container">
       <div className="x-button" onClick={handleXClick} style={{ cursor: 'pointer' }}>
