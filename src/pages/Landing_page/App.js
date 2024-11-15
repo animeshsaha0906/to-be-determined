@@ -32,7 +32,7 @@ export default function AppWrapper() {
         <Route path="/settings" element={<Settings />} />
         <Route path="spotify" element={<OAuthLogin/>}/>
         <Route path="/callback" element={<Callback/>}/>
-        <Route path="/profile" element={<Profile/>}/>
+        <Route path="/profile/:username" element={<Profile />} />
         <Route path="/playlist" element={<Playlist/>}/>
 
       </Routes>
