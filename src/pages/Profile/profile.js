@@ -90,20 +90,31 @@ const Profile = () => {
   
   // Fetch profile photo
   useEffect(() => {
-    const fetchProfilePhoto = async () => {
-      try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getProfilePhoto.php', { credentials: 'include' });
-        if (response.ok) {
-          const blob = await response.blob();
-          const photoUrl = URL.createObjectURL(blob);
-          setProfilePhoto(photoUrl);
-        }
-      } catch (error) {
-        console.error('Error fetching profile photo:', error);
-      }
-    };
-    fetchProfilePhoto();
-  }, []);
+        const fetchProfilePhoto = async () => {
+            try {
+                // Call the PHP backend with the username from the URL
+                const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getProfilePhoto.php?username=${username}`, {
+                    credentials: 'include',
+                });
+                if (response.ok) {
+                    const blob = await response.blob();  // Convert response to blob
+                    const photoUrl = URL.createObjectURL(blob);  // Generate object URL
+                    setProfilePhoto(photoUrl);
+                } else {
+                    console.error('Failed to fetch profile photo:', await response.text());
+                }
+            } catch (error) {
+                console.error('Error fetching profile photo:', error);
+            }
+        };
+
+        fetchProfilePhoto();
+    }, [username]);  // Re-fetch if the URL username changes
+  
+
+
+
+  
 
   return (
     <div className="profile-container">
@@ -119,9 +130,19 @@ const Profile = () => {
                 </div>
             )}
        
-        <div className="profile-icon">
-          <img src={profilePhoto || profileIcon} alt="Profile Icon" />
-        </div>
+       <div className="profile-icon">
+    {/* Render the profile photo if available, otherwise use a default icon */}
+    <img 
+        src={profilePhoto || profileIcon} 
+        alt="Profile Icon" 
+        style={{ 
+            width: '100px', 
+            height: '100px', 
+            borderRadius: '50%', 
+            objectFit: 'cover' 
+        }} 
+    />
+</div>
         <h2>{username}</h2>
         <div className="profile-info">Spotify: {profile.spotifyName || 'Not Connected'}</div>
         <a href={profile.spotifyLink} target="_blank" rel="noopener noreferrer" className="spotify-link">Visit Spotify</a>
