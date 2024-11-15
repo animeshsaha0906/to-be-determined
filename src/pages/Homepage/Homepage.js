@@ -29,6 +29,44 @@ const HomePage = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
 
+    //to get username for profile page 
+  const [username, setUsername] = useState(null);
+
+  //function to get logged in user's username 
+  //(to then be able to redirect them to their own profile page with a custom url)
+   useEffect(() => {
+    async function fetchUsername() {
+        try {
+          const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+            method: 'GET',
+            credentials: 'include',  // Ensures cookies are sent
+        });
+        
+            const data = await response.json();
+            if (data.success) {
+                setUsername(data.username);
+            } else {
+                console.error("Failed to fetch username:", data.message);
+            }
+        } catch (error) {
+            console.error("Error fetching username:", error);
+        }
+    }
+
+    fetchUsername();
+}, []);
+
+//function called when navigating to the profile page 
+  const handleProfileClick = () => {
+  if (username) {
+      navigate(`/profile/${username}`);
+  } else {
+      console.error("Username not available");
+  }
+};
+
+  
+
   //search
   const [accessToken, setAccessToken] = useState('');
   useEffect(() => {
@@ -372,9 +410,13 @@ const HomePage = () => {
           <p>Playlists Just For You</p>
         </div>
         <div style={styles.iconContainer}>
-          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+
+        
+          <button style={styles.iconButton} onClick={handleProfileClick}>
             <img src={profileImage} alt="Profile" style={styles.profileImage} />
           </button>
+
+        
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
             <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
           </button>
