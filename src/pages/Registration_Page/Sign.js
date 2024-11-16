@@ -35,7 +35,7 @@ function Sign() {
     };
 
     try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/unique_username/php/register.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/register.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -110,7 +110,7 @@ function Sign() {
             />
           </div>
           <p className="login-link">
-            Already have an account? <a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/unique_username/#/login">Log in here</a>
+            Already have an account? <a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/login">Log in here</a>
           </p>
           <button type="submit" className="sign-btn">Sign Up</button>
         </form>

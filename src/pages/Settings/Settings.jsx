@@ -12,31 +12,6 @@ export const Settings = () => {
   const navigate = useNavigate();
   const [profilePhoto, setProfilePhoto] = useState(null);
   //profile image
-  useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php', {
-      method: 'GET',
-      credentials: 'include',
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('No image found');
-        }
-        return response.blob();
-      })
-      .then((blob) => {
-        if (blob.size > 0) {
-          const url = URL.createObjectURL(blob);
-          setProfilePhoto(url); 
-        } else {
-          setProfilePhoto(null); 
-        }
-      })
-      .catch((err) => {
-        console.error('Error fetching profile photo:', err);
-        setProfilePhoto(null); 
-      });
-  }, []);
-
 
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
@@ -178,35 +153,62 @@ const handleDeleteAccount = async () => {
 
 
 
-  // Fetch Username on mount
-  useEffect(() => {
-    // Function to fetch username
-    const fetchUsername = async () => {
-      try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
-          method: 'GET',
-          credentials: 'include', // Include credentials if necessary
-        });
+useEffect(() => {
+  const fetchUsername = async () => {
+    try {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
+        method: 'GET',
+        credentials: 'include',
+      });
 
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-
-        const data = await response.json();
-        if (data.success) {
-          setUsername(data.username); // Update state with username
-          setName(data.username); // Pre-populate the form input
-        } else {
-          setError(data.message); // Handle any error messages from the backend
-        }
-      } catch (err) {
-        setError(err.message); // Set error state if the fetch fails
-      } finally {
-        setLoading(false); // Stop loading regardless of success or failure
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
       }
-    };
-    fetchUsername();
-  }, []); // Empty dependency array means this runs once on mount
+
+      const data = await response.json();
+      if (data.success) {
+        setUsername(data.username); // Update state with username
+      } else {
+        setError(data.message);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchUsername();
+}, []);
+
+useEffect(() => {
+  if (username) {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php?username=${username}`, {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('No image found');
+        }
+        return response.blob();
+      })
+      .then((blob) => {
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          setProfilePhoto(url); 
+        } else {
+          setProfilePhoto(null); 
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching profile photo:', err);
+        setProfilePhoto(null); 
+      });
+  }
+}, [username]); // Runs only when username changes
+
+
 
   // Handle form input changes
   const handleNameChange = (e) => setName(e.target.value);
