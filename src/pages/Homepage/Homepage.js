@@ -24,7 +24,7 @@ const HomePage = () => {
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [moodPlaylistName, setMoodPlaylistName] = useState('');
-
+  const [profilePhoto, setProfilePhoto] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
@@ -37,7 +37,7 @@ const HomePage = () => {
    useEffect(() => {
     async function fetchUsername() {
         try {
-          const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
             method: 'GET',
             credentials: 'include',  // Ensures cookies are sent
         });
@@ -55,6 +55,34 @@ const HomePage = () => {
 
     fetchUsername();
 }, []);
+
+useEffect(() => {
+  const fetchProfilePhoto = async () => {
+    if (!username) return; // Ensure username is available
+
+    try {
+      const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php?username=${username}`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+        const photoUrl = URL.createObjectURL(blob);
+        setProfilePhoto(photoUrl);
+      } else {
+        console.error('Profile photo not found. Falling back to default.');
+        setProfilePhoto(profileImage); // Default image if no profile photo
+      }
+    } catch (error) {
+      console.error('Error fetching profile photo:', error);
+      setProfilePhoto(profileImage); // Default image on error
+    }
+  };
+
+  fetchProfilePhoto();
+}, [username]); // Re-fetch when username changes
+
 
 //function called when navigating to the profile page 
   const handleProfileClick = () => {
@@ -85,7 +113,7 @@ const HomePage = () => {
   useEffect(() => {
     const fetchAccessToken = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/callback.php', {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/callback.php', {
           method: 'GET',
           credentials: 'include',
         });
@@ -104,7 +132,7 @@ const HomePage = () => {
     fetchAccessToken();
   }, []);
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -123,7 +151,7 @@ const HomePage = () => {
 
   const handleSearch = async () => {
     try {
-      const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/searchUsers.php?query=${encodeURIComponent(searchQuery)}`, {
+      const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/searchUsers.php?query=${encodeURIComponent(searchQuery)}`, {
         method: 'GET',
         credentials: 'include',
       });
@@ -229,7 +257,7 @@ const HomePage = () => {
     };
   
     // First, save to Spotify
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/savePlaylistToTBD.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -271,7 +299,7 @@ const HomePage = () => {
   ];
 
   const generateGenrePlaylist = (genre) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getGenre.php?genre=${genre}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getGenre.php?genre=${genre}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -288,7 +316,7 @@ const HomePage = () => {
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
     setMood(mood);
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateMoodPlaylist.php?mood=${mood}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateMoodPlaylist.php?mood=${mood}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -330,7 +358,7 @@ const HomePage = () => {
     };
 
     try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateRecommendedPlaylist.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -352,7 +380,7 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/topArtists.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -409,12 +437,17 @@ const HomePage = () => {
           <h1>Welcome to TBD!</h1>
           <p>Playlists Just For You</p>
         </div>
+        
         <div style={styles.iconContainer}>
 
-        
-          <button style={styles.iconButton} onClick={handleProfileClick}>
-            <img src={profileImage} alt="Profile" style={styles.profileImage} />
-          </button>
+        <button style={styles.iconButton} onClick={handleProfileClick}>
+    <img
+      src={profilePhoto || profileImage} // Dynamically set the source
+      alt="Profile"
+      style={styles.profileImage}
+    />
+  </button>
+
 
         
           <button style={styles.iconButton} onClick={() => navigate('/settings')}>
