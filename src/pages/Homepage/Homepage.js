@@ -257,7 +257,7 @@ useEffect(() => {
     };
   
     // First, save to Spotify
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/php/savePlaylistToTBD.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
