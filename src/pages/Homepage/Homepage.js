@@ -1,12 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+
+
 import { useNavigate } from 'react-router-dom';
 import profileImage from './Generic_avatar.png';
-import linkImage from './link.png';
+import homeIcon from './homeIcon.png';
+import profileIcon from './profileIcon.png';
+import shareIcon from './shareIcon.png';
 import settingsIcon from './settingsIcon.png';
+import logoutIcon from './logoutIcon.png';
 
 const HomePage = () => {
-  
   const navigate = useNavigate();
+  const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
   const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
   const [showOverlay, setShowOverlay] = useState(false);
@@ -24,13 +29,36 @@ const HomePage = () => {
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [moodPlaylistName, setMoodPlaylistName] = useState('');
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
+  const handleCloseOverlay = () => setShowOverlay(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+  const menuRef = useRef(null); // Ref for the menu element
+  
+  
 
-  //search
-  const [accessToken, setAccessToken] = useState('');
+  const toggleMenu = () => setShowMenu((prev) => !prev);
+  
+
+  
+  const handleShowShareOverlay = () => {
+    // Extract the base URL up to the first hash (#) to avoid /home inclusion
+    const baseUrl = window.location.href.split('#')[0]; 
+    
+    // Construct the correct profile URL
+    const profileLink = `${baseUrl}#/profile`;
+  
+    setSpotifyProfileLink(profileLink);
+    setShowShareOverlay(true);
+  };
+
+
+
+
+ 
+
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       if (searchQuery) {
@@ -44,29 +72,26 @@ const HomePage = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
+
+  //close the menu while clicing outside
   useEffect(() => {
-    const fetchAccessToken = async () => {
-      try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/callback.php', {
-          method: 'GET',
-          credentials: 'include',
-        });
-        const data = await response.json();
-        
-        if (data.access_token) {
-          setAccessToken(data.access_token);
-        } else {
-          console.error('Access token is missing or invalid:', data);
-        }
-      } catch (error) {
-        console.error('Error fetching access token:', error);
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowMenu(false);
       }
     };
-  
-    fetchAccessToken();
-  }, []);
+
+    if (showMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showMenu]);
+
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -93,7 +118,7 @@ const HomePage = () => {
       
       if (data.success) {
         setSearchResults(data.users);
-        setShowSearchOverlay(true); // Show overlay when there are results
+        setShowSearchOverlay(true); 
         console.log("Search results:", data.users);
       } else {
         console.error(data.message);
@@ -107,18 +132,6 @@ const HomePage = () => {
     setShowSearchOverlay(false);
     setSearchQuery('');
   };
-  const handleShowShareOverlay = () => {
-    // Extract the base URL up to the first hash (#) to avoid /home inclusion
-    const baseUrl = window.location.href.split('#')[0]; 
-    
-    // Construct the correct profile URL
-    const profileLink = `${baseUrl}#/profile/`;
-  
-    setSpotifyProfileLink(profileLink);
-    setShowShareOverlay(true);
-  };
-  const handleCloseShareOverlay = () => setShowShareOverlay(false);
-  const handleCloseOverlay = () => setShowOverlay(false);
   const savePlaylistNew = (playlist, playlistType) => {
     let trackUris = [];
   
@@ -292,7 +305,7 @@ const HomePage = () => {
     };
 
     try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/generateRecommendedPlaylist.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -326,604 +339,280 @@ const HomePage = () => {
       .catch((err) => console.error('Error fetching top artists:', err));
   };
 
-  
 
   return (
     <div style={styles.container}>
-
-      <div style={styles.searchContainer}>
+      <div style={styles.header}>
+        <h1 style={styles.logo}>TBD</h1>
         <input
           type="text"
           value={searchQuery}
           onChange={handleSearchChange}
-          placeholder="Search for Spotify account"
+          placeholder="Search for TBD account"
           style={styles.searchInput}
         />
-        
+        <header>
+        <button style={styles.menuToggle} onClick={toggleMenu}>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(45deg)' : 'none',
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            opacity: showMenu ? 0 : 1,
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(-45deg)' : 'none',
+          }}
+        ></div>
+      </button>
+      </header>
       </div>
 
-      {showSearchOverlay && (
-        <div style={styles.searchoverlay}>
-          <div style={styles.overlayContainer}>
-            <button style={styles.closeButton} onClick={handleCloseSearchOverlay}>Close</button>
-            <h3>Search Results</h3>
-            <div style={styles.searchResultsContainer}>
-              {searchResults.length > 0 ? (
-                searchResults.map((user) => (
-                  
-                  
-                  <div key={user.id} style={styles.searchResultItem}>
-                    <img src={profileImage} alt="User Profile" style={styles.userImage} />
-                    <div>
-                     <p><a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/#/profile">{user.username}</a></p> 
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p>No users found.</p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-      <div style={styles.headerContainer}>
-        <div style={styles.welcomeMessage}>
-          <h1>Welcome to TBD!</h1>
-          <p>Playlists Just For You</p>
-        </div>
-        <div style={styles.iconContainer}>
-          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
-            <img src={profileImage} alt="Profile" style={styles.profileImage} />
-          </button>
-          <button style={styles.iconButton} onClick={() => navigate('/settings')}>
-            <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
-          </button>
-          <button style={styles.iconButton} onClick={handleShowShareOverlay}>
-            <img src={linkImage} alt="Share Link" style={styles.iconImage} />
-          </button>
-        </div>
+      {showMenu && (
+  <div
+    ref={menuRef}
+    style={{
+      ...styles.menu,
+      ...(showMenu ? styles.menuVisible : {}),
+    }}
+  >
+    <ul style={styles.menuList}>
+      <li style={styles.menuItem} onClick={() => navigate('/home')}>
+        <img src={homeIcon} alt="Home" style={styles.icon} /> Home
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
+        <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+        <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/settings')}>
+        <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/')}>
+        <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
+      </li>
+    </ul>
+  </div>
+)}
+
+      <div style={styles.mainContent}>
+        <button style={styles.recentlyPlayedButton}>Recently Played</button>
+        <p style={styles.generateText}>Generate 20 songs based on what you have recently played</p>
+        <button style={styles.generateButton} onClick={handleGeneratePlaylist}>Generate</button>
       </div>
-  
-      <h2 style={styles.subtitle}>Recently Played Tracks</h2>
-  
-      <div style={styles.playlistContainer}>
-        {recentlyPlayed && recentlyPlayed.length > 0 ? (
-          recentlyPlayed.map(item => (
-            <div key={item.track.id} style={styles.playlistCard}>
-              <a href={item.track.external_urls.spotify} target="_blank" rel="noopener noreferrer">
-                <img src={item.track.album.images[0].url} alt={item.track.name} style={styles.playlistImage} />
-                <p style={styles.trackTitle}>{item.track.name}</p>
-                <p style={styles.artistName}>{item.track.artists.map(artist => artist.name).join(', ')}</p>
-              </a>
+
+      <h2 style={styles.subtitle}>Recently Played</h2>
+      <div style={styles.recentlyPlayedContainer}>
+        {recentlyPlayed.length > 0 ? (
+          recentlyPlayed.map((item) => (
+            <div key={item.track.id} style={styles.recentlyPlayedCard}>
+              <img src={item.track.album.images[0].url} alt={item.track.name} style={styles.trackImage} />
+              <p style={styles.trackTitle}>{item.track.name}</p>
+              <p style={styles.artistName}>{item.track.artists.map(artist => artist.name).join(', ')}</p>
             </div>
           ))
         ) : (
           <p>No recently played tracks found.</p>
         )}
       </div>
-  
-      <h2 style={styles.subtitle}>Playlists based on</h2>
-      <div style={styles.generationContainer}>
-        <button style={styles.genreButton} onClick={openGenreOverlay}>Genre</button>
-        <button style={styles.genreButton} onClick={openMoodOverlay}>Mood</button>
-        <button style={styles.genreButton} onClick={handleGeneratePlaylist}>Recently Played</button>
-      </div>
-  
-      {/* Genre Selection Overlay */}
-      {showGenreOverlay && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={closeGenreOverlay}>Close</button>
-            <h3>Select a Genre</h3>
-            {genres.map((genre) => (
-              <button
-                key={genre.value}
-                style={styles.genreOption}
-                onClick={() => {
-                  closeGenreOverlay();
-                  generateGenrePlaylist(genre.value);
-                }}
-              >
-                {genre.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-  
-      {/* Mood Selection Overlay */}
-      {showMoodOverlay && (
-        <div style={styles.overlay}>
-          <div style={styles.overlayContent}>
-            <button style={styles.closeButton} onClick={closeMoodOverlay}>Close</button>
-            <h3>Select a Mood</h3>
-            <div style={styles.moodContainer}> 
-            {moods.map((mood) => (
-              <button
-                key={mood.value}
-                style={styles.genreOption}
-                onClick={() => {
-                  closeMoodOverlay();
-                  generateMoodPlaylist(mood.value); 
-                  setShowPreviewOverlay(true);
-                  setSelectedMood(mood.value);
-                }}
-              >
-                {mood.name}
-              </button>
-            ))}
-          </div>
-        </div>
-        </div>
-      )}
-  
-      {/* Recently Played Overlay */}
-      {/* Recently Played Overlay */}
-{showRecentlyPlayedOverlay && recommendedTrackUris && (
-  <div style={styles.overlay}>
-    <div style={styles.overlayContent}>
-      <button style={styles.closeButton} onClick={closeRecentlyPlayedOverlay}>Close</button>
-      <h3>Your Recommended Playlist</h3>
-      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
-        {recommendedTrackUris.slice(0, 20).map((tracks) => ( // Limit to 20 tracks for a 5x4 grid
-          <div key={tracks.uri} style={styles.playlistCard}>
-            <a href={tracks.external_url} target="_blank" rel="noopener noreferrer">
-              <img
-                src={tracks.album_image ? tracks.album_image : 'https://via.placeholder.com/80'}
-                alt={tracks.song_name}
-                className="playlist-image"
-                style={styles.playlistImage}
-              />
-              <div>
-                <p style={styles.trackTitle}>{tracks.song_name}</p>
-                <p style={styles.artistName}>
-                  {tracks.artist_name}
-                </p>
-              </div>
-            </a>
-          </div>
-        ))}
-      </div>
-      <div style={styles.tooltipContainer}>
-        <button
-          style={styles.overlayButton}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onClick={() => savePlaylistNew(recommendedTrackUris, 'recent')}
-        >
-          Save to Spotify
-        </button>
-        {isHovered && (
-          <div style={styles.tooltip}>
-            This action will import the playlist into your Spotify account and save it to your TDB account.
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-)}
-
-  
-      {/* Genre Playlist Preview Overlay */}
-      {/* Genre Playlist Preview Overlay */}
-{showPreviewOverlay && selectedGenre && (
-  <div style={styles.overlay}>
-    <div style={styles.overlayContent}>
-      <button style={styles.closeButton} onClick={closePreviewOverlay}>Close</button>
-      <h3>Your {selectedGenre} Genre Playlist</h3>
-      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
-        {genrePlaylist?.slice(0, 20).map((song) => ( // Limit to 20 songs for a 5x4 grid
-          <div key={song.external_urls.spotify} style={styles.playlistCard}>
-            <a href={song.external_urls.spotify} target="_blank" rel="noopener noreferrer">
-              <img src={song.album_images[0]?.url || 'https://via.placeholder.com/80'} alt={song.song_name} style={styles.playlistImage} />
-              <p style={styles.trackTitle}>{song.song_name}</p>
-              <p style={styles.artistName}>{song.artist_name}</p>
-            </a>
-          </div>
-        ))}
-      </div>
-      <div style={styles.tooltipContainer}>
-        <button
-          style={styles.overlayButton}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onClick={() => savePlaylistNew(genrePlaylist, 'genre')}
-        >
-          Save to Spotify
-        </button>
-        {isHovered && (
-          <div style={styles.tooltip}>
-            This action will import the playlist into your Spotify account and save it to your TDB account.
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-)}
-
-  
-      {/* Mood Playlist Preview Overlay */}
-      {/* Mood Playlist Preview Overlay */}
-{showPreviewOverlay && selectedMood && (
-  <div style={styles.overlay}>
-    <div style={styles.overlayContent}>
-      <button style={styles.closeButton} onClick={closePreviewOverlay}>Close</button>
-      <h3>Your {selectedMood} Mood Playlist</h3>
-      <div style={styles.gridContainer}> {/* Apply 5x4 grid layout */}
-        {moodPlaylist?.slice(0, 20).map((track) => ( // Limit to 20 tracks for a 5x4 grid
-          <div key={track.uri} style={styles.playlistCard}>
-            <a href={track.external_urls?.spotify} target="_blank" rel="noopener noreferrer">
-              <img src={track.album.images[0]?.url || 'https://via.placeholder.com/80'} alt={track.name} style={styles.playlistImage} />
-              <p style={styles.trackTitle}>{track.name}</p>
-              <p style={styles.artistName}>{track.artists.map((artist) => artist.name).join(', ')}</p>
-            </a>
-          </div>
-        ))}
-      </div>
-      <div style={styles.tooltipContainer}>
-        <button
-          style={styles.overlayButton}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onClick={() => savePlaylistNew(moodPlaylist, 'mood')}
-        >
-          Save to Spotify
-        </button>
-        {isHovered && (
-          <div style={styles.tooltip}>
-            This action will import the playlist into your Spotify account and save it to your TDB account.
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-)}
 
     </div>
   );
-};
   
-
+};
 
 const styles = {
-  //link style change
-  a:{
-    color: '#333', 
-    textDecoration: 'none'
-},
 
- 
-  //search
-  
-  container: {
-    padding: '20px',
-    backgroundColor: '#d7ff9e',
-    fontFamily: 'Arial, sans-serif',
-  },
-  searchContainer: {
-    display: 'flex',
-    marginBottom: '20px',
-    position: 'relative',
-  },
-  searchInput: {
-    width: '300px',
-    padding: '10px',
-    fontSize: '1em',
-  },
-  searchOverlay: {
-    position: 'absolute',
-    top: '100%', // Position below the search bar
-    left: '0',
-    width: '300px', // Match the search bar width
-    backgroundColor: 'white',
-    border: '1px solid #ddd',
-    borderRadius: '5px',
-    boxShadow: '0px 4px 8px rgba(0,0,0,0.1)',
-    zIndex: 1000,
-    marginTop: '5px',
-  },
-  searchResultsContainer: {
-    padding: '10px',
-    maxHeight: '200px',
-    overflowY: 'auto',
-  },
-  searchResultItem: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '10px 0',
-    borderBottom: '1px solid #ddd',
-  },
-  userImage: {
-    width: '40px',
-    height: '40px',
-    borderRadius: '50%',
-    marginRight: '10px',
-  },
-  noResults: {
-    padding: '10px',
-    textAlign: 'center',
-    color: 'gray',
-  },
-  //mood container horizontal view
-  moodContainer: {
-    display: 'flex',
-    flexDirection: 'row',  // Set mood buttons to display in a row
-    gap: '10px',           // Add space between each button
-    justifyContent: 'center',  // Center the buttons horizontally
-    flexWrap: 'wrap',      // Wrap to the next line if there are many items
-  },
-
-  //generated mood in 5*4 
-  gridContainer: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(5, 1fr)',  // 5 columns
-    gap: '20px',                             // Space between each item
-    marginTop: '20px',
-    justifyItems: 'center',                  // Center items within each grid cell
-  },
-  container: {
-    padding: '20px',
-    backgroundColor: '#d7ff9e',
-    height: '100vh',
-    fontFamily: 'Arial, sans-serif',
-  },
-
-  overlayButton: {
-    marginTop: '20px',
-    padding: '10px 20px',
-    fontSize: '1em',
-    cursor: 'pointer',
-    backgroundColor: '#4CAF50',
-    color: 'white',
+  //for menu 
+  menuToggle: {
+    position: 'fixed',
+    top: '20px',
+    right: '20px',
+    backgroundColor: 'transparent',
     border: 'none',
-    borderRadius: '5px',
-    transition: 'background-color 0.3s ease',
+    cursor: 'pointer',
+    zIndex: 1100, // Higher z-index to ensure visibility over menu
   },
-
-  genresContainer: {
-    display: 'flex',
-    flexDirection: 'row', // Horizontal layout
-    overflowX: 'auto', // Allow horizontal scrolling
-    gap: '20px', // Space between cards
-    marginTop: '20px',
-    padding: '10px', // Add some padding if needed
-    width: '100%', // Make sure the container takes full width
-    whiteSpace: 'nowrap', // Prevent wrapping
-},
-
-  headerContainer: {
-    display: 'flex',
-    justifyContent: 'center', 
-    alignItems: 'center',
-    position: 'relative', 
-    marginBottom: '20px',
+  hamburger: {
+    width: '30px',
+    height: '4px',
+    backgroundColor: '#fff',
+    margin: '5px 0',
+    transition: 'transform 0.3s ease, opacity 0.3s ease',
   },
-
-  title: {
-    fontSize: '2.5em',
-    fontWeight: 'bold',
-  },
-  subtitle: {
-    fontSize: '1.5em',
-    fontWeight: 'bold',
-    marginTop: '20px',
-  },
-  playlistContainer: {
-    display: 'flex',
-    flexDirection: 'row', 
-    gap: '20px', // Gap between items
-    overflowX: 'auto',
-    padding: '10px 0',
-    marginTop: '20px',
-  },
-  playlistCard: {
-    width: '200px',
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    padding: '10px',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-    textAlign: 'left',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    marginTop:'10px',
-    flexShrink: 0,
-  },
-  playlistImage: {
-    width: '90%', // Fixed size for the track image
-    height: 'auto',
-    borderRadius: '10px',
-    alignSelf: 'center',
-  },
-  trackTitle: {
-    margin: 0, // Reset default margin
-    fontWeight: 'bold',
-  },
-  artistName: {
-    color: 'gray',
-    margin: 0, // Reset default margin
-  },
-
-  overlay: {
+  menu: {
     position: 'fixed',
     top: 0,
-    left: 0,
-    width: '100%',
+    right: 0,
     height: '100%',
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: '#1c1c1c',
+    width: '250px',
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+    padding: '20px 0',
+    zIndex: 1000, // Lower than menuToggle but still above most elements
+    transform: 'translateX(100%)', // Start off-screen
+    opacity: 0,
+    visibility: 'hidden',
+    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+  },
+  menuVisible: {
+    transform: 'translateX(0)', // Slide into view
+    opacity: 1,
+    visibility: 'visible',
+  },
+  menuList: {
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+  },
+  menuItem: {
     display: 'flex',
-    justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 1000,
-  },
-  overlayContent: {
-    backgroundColor: 'white',
-    padding: '20px',
-    borderRadius: '10px',
-    width: '80%',
-    maxHeight: '80%',
-    overflowY: 'auto',
-  },
-  closeButton: {
-    backgroundColor: '#f44336',
-    color: 'white',
-    border: 'none',
-    padding: '10px',
+    padding: '15px 20px',
     cursor: 'pointer',
-    fontSize: '1em',
-    borderRadius: '5px',
-  },
-  saveButton: {
-    backgroundColor: '#4CAF50',
-    color: 'white',
-    border: 'none',
-    padding: '10px',
-    cursor: 'pointer',
-    fontSize: '1em',
-    borderRadius: '5px',
-    marginBottom: '10px',
-  },
-  profileImage: {
-    width: '55px',
-    height: '55px',
-    borderRadius: '50%',
-    objectFit: 'cover',
-    border: 'none',
-  },
-  settingsImage: {
-    width: '55px',
-    height: '55px',
-    borderRadius: '50%',
-    objectFit: 'cover',
-    border: 'none',
-  },
-  iconButton: {
-    border: 'none',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-  },
-  iconImage: {
-    width: '55px',
-    height: '55px',
-    
-    objectFit: 'cover',
-  },
-
-
-  // Media queries for responsiveness
-  '@media (max-width: 768px)': {
-    title: {
-      fontSize: '2em',
-    },
-    subtitle: {
-      fontSize: '1.2em',
-    },
-    playlistCard: {
-      flexDirection: 'row', // Horizontal layout for small screens
-    },
-    overlayButton: {
-      fontSize: '1em',
-    },
-    profileImage: {
-      width: '45px',
-      height: '45px',
-    },
-  },
-
-  '@media (max-width: 480px)': {
-    headerContainer: {
-      flexDirection: 'column', // Stack header elements on small screens
-      alignItems: 'flex-start',
-    },
-    title: {
-      fontSize: '1.5em',
-    },
-    subtitle: {
-      fontSize: '1em',
-    },
-    playlistContainer: {
-      padding: '5px 0',
-    },
-    playlistCard: {
-      padding: '15px', // Increase padding for touch targets
-    },
-    overlayContent: {
-      width: '90%', // Slightly wider on small screens
-    },
-  },
-  
-  tooltipContainer: {
-    position: 'relative',
-    display: 'inline-block',
-  },
-  tooltip: {
-    position: 'absolute',
-    top: '50%', // Position vertically centered to the button
-    left: '105%', // Position right next to the button
-    transform: 'translateY(-50%)', // Adjust vertically centered
-    backgroundColor: '#333',
     color: '#fff',
-    padding: '8px 12px',
-    borderRadius: '5px',
-    fontSize: '0.9em',
-    whiteSpace: 'nowrap',
-    zIndex: 1000,
-    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)', // Add shadow for visibility
-    
-    animation: 'fadeIn 0.3s forwards',
-  },
-  welcomeMessage: {
-    textAlign: 'center',
-    marginBottom: '20px',
+    fontSize: '1.2em',
     fontWeight: 'bold',
-    fontSize: '2em'
+  },
+  icon: {
+    width: '20px',
+    height: '20px',
+    marginRight: '15px',
   },
 
-  iconContainer: {
-    position: 'absolute', 
-    right: '20px',
-    top: '0',
-    display: 'flex',
-    gap: '10px',
+
+
+  container: {
+    padding: '20px',
+    backgroundColor: '#1c1c1c',
+    color: '#fff',
+    fontFamily: 'Arial, sans-serif',
+    minHeight: '100vh',
   },
-  genreButton:{
-    backgroundColor: '#4CAF50', 
-    color: 'white', 
-    border: 'none',
-    borderRadius: '8px',
-    padding: '20px 40px',
-    fontSize: '1.5em',
-    fontWeight: 'bold',
-    cursor: 'pointer',
-    transition: 'background-color 0.3s ease',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-    width: '600px', 
-    textAlign: 'center', 
-  },
-  generationContainer: {
+  header: {
     display: 'flex',
     justifyContent: 'space-between',
-    marginTop: '20px',
-    gap: '20px',
-    width: '100%',
+    alignItems: 'center',
   },
-  // Add this style under your existing `styles` object
-genreOption: {
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  backgroundColor: '#D9D9D9', // Light gray background color similar to the example
-  color: '#333', // Dark text color
-  fontSize: '20px', // Adjust font size for consistency
-  fontWeight: 'bold',
-  width: '120px', // Fixed width for consistency
-  height: '60px', // Fixed height for consistency
-  margin: '10px', // Space around each button
-  borderRadius: '8px', // Rounded corners
-  cursor: 'pointer',
-  transition: 'transform 0.2s ease', // Smooth hover effect
-  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-},
+  logo: {
+    fontSize: '2em',
+    color: '#D32F2F',
+  },
+  searchInput: {
+    flex: 1,
+    margin: '0 20px',
+    padding: '10px',
+    borderRadius: '5px',
+    border: 'none',
+  },
+  menuToggle: {
+    backgroundColor: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+  },
+  hamburger: {
+    color: '#000000',
+    width: '25px',
+    height: '3px',
+    backgroundColor: '#fff',
+    margin: '4px 0',
+  },
+  menu: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    height: '100%',
+    backgroundColor: '#f5f5f5',
+    width: '250px',
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+    borderRadius: '0',  // Remove rounded corners for full height
+    zIndex: 1000,
+    padding: '20px 0',
+  },
+  menuList: {
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+  },
+  menuItem: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '15px 20px',
+    cursor: 'pointer',
+    color: '#000',  // Make text black
+    fontSize: '1.1em',
+    fontWeight: 'bold',
+  },
+  icon: {
+    width: '20px',
+    height: '20px',
+    marginRight: '15px',
+  },
+  mainContent: {
+    textAlign: 'center',
+    marginTop: '40px',
+  },
+  recentlyPlayedButton: {
+    backgroundColor: '#D32F2F',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '10px',
+    padding: '20px',
+    fontSize: '1.5em',
+    cursor: 'pointer',
+    marginBottom: '20px',
+  },
+  generateText: {
+    marginBottom: '20px',
+    fontSize: '1em',
+  },
+  generateButton: {
+    backgroundColor: '#D32F2F',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '10px',
+    padding: '15px',
+    fontSize: '1em',
+    cursor: 'pointer',
+  },
+  subtitle: {
+    fontSize: '1.2em',
+    fontWeight: 'bold',
+    marginTop: '20px',
+  },
+  recentlyPlayedContainer: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '20px',
+    justifyContent: 'center',
+    marginTop: '20px',
+  },
+  recentlyPlayedCard: {
+    backgroundColor: '#333',
+    borderRadius: '8px',
+    padding: '10px',
+    textAlign: 'center',
+    width: '120px',
+  },
+  trackImage: {
+    width: '100%',
+    borderRadius: '5px',
+  },
+  trackTitle: {
+    fontWeight: 'bold',
+    marginTop: '10px',
+  },
+  artistName: {
+    color: '#bbb',
+  },
 };
 
 export default HomePage;

@@ -4,7 +4,7 @@ header('Content-Type: application/json');
 
 $client_id = 'f02797237332464387bf7d9c74b150c8';
 $client_secret = '5a3ffd0d1e7b4330b4b4a81ed5ec3cf3';
-$redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/callback.php';
+$redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/callback.php';
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
 if (isset($_SESSION['access_token'])) {
@@ -36,7 +36,7 @@ if (isset($_SESSION['access_token'])) {
 
     if (isset($token_data['access_token'])) {
         $_SESSION['access_token'] = $token_data['access_token'];
-        header('Location:https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/#/callback'); // Redirect back to React frontend
+        header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/#/callback'); // Redirect back to React frontend
         exit();
     } else {
         echo json_encode(['error' => 'Error obtaining access token']);

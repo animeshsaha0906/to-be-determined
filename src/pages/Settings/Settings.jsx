@@ -13,7 +13,7 @@ export const Settings = () => {
   const [profilePhoto, setProfilePhoto] = useState(null);
   //profile image
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -90,8 +90,9 @@ export const Settings = () => {
 
   
   // Fetch Spotify Name on mount
+  
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
