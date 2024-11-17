@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/CSE442/2024-Fall/asaha5/TBD/static/css/main.3bf62ea4.css",
-    "main.js": "/CSE442/2024-Fall/asaha5/TBD/static/js/main.0d88c401.js",
+    "main.css": "/CSE442/2024-Fall/asaha5/TBD/static/css/main.5fe92f61.css",
+    "main.js": "/CSE442/2024-Fall/asaha5/TBD/static/js/main.061eb21e.js",
     "static/js/453.addf6612.chunk.js": "/CSE442/2024-Fall/asaha5/TBD/static/js/453.addf6612.chunk.js",
     "static/media/settingsIcon.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/settingsIcon.997464081521eb906685.png",
     "static/media/gear.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/gear.2e817c0b0364687f5853.png",
@@ -12,12 +12,12 @@
     "static/media/eyeOpen.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/eyeOpen.b802965b970457bc68db.png",
     "static/media/x-sign.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/x-sign.afaf0d3a373846fb2636.png",
     "index.html": "/CSE442/2024-Fall/asaha5/TBD/index.html",
-    "main.3bf62ea4.css.map": "/CSE442/2024-Fall/asaha5/TBD/static/css/main.3bf62ea4.css.map",
-    "main.0d88c401.js.map": "/CSE442/2024-Fall/asaha5/TBD/static/js/main.0d88c401.js.map",
+    "main.5fe92f61.css.map": "/CSE442/2024-Fall/asaha5/TBD/static/css/main.5fe92f61.css.map",
+    "main.061eb21e.js.map": "/CSE442/2024-Fall/asaha5/TBD/static/js/main.061eb21e.js.map",
     "453.addf6612.chunk.js.map": "/CSE442/2024-Fall/asaha5/TBD/static/js/453.addf6612.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.3bf62ea4.css",
-    "static/js/main.0d88c401.js"
+    "static/css/main.5fe92f61.css",
+    "static/js/main.061eb21e.js"
   ]
 }

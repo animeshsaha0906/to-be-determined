@@ -434,8 +434,8 @@ const styles = {
   //for menu 
   menuToggle: {
     position: 'fixed',
-    top: '20px',
-    right: '20px',
+    top: '45px',
+    right: '1px',
     backgroundColor: 'transparent',
     border: 'none',
     cursor: 'pointer',
@@ -447,13 +447,15 @@ const styles = {
     backgroundColor: '#fff',
     margin: '5px 0',
     transition: 'transform 0.3s ease, opacity 0.3s ease',
+    zIndex: 1100, 
+    color: '#000000',
   },
   menu: {
     position: 'fixed',
     top: 0,
     right: 0,
     height: '100%',
-    backgroundColor: '#1c1c1c',
+    backgroundColor: '#fff',
     width: '250px',
     boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
     padding: '20px 0',
@@ -462,11 +464,13 @@ const styles = {
     opacity: 0,
     visibility: 'hidden',
     transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+    borderRadius: '0',  // Remove rounded corners for full height    
   },
   menuVisible: {
     transform: 'translateX(0)', // Slide into view
     opacity: 1,
     visibility: 'visible',
+    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
   },
   menuList: {
     listStyle: 'none',
@@ -478,7 +482,7 @@ const styles = {
     alignItems: 'center',
     padding: '15px 20px',
     cursor: 'pointer',
-    color: '#fff',
+    color: '#000',
     fontSize: '1.2em',
     fontWeight: 'bold',
   },
@@ -487,8 +491,6 @@ const styles = {
     height: '20px',
     marginRight: '15px',
   },
-
-
 
   container: {
     padding: '20px',
@@ -506,56 +508,18 @@ const styles = {
     fontSize: '2em',
     color: '#D32F2F',
   },
+
+
+
+
+  
   searchInput: {
     flex: 1,
     margin: '0 20px',
     padding: '10px',
     borderRadius: '5px',
     border: 'none',
-  },
-  menuToggle: {
-    backgroundColor: 'transparent',
-    border: 'none',
-    cursor: 'pointer',
-  },
-  hamburger: {
-    color: '#000000',
-    width: '25px',
-    height: '3px',
-    backgroundColor: '#fff',
-    margin: '4px 0',
-  },
-  menu: {
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    height: '100%',
-    backgroundColor: '#f5f5f5',
-    width: '250px',
-    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
-    borderRadius: '0',  // Remove rounded corners for full height
-    zIndex: 1000,
-    padding: '20px 0',
-  },
-  menuList: {
-    listStyle: 'none',
-    padding: 0,
-    margin: 0,
-  },
-  menuItem: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '15px 20px',
-    cursor: 'pointer',
-    color: '#000',  // Make text black
-    fontSize: '1.1em',
-    fontWeight: 'bold',
-  },
-  icon: {
-    width: '20px',
-    height: '20px',
-    marginRight: '15px',
-  },
+  }, 
   mainContent: {
     textAlign: 'center',
     marginTop: '40px',
@@ -587,6 +551,7 @@ const styles = {
     fontSize: '1.2em',
     fontWeight: 'bold',
     marginTop: '20px',
+    color: '#fff'
   },
   recentlyPlayedContainer: {
     display: 'flex',

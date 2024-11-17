@@ -3,7 +3,7 @@ body {
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
-    background-color: #daf7a6; /* Light green background */
+    background-color: #131312; 
 }
 
 /* Container to center the profile content */
@@ -34,7 +34,7 @@ body {
     text-align: center; /* Center-align the title */
     font-size: 24px; /* Title font size */
     font-weight: bold; /* Make the title bold */
-    color: #333; /* Dark gray color for the title */
+    color: #fff; /* Dark gray color for the title */
     margin: 0 auto 20px; /* Center the title and add space below */
     width: fit-content; /* Allow the title to take only the necessary width */
 }

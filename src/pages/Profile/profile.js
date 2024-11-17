@@ -1,9 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react'; //for hamburger menu
+
+
 import './profile.css';
 import profileIcon from '../../asset/Generic_avatar.png';
 import gear from '../../asset/gear.png';
 import xSign from "../../asset/x-sign.png";
 import { useNavigate } from 'react-router-dom';
+import homeIcon from './homeIcon.png';
+import profileIcon2 from './profileIcon.png';
+import shareIcon from './shareIcon.png';
+import settingsIcon from './settingsIcon.png';
+import logoutIcon from './logoutIcon.png';
 
 const Profile = () => {
   const [profile, setProfile] = useState({
@@ -16,6 +23,11 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [playlists, setPlaylists] = useState([]);
   const [profilePhoto, setProfilePhoto] = useState(profileIcon); // Default to profileIcon
+
+  //for hamburger menu
+  const menuRef = useRef(null); // Ref for the menu element
+  const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
+  const toggleMenu = () => setShowMenu((prev) => !prev);
 
   const navigate = useNavigate();
 
@@ -31,7 +43,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchSpotifyName = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getSpotifyName.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', { credentials: 'include' });
         const data = await response.json();
         if (data?.spotifyName) {
           setProfile(prev => ({ ...prev, spotifyName: data.spotifyName }));
@@ -47,7 +59,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', { credentials: 'include' });
         const data = await response.json();
         if (data.success) {
           setUsername(data.username);
@@ -68,7 +80,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchPlaylists = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUserPlaylists.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserPlaylists.php', { credentials: 'include' });
         const data = await response.json();
         setPlaylists(data);
       } catch (error) {
@@ -82,7 +94,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchProfilePhoto = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getProfilePhoto.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php', { credentials: 'include' });
         if (response.ok) {
           const blob = await response.blob();
           const photoUrl = URL.createObjectURL(blob);
@@ -95,8 +107,75 @@ const Profile = () => {
     fetchProfilePhoto();
   }, []);
 
+  //for hamburger menu
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowMenu(false);
+      }
+    };
+
+    if (showMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showMenu]);
+
   return (
+    
     <div className="profile-container">
+      <header>
+        <button style={styles.menuToggle} onClick={toggleMenu}>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(45deg)' : 'none',
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            opacity: showMenu ? 0 : 1,
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(-45deg)' : 'none',
+          }}
+        ></div>
+      </button>
+      </header>
+      {showMenu && (
+  <div
+    ref={menuRef}
+    style={{
+      ...styles.menu,
+      ...(showMenu ? styles.menuVisible : {}),
+    }}
+  >
+    <ul style={styles.menuList}>
+      <li style={styles.menuItem} onClick={() => navigate('/home')}>
+        <img src={homeIcon} alt="Home" style={styles.icon} /> Home
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
+        <img src={profileIcon2} alt="Profile" style={styles.icon} /> Profile
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+        <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/settings')}>
+        <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/')}>
+        <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
+      </li>
+    </ul>
+  </div>
+)}
       <div className="x-button" onClick={handleXClick} style={{ cursor: 'pointer' }}>
         <img src={xSign} alt="Close" />
       </div>
@@ -155,5 +234,87 @@ const Profile = () => {
     </div>
   );
 };
+const styles={
+    //for menu 
+    menuToggle: {
+      position: 'fixed',
+      top: '45px',
+      right: '30px',
+      backgroundColor: 'transparent',
+      border: 'none',
+      cursor: 'pointer',
+      zIndex: 1100, // Higher z-index to ensure visibility over menu
+    },
+    hamburger: {
+      width: '30px',
+      height: '4px',
+      backgroundColor: '#fff',
+      margin: '5px 0',
+      transition: 'transform 0.3s ease, opacity 0.3s ease',
+      zIndex: 1100, 
+      color: '#000000',
+    },
+    menu: {
+      position: 'fixed',
+      top: 0,
+      right: 0,
+      height: '100%',
+      backgroundColor: '#fff',
+      width: '250px',
+      boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+      padding: '20px 0',
+      zIndex: 1000, // Lower than menuToggle but still above most elements
+      transform: 'translateX(100%)', // Start off-screen
+      opacity: 0,
+      visibility: 'hidden',
+      transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+      borderRadius: '0',  // Remove rounded corners for full height    
+    },
+    menuVisible: {
+      transform: 'translateX(0)', // Slide into view
+      opacity: 1,
+      visibility: 'visible',
+      transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+    },
+    menuList: {
+      listStyle: 'none',
+      padding: 0,
+      margin: 0,
+    },
+    menuItem: {
+      display: 'flex',
+      alignItems: 'center',
+      padding: '15px 20px',
+      cursor: 'pointer',
+      color: '#000',
+      fontSize: '1.2em',
+      fontWeight: 'bold',
+    },
+    icon: {
+      width: '20px',
+      height: '20px',
+      marginRight: '15px',
+    },
+  
+    container: {
+      padding: '20px',
+      backgroundColor: '#1c1c1c',
+      color: '#fff',
+      fontFamily: 'Arial, sans-serif',
+      minHeight: '100vh',
+    },
+    header: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    logo: {
+      fontSize: '2em',
+      color: '#D32F2F',
+    },
+  
+  
+  
+}
 
 export default Profile;
