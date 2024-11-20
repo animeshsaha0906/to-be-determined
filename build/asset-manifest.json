@@ -1,5 +1,6 @@
 {
   "files": {
+
     "main.css": "/CSE442/2024-Fall/nafismor/static/css/main.15d081fd.css",
     "main.js": "/CSE442/2024-Fall/nafismor/static/js/main.0996d2f0.js",
     "static/js/453.addf6612.chunk.js": "/CSE442/2024-Fall/nafismor/static/js/453.addf6612.chunk.js",
@@ -20,5 +21,6 @@
   "entrypoints": [
     "static/css/main.15d081fd.css",
     "static/js/main.0996d2f0.js"
+
   ]
 }
