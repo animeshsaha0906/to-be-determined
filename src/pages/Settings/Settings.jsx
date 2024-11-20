@@ -1,6 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react'; //for hamburger menu
-
-
 import spotifylogo1 from "../../asset/spotifylogo-1.png";
 import openEye from "../../asset/eyeOpen.png";
 import closedEye from "../../asset/eyeClosed.png";
@@ -8,69 +6,106 @@ import "./settingsStyle.css";
 import xSign from "../../asset/x-sign.png";
 import { useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
-import profileImage from '../../asset/image.png';
+import profilePic from '../../asset/image.png';
+
 
 import homeIcon from './homeIcon.png';
-import profileIcon2 from './profileIcon.png';
+import profileIcon from './profileIcon.png';
 import shareIcon from './shareIcon.png';
 import settingsIcon from './settingsIcon.png';
 import logoutIcon from './logoutIcon.png';
 
-export const Settings = () => {
+
+
+export const GOODSettings = () => {
   const navigate = useNavigate();
 
-  //for hamburger menu
-  const menuRef = useRef(null); // Ref for the menu element
-  const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
-  const toggleMenu = () => setShowMenu((prev) => !prev);
+
 
     //for hamburger menu
-    useEffect(() => {
-      const handleClickOutside = (event) => {
-        if (menuRef.current && !menuRef.current.contains(event.target)) {
-          setShowMenu(false);
-        }
-      };
+    const menuRef = useRef(null); // Ref for the menu element
+    const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
+    const toggleMenu = () => setShowMenu((prev) => !prev);
   
-      if (showMenu) {
-        document.addEventListener('mousedown', handleClickOutside);
-      } else {
-        document.removeEventListener('mousedown', handleClickOutside);
-      }
-  
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [showMenu]);
-
-  const [profilePhoto, setProfilePhoto] = useState(null);
-  //profile image
-
-  useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/getProfilePhoto.php', {
-      method: 'GET',
-      credentials: 'include',
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('No image found');
-        }
-        return response.blob();
-      })
-      .then((blob) => {
-        if (blob.size > 0) {
-          const url = URL.createObjectURL(blob);
-          setProfilePhoto(url); 
+      //for hamburger menu
+      useEffect(() => {
+        const handleClickOutside = (event) => {
+          if (menuRef.current && !menuRef.current.contains(event.target)) {
+            setShowMenu(false);
+          }
+        };
+    
+        if (showMenu) {
+          document.addEventListener('mousedown', handleClickOutside);
         } else {
-          setProfilePhoto(null); 
+          document.removeEventListener('mousedown', handleClickOutside);
         }
+    
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+      }, [showMenu]);
+  
+    const [profilePhoto, setProfilePhoto] = useState(null);
+    //profile image
+    useEffect(() => {
+      fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getProfilePhoto.php', {
+        method: 'GET',
+        credentials: 'include',
       })
-      .catch((err) => {
-        console.error('Error fetching profile photo:', err);
-        setProfilePhoto(null); 
-      });
-  }, []);
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error('No image found');
+          }
+          return response.blob();
+        })
+        .then((blob) => {
+          if (blob.size > 0) {
+            const url = URL.createObjectURL(blob);
+            setProfilePhoto(url); 
+          } else {
+            setProfilePhoto(null); 
+          }
+        })
+        .catch((err) => {
+          console.error('Error fetching profile photo:', err);
+          setProfilePhoto(null); 
+        });
+    }, []);
+
+     //function called when navigating to the profile page 
+  const handleProfileClick = () => {
+    if (username) {
+        navigate(`/profile/${username}`);
+    } else {
+        console.error("Username not available");
+    }
+  };
+
+  const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
+  const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
 
 
 
+  const handleShowShareOverlay = async () => {
+    //dont need to call php file again since we already called and stored the username
+
+      // Extract the base URL up to the first hash (#) to avoid /home inclusion
+      const baseUrl = window.location.href.split('#')[0];
+  
+      // Construct the profile URL with the username
+      const profileLink = `${baseUrl}#/profile/${username}`;
+  
+      // Update state to display the shareable link
+      setSpotifyProfileLink(profileLink);
+      setShowMenu(false);
+      setShowShareOverlay(true);
+   
+  };
+
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
+
+    
+
+  
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
   const [isDeleteOverlayVisible, setDeleteOverlayVisible] = useState(false);
@@ -105,6 +140,17 @@ export const Settings = () => {
 
   //Overlay for Searching Friends By URL
   const [showProfileUrlOverlay, setShowProfileUrlOverlay] = useState(false);
+  const [profileUrl, setProfileUrl] = useState('');
+  
+  //Overlay for Searching Friends By Name
+  const [showProfileNameOverlay, setShowProfileNameOverlay] = useState(false);
+  const [profileName, setProfileName] = useState('');
+
+  //Found Friend Overlay 
+  const [showFoundFriendOverlay, setShowFoundFriendOverlay] = useState(false);
+  const [foundUser, setFoundUser] = useState(null);
+
+
 
 
    // Functions to open/close the Add Friend overlay
@@ -120,10 +166,133 @@ export const Settings = () => {
   const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
 
 
+
+
+
+
+
+
+  const handleSearchURL = () => {
+    const match = profileUrl.match(/#\/profile\/([\w\d_]+)$/); // Matches a username format
+
+    if (match) {
+        const username = match[1];
+        
+        fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileURL.php?username=${username}`, {
+            method: 'GET',
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.username) {
+                const profilePicSrc = data.profile_photo
+                    ? `data:image/jpeg;base64,${data.profile_photo}` // Decode from base64
+                    : profilePic; // Fallback to default profile pic
+
+                setFoundUser({ username: data.username, profilePic: profilePicSrc });
+                setShowFoundFriendOverlay(true);
+                closeProfileUrlOverlay();
+            } else if (data.error === "Cannot search for your own profile") {
+                alert("You cannot add yourself as a friend!");
+            } else {
+                alert("User not found");
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching user:", error);
+            alert("Error fetching user data");
+        });
+    } else {
+        alert("Invalid profile URL format. Please enter a valid profile URL.");
+    }
+};
+
+
+
+
+// Function to handle searching by name
+const handleSearchName = () => {
+  if (!profileName || profileName.trim() === "") {
+      alert("Please enter a valid username.");
+      return;
+  }
+
+  fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+      method: 'GET',
+      credentials: 'include'
+  })
+  .then(response => response.json())
+  .then(userData => {
+      if (userData.success) {
+          const loggedInUsername = userData.username.trim();
+
+          if (profileName.trim() === loggedInUsername) {
+              alert("You cannot add yourself as a friend!");
+              return;
+          }
+
+          fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileNameSearch.php', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/x-www-form-urlencoded'
+              },
+              body: new URLSearchParams({
+                  username: profileName.trim(),
+                  loggedInUsername: loggedInUsername
+              })
+          })
+          .then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  // If user is found, check if they have a profile photo
+                  const profilePicSrc = data.profile_photo
+                      ? `data:image/jpeg;base64,${data.profile_photo}`
+                      : profilePic; // Use default if no profile photo
+
+                  setFoundUser({ username: profileName.trim(), profilePic: profilePicSrc });
+                  setShowFoundFriendOverlay(true);
+                  closeProfileNameOverlay();
+              } else {
+                  alert("No User Found By That Name");
+              }
+          })
+          .catch(error => {
+              console.error("Error searching for user:", error);
+              alert("Error fetching user data");
+          });
+      } else {
+          alert("Error retrieving logged-in user info.");
+      }
+  })
+  .catch(error => {
+      console.error("Error fetching logged-in user data:", error);
+      alert("Error retrieving logged-in user info.");
+  });
+};
+
+
+
+
+
+
+   //Functions to open/close the Overylay for Searching friends by Name
+   const openProfileNameOverlay = () => {
+    setShowProfileNameOverlay(true);
+    closeAddFriendOverlay(); // Close the Add Friend overlay
+  };
+
+  const closeProfileNameOverlay = () => setShowProfileNameOverlay(false);
+
+
+
+
+
+  
+
   
   // Fetch Spotify Name on mount
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
@@ -146,7 +315,7 @@ export const Settings = () => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
+    const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },
@@ -174,66 +343,35 @@ const handleDeleteAccount = async () => {
 
 
 
+  // Fetch Username on mount
+  useEffect(() => {
+    // Function to fetch username
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include', // Include credentials if necessary
+        });
 
-
-
-useEffect(() => {
-  const fetchUsername = async () => {
-    try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
-        method: 'GET',
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-
-
-      const data = await response.json();
-      if (data.success) {
-        setUsername(data.username); // Update state with username
-      } else {
-        setError(data.message);
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchUsername();
-}, []);
-
-useEffect(() => {
-  if (username) {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php?username=${username}`, {
-      method: 'GET',
-      credentials: 'include',
-    })
-      .then((response) => {
         if (!response.ok) {
-          throw new Error('No image found');
+          throw new Error('Network response was not ok');
         }
-        return response.blob();
-      })
-      .then((blob) => {
-        if (blob.size > 0) {
-          const url = URL.createObjectURL(blob);
-          setProfilePhoto(url); 
+
+        const data = await response.json();
+        if (data.success) {
+          setUsername(data.username); // Update state with username
+          setName(data.username); // Pre-populate the form input
         } else {
-          setProfilePhoto(null); 
+          setError(data.message); // Handle any error messages from the backend
         }
-      })
-      .catch((err) => {
-        console.error('Error fetching profile photo:', err);
-        setProfilePhoto(null); 
-      });
-  }
-}, [username]); // Runs only when username changes
-
-
+      } catch (err) {
+        setError(err.message); // Set error state if the fetch fails
+      } finally {
+        setLoading(false); // Stop loading regardless of success or failure
+      }
+    };
+    fetchUsername();
+  }, []); // Empty dependency array means this runs once on mount
 
   // Handle form input changes
   const handleNameChange = (e) => setName(e.target.value);
@@ -276,7 +414,7 @@ useEffect(() => {
     };
 
     try {
-      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/update_settings.php", {
+      const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/update_settings.php", {
         method: "POST",
         credentials: 'include', // Ensure session cookies are included
         headers: {
@@ -334,16 +472,34 @@ const handleUploadPhoto = () => {
 };
 
 
+
+
+
+
+
+
+
+
+
   return (
     <div className="desktop">
-       <header>
+
+
+
+
+
+
+
+
+{/*Hamburger Menu*/}
+<header>
         <button style={styles.menuToggle} onClick={toggleMenu}>
         <div
           style={{
             ...styles.hamburger,
             transform: showMenu ? 'rotate(45deg)' : 'none',
           }}
-        ></div>
+></div>
         <div
           style={{
             ...styles.hamburger,
@@ -365,15 +521,15 @@ const handleUploadPhoto = () => {
       ...styles.menu,
       ...(showMenu ? styles.menuVisible : {}),
     }}
-  >
+>
     <ul style={styles.menuList}>
       <li style={styles.menuItem} onClick={() => navigate('/home')}>
         <img src={homeIcon} alt="Home" style={styles.icon} /> Home
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
-        <img src={profileIcon2} alt="Profile" style={styles.icon} /> Profile
+      <li style={styles.menuItem} onClick={handleProfileClick}>
+        <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+      <li style={styles.menuItem} onClick={handleShowShareOverlay}>
         <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
       </li>
       <li style={styles.menuItem} onClick={() => navigate('/settings')}>
@@ -385,7 +541,29 @@ const handleUploadPhoto = () => {
     </ul>
   </div>
 )}
+
+{showShareOverlay && (
+        <div style={styles.shareoverlay}>
+          <div style={styles.shareoverlayContent}>
+            <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
+            <p style={styles.shareMessage}>Your TBD Profile Link:</p>
+            <div style={styles.shareurlbox}>
+            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black'}}> 
+              {spotifyProfileLink}
+            </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
+
       <div className="contain">
+        
+        
+        
         {/* FRIENDS MANAGEMENT */}
         <div className="friends-tab">
           {/* Overlay shown on hover */}
@@ -422,7 +600,7 @@ const handleUploadPhoto = () => {
             <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
             <h2>Add a Friend!</h2>
             <div className="overlay-buttons">
-              <button onClick={() => alert('Feature Coming Soon!')}>Search By Name</button>
+              <button onClick={openProfileNameOverlay}>Search By Name</button>
               <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
             </div>
           </div>
@@ -433,22 +611,62 @@ const handleUploadPhoto = () => {
     {/* Search By Profile URL Overlay */}
     {showProfileUrlOverlay && (
         <div className="overlay">
-          <div className="overlay-content">
+        <div className="overlay-content">
             <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
             <h2>Find Friends by Profile URL</h2>
             <input
-              type="text"
-              placeholder="Enter Profile URL"
-              className="profile-url-input"
+                type="text"
+                placeholder="Enter Profile URL"
+                className="profile-url-input"
+                value={profileUrl}
+                onChange={(e) => setProfileUrl(e.target.value)}
             />
-            
-               <button className="search-profile-url-btn" onClick={() => alert('Feature Coming Soon!')}>
-                  Search
-                 </button>
-            
-          </div>
+            <button className="search-profile-url-btn" onClick={handleSearchURL}>
+                Search
+            </button>
         </div>
+    </div>
       )}
+
+  {/* Search By profile name Overlay */}
+  {showProfileNameOverlay && (
+        <div className="overlay">
+        <div className="overlay-content">
+            <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
+            <h2>Find Friends by Name!</h2>
+            <input
+                type="text"
+                placeholder="Enter TBD Username"
+                className="profile-url-input"
+                value={profileName}
+                onChange={(e) => setProfileName(e.target.value)}
+            />
+            <button className="search-profile-url-btn" onClick={handleSearchName}>
+                Search
+            </button>
+        </div>
+    </div>
+      )}
+
+{showFoundFriendOverlay && foundUser && (
+    <div className="overlay">
+        <div className="found-friend-content">
+            <button className="found-friend-close-btn" onClick={() => setShowFoundFriendOverlay(false)}>X</button>
+            <img src={foundUser.profilePic} alt="Profile" className="found-friend-profile-pic" />
+            <h2 className="found-friend-username">{foundUser.username}</h2>
+            <button className="found-friend-add-btn" onClick={() => {
+              setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
+
+                setShowFoundFriendOverlay(false);
+            }}>
+                Add Friend
+            </button>
+        </div>
+    </div>
+)}
+
+
+
 
 
 
@@ -600,14 +818,7 @@ const handleUploadPhoto = () => {
 
         {/* USERNAME PROFILE PIC */}
         <div className="mainProfile">
-        <div
-    className="mainProfilePic"
-    style={{
-      backgroundImage: `url(${profilePhoto || profileImage})`, 
-      backgroundSize: 'cover', 
-      backgroundPosition: 'center', 
-    }}
-  />
+          <div className="mainProfilePic" />
 
           <button 
             className="changePicButt" 
@@ -662,91 +873,151 @@ const handleUploadPhoto = () => {
     </div>
   );
 };
+
 const styles={
-   //for menu 
-   menuToggle: {
-    position: 'fixed',
-    top: '45px',
-    right: '30px',
-    backgroundColor: 'transparent',
-    border: 'none',
-    cursor: 'pointer',
-    zIndex: 1100, // Higher z-index to ensure visibility over menu
-  },
-  hamburger: {
-    width: '30px',
-    height: '4px',
-    backgroundColor: '#fff',
-    margin: '5px 0',
-    transition: 'transform 0.3s ease, opacity 0.3s ease',
-    zIndex: 1100, 
-    color: '#000000',
-  },
-  menu: {
+  
+  shareoverlay: {
     position: 'fixed',
     top: 0,
-    right: 0,
+    left: 0,
+    width: '100%',
     height: '100%',
-    backgroundColor: '#fff',
-    width: '250px',
-    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-    padding: '20px 0',
-    zIndex: 1100, // Lower than menuToggle but still above most elements
-    transform: 'translateX(100%)', // Start off-screen
-    opacity: 0,
-    visibility: 'hidden',
-    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
-    borderRadius: '0',  // Remove rounded corners for full height    
-  },
-  menuVisible: {
-    transform: 'translateX(0)', // Slide into view
-    opacity: 1,
-    visibility: 'visible',
-    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
-    zIndex: 1100,
-  },
-  menuList: {
-    listStyle: 'none',
-    padding: 0,
-    margin: 0,
-    zIndex: 1100,
-  },
-  menuItem: {
+    backgroundColor: 'rgba(0,0,0,0.7)',
     display: 'flex',
+    justifyContent: 'center',
     alignItems: 'center',
-    padding: '15px 20px',
-    cursor: 'pointer',
-    color: '#000',
-    fontSize: '1.2em',
-    fontWeight: 'bold',
-    zIndex: 1100,
+    zIndex: 2000,
   },
-  icon: {
-    width: '20px',
-    height: '20px',
-    marginRight: '15px',
-    color:'#000',
-    zIndex: 1100
-  },
-
-  container: {
+  shareoverlayContent: {
+    backgroundColor: '#D9D9D9',
     padding: '20px',
-    backgroundColor: '#1c1c1c',
-    color: '#fff',
-    fontFamily: 'Arial, sans-serif',
-    minHeight: '100vh',
-    zIndex: 1100,
+    borderRadius: '10px',
+    width: '80%',
+    maxWidth:'580px',
+    maxHeight: '80%',
+    overflowY: 'auto',
+    textAlign: 'left', // Ensure left-aligned content
+    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.25)', // Adds a shadow for depth
   },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    zIndex: 1100,
+  sharecloseButton: {
+    backgroundColor: '#990F02',
+    color: 'white',
+    border: 'none',
+    padding: '12px 20px',
+    cursor: 'pointer',
+    fontSize: '1.4em',
+    borderRadius: '30px', // Rounded button for a modern look
+    boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
+    transition: 'background-color 0.3s ease, transform 0.2s ease', // Smooth hover effect
+    fontFamily:'Pavanam',
+   
+    top: '20px',
+    right: '20px',
   },
-  logo: {
-    fontSize: '2em',
-    color: '#D32F2F',
-    zIndex: 1100,
-  },
+  shareMessage: {
+    color: '#990F02', // Bold red to match your theme
+    fontWeight: 'bold', // Makes the text stand out more
+    fontSize: '1.8em', // Larger size for prominence
+    margin: '20px 0', // Adds spacing
+    textAlign: 'center', // Centers the message for better layout
+    letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
+    lineHeight: '1.4', // Ensures good readability
+    fontFamily: 'Pavanam',
+},
+shareurlbox: {
+  textAlign: 'center', // Centers the message 
+  backgroundColor: '#c5c5c5', 
+  padding: '15px 20px', 
+  borderRadius: '10px', // Rounded corners for a modern look
+},
+
+
+
+
+
+  //for menu 
+  menuToggle: {
+   position: 'fixed',
+   top: '45px',
+   right: '30px',
+   backgroundColor: 'transparent',
+   border: 'none',
+   cursor: 'pointer',
+   zIndex: 1100, // Higher z-index to ensure visibility over menu
+ },
+ hamburger: {
+   width: '30px',
+   height: '4px',
+   backgroundColor: '#fff',
+   margin: '5px 0',
+   transition: 'transform 0.3s ease, opacity 0.3s ease',
+   zIndex: 1100, 
+   color: '#000000',
+ },
+ menu: {
+   position: 'fixed',
+   top: 0,
+   right: 0,
+   height: '100%',
+   backgroundColor: '#fff',
+   width: '250px',
+   boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+   padding: '20px 0',
+   zIndex: 1100, // Lower than menuToggle but still above most elements
+   transform: 'translateX(100%)', // Start off-screen
+   opacity: 0,
+   visibility: 'hidden',
+   transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+   borderRadius: '0',  // Remove rounded corners for full height    
+ },
+ menuVisible: {
+   transform: 'translateX(0)', // Slide into view
+   opacity: 1,
+   visibility: 'visible',
+   transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+   zIndex: 1100,
+ },
+ menuList: {
+   listStyle: 'none',
+   padding: 0,
+   margin: 0,
+   zIndex: 1100,
+ },
+ menuItem: {
+   display: 'flex',
+   alignItems: 'center',
+   padding: '15px 20px',
+   cursor: 'pointer',
+   color: '#000',
+   fontSize: '1.2em',
+   fontWeight: 'bold',
+   zIndex: 1100,
+ },
+ icon: {
+   width: '20px',
+   height: '20px',
+   marginRight: '15px',
+   color:'#000',
+   zIndex: 1100
+ },
+
+ container: {
+   padding: '20px',
+   backgroundColor: '#1c1c1c',
+   color: '#fff',
+   fontFamily: 'Arial, sans-serif',
+   minHeight: '100vh',
+   zIndex: 1100,
+ },
+ header: {
+   display: 'flex',
+   justifyContent: 'space-between',
+   alignItems: 'center',
+   zIndex: 1100,
+ },
+ logo: {
+   fontSize: '2em',
+   color: '#D32F2F',
+   zIndex: 1100,
+ },
 }
-export default Settings;
