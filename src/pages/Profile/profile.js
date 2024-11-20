@@ -46,22 +46,32 @@ const Profile = () => {
   };
 
   // Fetch Spotify name
-  useEffect(() => {
-    const fetchSpotifyName = async () => {
+useEffect(() => {
+  const fetchSpotifyName = async () => {
       try {
+          // Pass the username in the query parameter
+          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php?username=${username}`, {
+              credentials: 'include',
+          });
 
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getSpotifyName.php', { credentials: 'include' });
-
-        const data = await response.json();
-        if (data?.spotifyName) {
-          setProfile(prev => ({ ...prev, spotifyName: data.spotifyName }));
-        }
+          const data = await response.json();
+          if (data?.spotifyName) {
+              // Update the Spotify name, even if it's "Not Connected"
+              setProfile((prev) => ({ ...prev, spotifyName: data.spotifyName }));
+          } else {
+              console.error('Error fetching Spotify Name:', data.error || 'Unknown error');
+              setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
+          }
       } catch (err) {
-        console.error('Error fetching Spotify Name:', err);
+          console.error('Error fetching Spotify Name:', err);
+          setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
       }
-    };
-    fetchSpotifyName();
-  }, []);
+  };
+
+  if (username) {
+      fetchSpotifyName();
+  }
+}, [username]);
 
   // Fetch logged-in user's username (for settings button disappearing) 
  useEffect(() => {
@@ -94,22 +104,29 @@ const Profile = () => {
 }, []);
 
   
-  // Fetch playlists
- useEffect(() => {
+// Fetch playlists
+useEffect(() => {
   const fetchPlaylists = async () => {
+      setLoading(true); // Show a loading state while fetching
       try {
-
           // Include the username in the API request
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUserPlaylists.php?username=${username}`, {
+          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUserPlaylists.php?username=${username}`, {
               method: 'GET',
               credentials: 'include',
           });
-          const data = await response.json();
-          console.log('Playlists data:', data); // Log the fetched playlists data
-          setPlaylists(data);
 
+          const data = await response.json();
+
+          if (Array.isArray(data) && data.length > 0) {
+              console.log('Playlists data:', data); // Log the fetched playlists data
+              setPlaylists(data); // Set the playlists if data is valid
+          } else {
+              console.log('No playlists found or user not connected to Spotify.');
+              setPlaylists([]); // Clear the playlists if no data is found
+          }
       } catch (error) {
           console.error('Error fetching playlists:', error);
+          setPlaylists([]); // Clear playlists on error
       } finally {
           setLoading(false); // Ensure loading is set to false
       }
