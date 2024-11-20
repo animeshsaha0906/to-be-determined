@@ -1,10 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import profileImage from '../../asset/Generic_avatar.png';
+
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 import swipeBG from '../../asset/swipeBG.png';
 import CarouselComponent from './CarouselComponent';
+
+
+
+import profileImage from '../../asset/Generic_avatar.png';
+import homeIcon from './homeIcon.png';
+import profileIcon from './profileIcon.png';
+import shareIcon from './shareIcon.png';
+
+import logoutIcon from './logoutIcon.png';
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -22,6 +31,25 @@ const HomePage = () => {
   const [selectedMood, setSelectedMood] = useState(null);
   const [showPreviewOverlay, setShowPreviewOverlay] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+
+
+  const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
+
+  const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
+  const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
+  const [moodPlaylistName, setMoodPlaylistName] = useState('');
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
+  const handleCloseOverlay = () => setShowOverlay(false);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+  const menuRef = useRef(null); // Ref for the menu element
+  
+  
+
+  const toggleMenu = () => setShowMenu((prev) => !prev);
+  
 
   const genres = [
     { name: 'Pop', value: 'pop' },
@@ -64,7 +92,23 @@ const HomePage = () => {
       .catch(error => console.error('Error checking login status:', error));
   }, [navigate]); // Dependency array with navigate
 
-
+  //hamburger menu 
+    //close the menu while clicing outside
+    useEffect(() => {
+      const handleClickOutside = (event) => {
+        if (menuRef.current && !menuRef.current.contains(event.target)) {
+          setShowMenu(false);
+        }
+      };
+  
+      if (showMenu) {
+        document.addEventListener('mousedown', handleClickOutside);
+      } else {
+        document.removeEventListener('mousedown', handleClickOutside);
+      }
+  
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [showMenu]);
   const generateGenrePlaylist = (genre) => {
     fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getGenre.php?genre=${genre}`, {
       method: 'GET',
@@ -228,6 +272,7 @@ const HomePage = () => {
 
   return (
     <div style={styles.container}>
+      
 
       <div style={styles.headerContainer}>
         {/* Top-left "TBD" logo */}
@@ -241,17 +286,63 @@ const HomePage = () => {
           placeholder="Search..."
           style={styles.searchBar}
         />
-
-        <div style={styles.iconOtherContainer}>
-          <button style={styles.iconButton} onClick={() => navigate('/settings')}>
-            <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
-          </button>
-          <button style={styles.iconButton} onClick={() => {}}>
-            <img src={linkImage} alt="Share Link" style={styles.iconImage} />
-          </button>
-        </div>
-      </div>
       
+      
+      <div style={styles.header}>
+   
+        
+        <header>
+        <button style={styles.menuToggle} onClick={toggleMenu}>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(45deg)' : 'none',
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            opacity: showMenu ? 0 : 1,
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(-45deg)' : 'none',
+          }}
+        ></div>
+      </button>
+      </header>
+      </div>
+
+      {showMenu && (
+  <div
+    ref={menuRef}
+    style={{
+      ...styles.menu,
+      ...(showMenu ? styles.menuVisible : {}),
+    }}
+  >
+    <ul style={styles.menuList}>
+      <li style={styles.menuItem} onClick={() => navigate('/home')}>
+        <img src={homeIcon} alt="Home" style={styles.icon} /> Home
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
+        <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+        <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/settings')}>
+        <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/')}>
+        <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
+      </li>
+    </ul>
+  </div>
+)}
+</div>
       {/* profile button */}
       <div style={styles.iconContainer}>
           <button style={styles.iconButton} onClick={() => navigate('/profile')}>
@@ -516,6 +607,85 @@ const colors = {
 };
 
 const styles = {
+   //for menu 
+   menuToggle: {
+    position: 'relative',
+    right: '1px',
+    backgroundColor: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    zIndex: 1100, // Higher z-index to ensure visibility over menu
+  },
+  hamburger: {
+    width: '30px',
+    height: '4px',
+    backgroundColor: '#fff',
+    margin: '5px 0',
+    transition: 'transform 0.3s ease, opacity 0.3s ease',
+    zIndex: 1100, 
+    color: '#000000',
+  },
+  menu: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    height: '100%',
+    backgroundColor: '#fff',
+    width: '250px',
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+    padding: '20px 0',
+    zIndex: 1000, // Lower than menuToggle but still above most elements
+    transform: 'translateX(100%)', // Start off-screen
+    opacity: 0,
+    visibility: 'hidden',
+    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+    borderRadius: '0',  // Remove rounded corners for full height    
+  },
+  menuVisible: {
+    transform: 'translateX(0)', // Slide into view
+    opacity: 1,
+    visibility: 'visible',
+    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+  },
+  menuList: {
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+  },
+  menuItem: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '15px 20px',
+    cursor: 'pointer',
+    color: '#000',
+    fontSize: '1.2em',
+    fontWeight: 'bold',
+  },
+  icon: {
+    width: '20px',
+    height: '20px',
+    marginRight: '15px',
+  },
+
+  container: {
+    padding: '20px',
+    backgroundColor: '#1c1c1c',
+    color: '#fff',
+    fontFamily: 'Arial, sans-serif',
+    minHeight: '100vh',
+  },
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  logo: {
+    fontSize: '2em',
+    color: '#D32F2F',
+  },
+
+
+
   container: {
     padding: '20px',
     backgroundColor: colors.primary, // Set background to black
@@ -905,3 +1075,4 @@ const styles = {
 };
 
 export default HomePage;
+
