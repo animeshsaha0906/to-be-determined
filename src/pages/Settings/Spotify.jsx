@@ -4,7 +4,7 @@ import "./Spotify.css";
 export const Spotify = () => {
 
   const handleLogin = () => {
-    window.location.href = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/oauth.php'
+    window.location.href = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/oauth.php'
 
    }
 

@@ -31,7 +31,9 @@ const Login = () => {
 
     try {
       console.log("Sending login request to PHP with:", email, password);
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/login.php', { // Adjust PHP file path as needed
+
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/login.php', { // Adjust PHP file path as needed
+
         method: 'POST',
         credentials: 'include', // Ensure session cookies are included
         headers: {
