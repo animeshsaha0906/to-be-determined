@@ -6,7 +6,7 @@ import profileIcon from '../../asset/Generic_avatar.png';
 import gear from '../../asset/gear.png';
 import xSign from "../../asset/x-sign.png";
 
-import { useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom'; 
 import homeIcon from './homeIcon.png';
 import profileIcon2 from './profileIcon.png';
 import shareIcon from './shareIcon.png';
@@ -50,7 +50,7 @@ const Profile = () => {
     const fetchSpotifyName = async () => {
       try {
 
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getSpotifyName.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getSpotifyName.php', { credentials: 'include' });
 
         const data = await response.json();
         if (data?.spotifyName) {
@@ -69,7 +69,7 @@ const Profile = () => {
       try {
 
 
-          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
+          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', {
               method: 'GET',
               credentials: 'include',
           });
@@ -100,7 +100,7 @@ const Profile = () => {
       try {
 
           // Include the username in the API request
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUserPlaylists.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUserPlaylists.php?username=${username}`, {
               method: 'GET',
               credentials: 'include',
           });
@@ -126,7 +126,7 @@ const Profile = () => {
         const fetchProfilePhoto = async () => {
             try {
                 // Call the PHP backend with the username from the URL
-                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php?username=${username}`, {
+                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getProfilePhoto.php?username=${username}`, {
                     credentials: 'include',
                 });
                 if (response.ok) {
@@ -154,7 +154,7 @@ useEffect(() => {
   const validateUsername = async () => {
       try {
 
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/checkUsername.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/checkUsername.php?username=${username}`, {
               credentials: 'include',
           });
 
@@ -175,6 +175,10 @@ useEffect(() => {
           console.error("Error validating username:", error);
       }
   };
+  
+
+  validateUsername();
+}, [username, navigate]);
 
 
   //for hamburger menu
@@ -196,9 +200,59 @@ useEffect(() => {
 
 
 
+  const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
+  const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
+
+
+  const handleShowShareOverlay = async () => {
+    //dont need to call php file again since we already called and stored the username
+
+      // Extract the base URL up to the first hash (#) to avoid /home inclusion
+      const baseUrl = window.location.href.split('#')[0];
+  
+      // Construct the profile URL with the username
+      const profileLink = `${baseUrl}#/profile/${loggedInUsername}`;
+  
+      // Update state to display the shareable link
+      setSpotifyProfileLink(profileLink);
+      setShowMenu(false);
+      setShowShareOverlay(true);
+   
+  };
+
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
+
+
+    //function called when navigating to the profile page (FROM profile page)
+    const handleProfileClick = () => {
+        if (loggedInUsername) {
+          setShowMenu(false);
+            navigate(`/profile/${loggedInUsername}`);
+        } else {
+            console.error("Username not available");
+        }
+      };
+
+
   return (
     
     <div className="profile-container">
+
+{showShareOverlay && (
+        <div style={styles.shareoverlay}>
+          <div style={styles.shareoverlayContent}>
+            <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
+            <p style={styles.shareMessage}>Your TBD Profile Link:</p>
+            <div style={styles.shareurlbox}>
+            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black'}}> 
+              {spotifyProfileLink}
+            </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+
       <header>
         <button style={styles.menuToggle} onClick={toggleMenu}>
         <div
@@ -233,10 +287,10 @@ useEffect(() => {
       <li style={styles.menuItem} onClick={() => navigate('/home')}>
         <img src={homeIcon} alt="Home" style={styles.icon} /> Home
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
+      <li style={styles.menuItem} onClick={handleProfileClick}>
         <img src={profileIcon2} alt="Profile" style={styles.icon} /> Profile
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+      <li style={styles.menuItem} onClick={handleShowShareOverlay}>
         <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
       </li>
       <li style={styles.menuItem} onClick={() => navigate('/settings')}>
@@ -322,6 +376,61 @@ useEffect(() => {
   );
 };
 const styles={
+    
+  shareoverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 2000,
+  },
+  shareoverlayContent: {
+    backgroundColor: '#D9D9D9',
+    padding: '20px',
+    borderRadius: '10px',
+    width: '80%',
+    maxWidth:'580px',
+    maxHeight: '80%',
+    overflowY: 'auto',
+    textAlign: 'left', // Ensure left-aligned content
+    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.25)', // Adds a shadow for depth
+  },
+  sharecloseButton: {
+    backgroundColor: '#990F02',
+    color: 'white',
+    border: 'none',
+    padding: '12px 20px',
+    cursor: 'pointer',
+    fontSize: '1.4em',
+    borderRadius: '30px', // Rounded button for a modern look
+    boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
+    transition: 'background-color 0.3s ease, transform 0.2s ease', // Smooth hover effect
+    fontFamily:'Pavanam',
+   
+    top: '20px',
+    right: '20px',
+  },
+  shareMessage: {
+    color: '#990F02', // Bold red to match your theme
+    fontWeight: 'bold', // Makes the text stand out more
+    fontSize: '1.8em', // Larger size for prominence
+    margin: '20px 0', // Adds spacing
+    textAlign: 'center', // Centers the message for better layout
+    letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
+    lineHeight: '1.4', // Ensures good readability
+    fontFamily: 'Pavanam',
+},
+shareurlbox: {
+  textAlign: 'center', // Centers the message 
+  backgroundColor: '#c5c5c5', 
+  padding: '15px 20px', 
+  borderRadius: '10px', // Rounded corners for a modern look
+},
     //for menu 
     menuToggle: {
       position: 'fixed',
