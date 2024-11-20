@@ -875,8 +875,7 @@ const handleUploadPhoto = () => {
 };
 
 const styles={
-  
-  shareoverlay: {
+    shareoverlay: {
     position: 'fixed',
     top: 0,
     left: 0,
@@ -903,38 +902,34 @@ const styles={
     backgroundColor: '#990F02',
     color: 'white',
     border: 'none',
-    padding: '12px 20px',
+    padding: '10px 18px',
     cursor: 'pointer',
     fontSize: '1.4em',
     borderRadius: '30px', // Rounded button for a modern look
     boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
-    transition: 'background-color 0.3s ease, transform 0.2s ease', // Smooth hover effect
-    fontFamily:'Pavanam',
+    fontFamily:'Squada One',
    
     top: '20px',
     right: '20px',
   },
   shareMessage: {
     color: '#990F02', // Bold red to match your theme
-    fontWeight: 'bold', // Makes the text stand out more
-    fontSize: '1.8em', // Larger size for prominence
-    margin: '20px 0', // Adds spacing
+    fontWeight: '500', // Makes the text stand out more
+    fontSize: '2.7em', // Larger size for prominence
+    margin: '2px 0', // Adds spacing
     textAlign: 'center', // Centers the message for better layout
     letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
-    lineHeight: '1.4', // Ensures good readability
-    fontFamily: 'Pavanam',
+    lineHeight: '1.0', // Ensures good readability
+    fontFamily: 'Squada One',
 },
 shareurlbox: {
   textAlign: 'center', // Centers the message 
   backgroundColor: '#c5c5c5', 
   padding: '15px 20px', 
   borderRadius: '10px', // Rounded corners for a modern look
+  fontFamily: 'Pavanam',
 },
-
-
-
-
-
+  
   //for menu 
   menuToggle: {
    position: 'fixed',
