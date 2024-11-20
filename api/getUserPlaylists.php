@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 $servername = "localhost";
 $username = "skim243";
 $password = "50440102";
-$dbname = "cse442_2024_fall_team_l_db";
+$dbname = "skim243_db";
 
 // Create connection
 $conn = new mysqli($servername, $username, $password, $dbname);

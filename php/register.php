@@ -67,12 +67,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Hash the password and insert user
     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-    $sql = "INSERT INTO tbdusers (username, email, password) VALUES ('$username', '$email', '$hashedPassword')";
 
-    if ($conn->query($sql) === TRUE) {
+    try {
+        $sql = "INSERT INTO tbdusers (username, email, password) VALUES ('$username', '$email', '$hashedPassword')";
+        $conn->query($sql);
         echo "Registration successful!";
-    } else {
-        echo "Error: " . $conn->error;
+    } catch (mysqli_sql_exception $e) {
+        // Check for duplicate entry error
+        if ($conn->errno === 1062) {
+            echo "Email already in use.";
+        } else {
+            echo "An error occurred. Please try again.";
+        }
     }
 }
 
