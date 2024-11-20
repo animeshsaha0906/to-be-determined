@@ -46,22 +46,32 @@ const Profile = () => {
   };
 
   // Fetch Spotify name
-  useEffect(() => {
-    const fetchSpotifyName = async () => {
+useEffect(() => {
+  const fetchSpotifyName = async () => {
       try {
+          // Pass the username in the query parameter
+          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php?username=${username}`, {
+              credentials: 'include',
+          });
 
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getSpotifyName.php', { credentials: 'include' });
-
-        const data = await response.json();
-        if (data?.spotifyName) {
-          setProfile(prev => ({ ...prev, spotifyName: data.spotifyName }));
-        }
+          const data = await response.json();
+          if (data?.spotifyName) {
+              // Update the Spotify name, even if it's "Not Connected"
+              setProfile((prev) => ({ ...prev, spotifyName: data.spotifyName }));
+          } else {
+              console.error('Error fetching Spotify Name:', data.error || 'Unknown error');
+              setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
+          }
       } catch (err) {
-        console.error('Error fetching Spotify Name:', err);
+          console.error('Error fetching Spotify Name:', err);
+          setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
       }
-    };
-    fetchSpotifyName();
-  }, []);
+  };
+
+  if (username) {
+      fetchSpotifyName();
+  }
+}, [username]);
 
   // Fetch logged-in user's username (for settings button disappearing) 
  useEffect(() => {
