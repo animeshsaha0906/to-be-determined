@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react'; //for hamburger menu
+
+
 import spotifylogo1 from "../../asset/spotifylogo-1.png";
 import openEye from "../../asset/eyeOpen.png";
 import closedEye from "../../asset/eyeClosed.png";
@@ -8,15 +10,70 @@ import { useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
 import profileImage from '../../asset/image.png';
 
+import homeIcon from './homeIcon.png';
+import profileIcon2 from './profileIcon.png';
+import shareIcon from './shareIcon.png';
+import settingsIcon from './settingsIcon.png';
+import logoutIcon from './logoutIcon.png';
+
 export const Settings = () => {
   const navigate = useNavigate();
+
+  //for hamburger menu
+  const menuRef = useRef(null); // Ref for the menu element
+  const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
+  const toggleMenu = () => setShowMenu((prev) => !prev);
+
+    //for hamburger menu
+    useEffect(() => {
+      const handleClickOutside = (event) => {
+        if (menuRef.current && !menuRef.current.contains(event.target)) {
+          setShowMenu(false);
+        }
+      };
+  
+      if (showMenu) {
+        document.addEventListener('mousedown', handleClickOutside);
+      } else {
+        document.removeEventListener('mousedown', handleClickOutside);
+      }
+  
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [showMenu]);
+
   const [profilePhoto, setProfilePhoto] = useState(null);
   //profile image
+
+  useEffect(() => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/getProfilePhoto.php', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('No image found');
+        }
+        return response.blob();
+      })
+      .then((blob) => {
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          setProfilePhoto(url); 
+        } else {
+          setProfilePhoto(null); 
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching profile photo:', err);
+        setProfilePhoto(null); 
+      });
+  }, []);
+
+
 
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
   const [isDeleteOverlayVisible, setDeleteOverlayVisible] = useState(false);
-  const [newProfilePhoto, setNewProfilePhoto] = useState(null);
 
   // Form states
   const [name, setName] = useState(''); // Name input
@@ -82,41 +139,7 @@ export const Settings = () => {
       .catch(err => console.error('Error fetching Spotify Name:', err));
   }, []);
 
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setNewProfilePhoto(e.target.files[0]);
-    }
-  };
-  const handleUploadPhoto = async () => {
-    if (!newProfilePhoto) {
-      alert("Please select a photo to upload.");
-      return;
-    }
-  
-    const formData = new FormData();
-    formData.append("profile_photo", newProfilePhoto);
-  
-    try {
-      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/uploadProfilePhoto.php", {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-      });
-  
-      const result = await response.json();
-  
-      if (result.success) {
-        alert("Photo uploaded successfully!");
-        setProfilePhoto(URL.createObjectURL(newProfilePhoto)); // Update profile photo preview
-      } else {
-        alert("Failed to upload photo: " + result.message);
-      }
-    } catch (error) {
-      console.error("Error uploading photo:", error);
-      alert("An error occurred while uploading the photo.");
-    }
-  };
-    
+
 
 //function to handle deletion logic
 // Function to handle deletion logic
@@ -153,6 +176,7 @@ const handleDeleteAccount = async () => {
 
 
 
+
 useEffect(() => {
   const fetchUsername = async () => {
     try {
@@ -164,6 +188,7 @@ useEffect(() => {
       if (!response.ok) {
         throw new Error('Network response was not ok');
       }
+
 
       const data = await response.json();
       if (data.success) {
@@ -303,10 +328,63 @@ useEffect(() => {
 
 
   // Placeholder for upload photo function
+const handleUploadPhoto = () => {
+  console.log("Photo uploaded!"); // Replace with your upload logic
+  toggleOverlay(); // Close the overlay after action
+};
 
 
   return (
     <div className="desktop">
+       <header>
+        <button style={styles.menuToggle} onClick={toggleMenu}>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(45deg)' : 'none',
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            opacity: showMenu ? 0 : 1,
+          }}
+        ></div>
+        <div
+          style={{
+            ...styles.hamburger,
+            transform: showMenu ? 'rotate(-45deg)' : 'none',
+          }}
+        ></div>
+      </button>
+      </header>
+      {showMenu && (
+  <div
+    ref={menuRef}
+    style={{
+      ...styles.menu,
+      ...(showMenu ? styles.menuVisible : {}),
+    }}
+  >
+    <ul style={styles.menuList}>
+      <li style={styles.menuItem} onClick={() => navigate('/home')}>
+        <img src={homeIcon} alt="Home" style={styles.icon} /> Home
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
+        <img src={profileIcon2} alt="Profile" style={styles.icon} /> Profile
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+        <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/settings')}>
+        <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
+      </li>
+      <li style={styles.menuItem} onClick={() => navigate('/')}>
+        <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
+      </li>
+    </ul>
+  </div>
+)}
       <div className="contain">
         {/* FRIENDS MANAGEMENT */}
         <div className="friends-tab">
@@ -542,20 +620,18 @@ useEffect(() => {
 
           {/* Overlay for profile pic */}
           {isOverlayVisible && (
-  <div className="overlay">
-    <div className="overlay-content">
-      <h1>Change Profile Photo</h1>
-      <h3>Your Photo Must be 200x200</h3>
-      {/* File Input for selecting photo */}
-      <input type="file" onChange={handleFileChange} />
-      <div className="overlay-buttons">
-        <button onClick={handleUploadPhoto}>Upload Photo</button>
-        <button onClick={toggleOverlay}>Cancel</button>
-      </div>
-    </div>
-  </div>
-)}
-
+            <div className="overlay">
+              <div className="overlay-content">
+                <h1>Change Profile Photo</h1>
+                <h3>Your Photo Must be 200x200</h3>
+                <div className="overlay-buttons">
+                  <button onClick={handleUploadPhoto}>Upload Photo</button>
+                  <button onClick={toggleOverlay}>Cancel</button>
+                </div>
+              </div>
+            </div>
+          )}
+            
           <div className="username" >{username}</div>
         </div>
 
@@ -586,3 +662,91 @@ useEffect(() => {
     </div>
   );
 };
+const styles={
+   //for menu 
+   menuToggle: {
+    position: 'fixed',
+    top: '45px',
+    right: '30px',
+    backgroundColor: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    zIndex: 1100, // Higher z-index to ensure visibility over menu
+  },
+  hamburger: {
+    width: '30px',
+    height: '4px',
+    backgroundColor: '#fff',
+    margin: '5px 0',
+    transition: 'transform 0.3s ease, opacity 0.3s ease',
+    zIndex: 1100, 
+    color: '#000000',
+  },
+  menu: {
+    position: 'fixed',
+    top: 0,
+    right: 0,
+    height: '100%',
+    backgroundColor: '#fff',
+    width: '250px',
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+    padding: '20px 0',
+    zIndex: 1100, // Lower than menuToggle but still above most elements
+    transform: 'translateX(100%)', // Start off-screen
+    opacity: 0,
+    visibility: 'hidden',
+    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+    borderRadius: '0',  // Remove rounded corners for full height    
+  },
+  menuVisible: {
+    transform: 'translateX(0)', // Slide into view
+    opacity: 1,
+    visibility: 'visible',
+    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+    zIndex: 1100,
+  },
+  menuList: {
+    listStyle: 'none',
+    padding: 0,
+    margin: 0,
+    zIndex: 1100,
+  },
+  menuItem: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '15px 20px',
+    cursor: 'pointer',
+    color: '#000',
+    fontSize: '1.2em',
+    fontWeight: 'bold',
+    zIndex: 1100,
+  },
+  icon: {
+    width: '20px',
+    height: '20px',
+    marginRight: '15px',
+    color:'#000',
+    zIndex: 1100
+  },
+
+  container: {
+    padding: '20px',
+    backgroundColor: '#1c1c1c',
+    color: '#fff',
+    fontFamily: 'Arial, sans-serif',
+    minHeight: '100vh',
+    zIndex: 1100,
+  },
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    zIndex: 1100,
+  },
+  logo: {
+    fontSize: '2em',
+    color: '#D32F2F',
+    zIndex: 1100,
+  },
+}
+export default Settings;

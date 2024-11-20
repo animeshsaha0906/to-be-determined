@@ -1,8 +1,10 @@
 <?php
 session_start();
+
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
 $redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/callback.php';
+
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
 // Check if access token exists in session
@@ -39,9 +41,11 @@ if ($code) {
 
     if (isset($token_data['access_token'])) {
         $_SESSION['access_token'] = $token_data['access_token'];
+
         
         // Redirect to React frontend after storing token
         header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/callback');
+
         exit();
     } else {
         // Display error as JSON if access token is not obtained
@@ -53,5 +57,7 @@ if ($code) {
     // Display error if no authorization code is provided
     header('Content-Type: application/json');
     echo json_encode(['error' => 'No authorization code provided']);
+
     exit();
+
 }

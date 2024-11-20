@@ -2,7 +2,8 @@
 .container {
   width: 100vw;
   height: 100vh;
-  background-color: #DAF7A6; /* light green background */
+  background-color: #131312;
+  ; /* light green background */
   display: flex;
   justify-content: center;
   align-items: center;

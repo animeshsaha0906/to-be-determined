@@ -2,8 +2,10 @@
 session_start();
 
 // Spotify app credentials
+
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/callback.php';
+
 
 // Scopes required for your app
 $scope = implode(' ', [
@@ -30,3 +32,5 @@ $auth_url = 'https://accounts.spotify.com/authorize?' . http_build_query($params
 // Redirect to Spotify authorization page
 header("Location: $auth_url");
 exit();
+
+
