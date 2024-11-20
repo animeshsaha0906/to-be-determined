@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
-//import swipeBG from '../../asset/swipeBG.png';
+import swipeBG from '../../asset/swipeBG.png';
 import CarouselComponent from './CarouselComponent';
 
 
 
-import profileImage from './Generic_avatar.png';
+import profileImage from '../../asset/Generic_avatar.png';
 import homeIcon from './homeIcon.png';
 import profileIcon from './profileIcon.png';
 import shareIcon from './shareIcon.png';
@@ -38,7 +38,6 @@ const HomePage = () => {
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [moodPlaylistName, setMoodPlaylistName] = useState('');
-
   const handleCloseShareOverlay = () => setShowShareOverlay(false);
   const handleCloseOverlay = () => setShowOverlay(false);
 
@@ -47,7 +46,6 @@ const HomePage = () => {
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
   const menuRef = useRef(null); // Ref for the menu element
   
-
   
 
   const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -81,7 +79,7 @@ const HomePage = () => {
 
   useEffect(() => {
     // Check if the user is logged into Spotify
-    fetch('https:/.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/check_login_status.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/check_login_status.php', {
       credentials: 'include', // Ensure session cookies are included
     })
       .then(response => response.json())
@@ -112,9 +110,7 @@ const HomePage = () => {
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showMenu]);
   const generateGenrePlaylist = (genre) => {
-
     fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getGenre.php?genre=${genre}`, {
-
       method: 'GET',
       credentials: 'include',
     })
@@ -130,9 +126,7 @@ const HomePage = () => {
   };
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
-
     fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateMoodPlaylist.php?mood=${mood}`, {
-
       method: 'GET',
       credentials: 'include',
     })
@@ -240,9 +234,7 @@ const HomePage = () => {
     };
 
     try {
-
       const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateRecommendedPlaylist.php', {
-
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -264,9 +256,7 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
-
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/topArtists.php', {
-
       method: 'GET',
       credentials: 'include',
     })
@@ -282,6 +272,22 @@ const HomePage = () => {
 
   return (
     <div style={styles.container}>
+      
+
+      <div style={styles.headerContainer}>
+        {/* Top-left "TBD" logo */}
+        <div style={styles.logo}>
+          <h1 style={styles.logoText}>TBD</h1>
+        </div>
+
+        {/* Centered search bar */}
+        <input
+          type="text"
+          placeholder="Search..."
+          style={styles.searchBar}
+        />
+      
+      
       <div style={styles.header}>
    
         
@@ -336,24 +342,7 @@ const HomePage = () => {
     </ul>
   </div>
 )}
-
-      <div style={styles.headerContainer}>
-        {/* Top-left "TBD" logo */}
-        <div style={styles.logo}>
-          <h1 style={styles.logoText}>TBD</h1>
-        </div>
-
-        {/* Centered search bar */}
-        <input
-          type="text"
-          placeholder="Search..."
-          style={styles.searchBar}
-        />
-
-        
-      </div>
-
-      
+</div>
       {/* profile button */}
       <div style={styles.iconContainer}>
           <button style={styles.iconButton} onClick={() => navigate('/profile')}>
@@ -388,57 +377,6 @@ const HomePage = () => {
           />
           <button style={styles.generateButton} onClick={handleGeneratePlaylist}>
             Generate
-=======
-
-      {showSearchOverlay && (
-        <div style={styles.searchoverlay}>
-          <div style={styles.overlayContainer}>
-            <button style={styles.closeButton} onClick={handleCloseSearchOverlay}>Close</button>
-            <h3>Search Results</h3>
-            <div style={styles.searchResultsContainer}>
-              {searchResults.length > 0 ? (
-                searchResults.map((user) => (
-                  
-                  
-                  <div key={user.id} style={styles.searchResultItem}>
-                    <img src={profileImage} alt="User Profile" style={styles.userImage} />
-                    <div>
-                     <p><a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/#/profile">{user.username}</a></p> 
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p>No users found.</p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-      <div style={styles.headerContainer}>
-        <div style={styles.welcomeMessage}>
-          <h1>Welcome to TBD!</h1>
-          <p>Playlists Just For You</p>
-        </div>
-        
-        <div style={styles.iconContainer}>
-
-        <button style={styles.iconButton} onClick={handleProfileClick}>
-    <img
-      src={profilePhoto || profileImage} // Dynamically set the source
-      alt="Profile"
-      style={styles.profileImage}
-    />
-  </button>
-
-
-        
-          <button style={styles.iconButton} onClick={() => navigate('/settings')}>
-            <img src={settingsIcon} alt="Settings" style={styles.settingsImage} />
-          </button>
-          <button style={styles.iconButton} onClick={handleShowShareOverlay}>
-            <img src={linkImage} alt="Share Link" style={styles.iconImage} />
-
-
           </button>
         </div>
       </div>
@@ -671,8 +609,7 @@ const colors = {
 const styles = {
    //for menu 
    menuToggle: {
-    position: 'fixed',
-    top: '45px',
+    position: 'relative',
     right: '1px',
     backgroundColor: 'transparent',
     border: 'none',
@@ -811,7 +748,7 @@ const styles = {
     width: '100vw', // Full viewport width
     marginLeft: 'calc(-50vw + 50%)', // Align to left edge of screen
     marginRight: 'calc(-50vw + 50%)', // Align to right edge of screen
-    //backgroundImage: `url(${swipeBG})`,
+    backgroundImage: `url(${swipeBG})`,
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -1137,7 +1074,5 @@ const styles = {
   },
 };
 
-
 export default HomePage;
-
 
