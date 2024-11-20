@@ -1,12 +1,13 @@
 <?php
 session_start();
+header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json');
 
 // Database connection details
 $servername = "localhost";
 $username = "skim243";
 $password = "50440102";
-$dbname = "cse442_2024_fall_team_l_db";
+$dbname = "skim243_db";
 
 // Create connection
 $conn = new mysqli($servername, $username, $password, $dbname);
@@ -16,7 +17,29 @@ if ($conn->connect_error) {
     die(json_encode(['message' => 'Database connection failed: ' . $conn->connect_error]));
 }
 
-$userId = $_SESSION['user_id']; // Assuming user_id is stored in session
+// Get the username from the query parameter
+$usernameParam = $_GET['username'] ?? null;
+
+if (!$usernameParam) {
+    echo json_encode(['message' => 'Username is required']);
+    http_response_code(400);
+    exit;
+}
+
+// Fetch user_id based on the provided username
+$sqlUserId = "SELECT id FROM tbdusers WHERE username = ?";
+$stmtUserId = $conn->prepare($sqlUserId);
+$stmtUserId->bind_param("s", $usernameParam);
+$stmtUserId->execute();
+$resultUserId = $stmtUserId->get_result();
+
+if ($resultUserId->num_rows === 0) {
+    echo json_encode(['message' => 'User not found']);
+    http_response_code(404);
+    exit;
+}
+
+$userId = $resultUserId->fetch_assoc()['id'];
 
 // Fetch playlists and their associated tracks for the user
 $sql = "SELECT playlist_id, playlist_name, track_uris, track_name, track_artist 
