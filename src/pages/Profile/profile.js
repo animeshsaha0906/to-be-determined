@@ -104,22 +104,29 @@ useEffect(() => {
 }, []);
 
   
-  // Fetch playlists
- useEffect(() => {
+// Fetch playlists
+useEffect(() => {
   const fetchPlaylists = async () => {
+      setLoading(true); // Show a loading state while fetching
       try {
-
           // Include the username in the API request
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUserPlaylists.php?username=${username}`, {
+          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUserPlaylists.php?username=${username}`, {
               method: 'GET',
               credentials: 'include',
           });
-          const data = await response.json();
-          console.log('Playlists data:', data); // Log the fetched playlists data
-          setPlaylists(data);
 
+          const data = await response.json();
+
+          if (Array.isArray(data) && data.length > 0) {
+              console.log('Playlists data:', data); // Log the fetched playlists data
+              setPlaylists(data); // Set the playlists if data is valid
+          } else {
+              console.log('No playlists found or user not connected to Spotify.');
+              setPlaylists([]); // Clear the playlists if no data is found
+          }
       } catch (error) {
           console.error('Error fetching playlists:', error);
+          setPlaylists([]); // Clear playlists on error
       } finally {
           setLoading(false); // Ensure loading is set to false
       }
