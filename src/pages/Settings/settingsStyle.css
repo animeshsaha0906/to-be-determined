@@ -73,7 +73,7 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .overlap-group {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 570px;
   position: relative;
@@ -110,7 +110,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 0;
@@ -182,7 +182,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-2 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   letter-spacing: 0;
@@ -194,7 +194,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-3 {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 700;
   left: 27px;
@@ -242,7 +242,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-4 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 119px;
@@ -262,7 +262,7 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .overlap-group-2 {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 58px;
   position: relative;
@@ -271,7 +271,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-5 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 24px;
   font-weight: 400;
   left: 37px;
@@ -297,7 +297,7 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .rectangle-3 {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 58px;
   left: 0;
@@ -308,7 +308,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-6 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 24px;
   font-weight: 400;
   left: 36px;
@@ -321,7 +321,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-7 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 149px;
@@ -346,7 +346,7 @@ border-color: #ebccd1; /* Red border */
 
 
 .desktop .infoPurpleBox {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 95%;
   left: 0;
@@ -360,7 +360,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .name {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 700;
   
@@ -378,7 +378,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .email {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 700;
   letter-spacing: 0;
@@ -392,7 +392,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .password {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 700;
   letter-spacing: 0;
@@ -408,7 +408,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .confirmPassword {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 700;
   letter-spacing: 0;
@@ -423,7 +423,7 @@ border-color: #ebccd1; /* Red border */
 
 
 .desktop .infoChange .infoPurpleBox  .updateButton {
-  background-color: #3aa141;
+  background-color: #990F02;;
   border-radius: 10px;
   border: none;
   height: 84px;
@@ -431,7 +431,7 @@ border-color: #ebccd1; /* Red border */
   width: 274px;
 
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 45px;
   font-weight: 400;
   letter-spacing: -0.96px;
@@ -451,7 +451,7 @@ border-color: #ebccd1; /* Red border */
 
 /* Hover effect */
 .desktop .infoChange .infoPurpleBox .updateButton:hover {
-background-color: #318436; /* Slightly darker shade for hover effect */
+background-color: #7D0C01; /* Slightly darker shade for hover effect */
 transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
@@ -459,7 +459,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 .desktop .text-wrapper-12 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 40px;
   font-weight: 400;
   left: 62px;
@@ -472,7 +472,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 .desktop .text-wrapper-13 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 32px;
   font-weight: 400;
   height: 37px;
@@ -503,7 +503,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 
 .desktop .contain .accManagementBox {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 100%;
   position: absolute;
@@ -514,7 +514,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 .desktop .signOut {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 22px;
@@ -544,6 +544,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 
+
 .desktop .mainProfile {
   border-radius: 50px;
   height: 150px;
@@ -558,10 +559,10 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 
 .desktop .mainProfilePic {
-
+  background-image: url(../../asset/image.png);
   background-size: 100%;
-  height: 10vw;
-  width: 10vw;
+  height: 150px;
+  width: 150px;
 
   position: absolute; /* Stay in relation to its parent */
   top: 50%; /* Move 50% down from the top of the parent */
@@ -582,11 +583,11 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 /*CHANGE PHOTO OVERLAY BUTTON*/
 .desktop .changePicButt {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   border: none;
   height: 57px;
-  right: 320px;
+  /*right: 320px;*/
   position: absolute;
   bottom: 20px;
   width: 169px;
@@ -596,7 +597,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
   overflow: hidden;   /* Ensure the overlay stays inside the button */
 
 
-  left: 25%;
+  left: 220px;
   width: 30%;
    
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
@@ -628,18 +629,20 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 
 .desktop .username {
-  color: #fff;
+  color: white;
   font-family: "Inter-Bold", Helvetica;
   font-size: 36px;
   font-weight: 700;
   height: 58px;
-  left: 25%;
+  left: 220px;
   letter-spacing: -1.08px;
   line-height: 43.2px;
   position: absolute;
   top: 30px;
   width: auto;
 }
+
+
 
 .desktop .contain .spotify-tab {
   height: 150px;
@@ -653,7 +656,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 
 .desktop .spotifyBox {
-background-color: #eaddff;
+background-color: #D9D9D9;
 border-radius: 10px;
 height: 100%;
 position: relative;
@@ -696,7 +699,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 .desktop .spotifyName {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 3vw;
   
   font-weight: 700;
@@ -712,7 +715,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 
 .desktop .spotifyButtonBox {
-  background-color: #EADDFF;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 60px;
   left: 30%;
@@ -724,7 +727,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 .desktop .spotifyButton {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 24px;
   font-weight: 400;
   height: 100%;
@@ -751,7 +754,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 .desktop .pageSettingsLabel {
   color: #fff;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 72px;
   font-weight: 700;
 
@@ -831,7 +834,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 .desktop .overlay-content h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 24px; /* Adjust font size */
   font-weight: 700; /* Change font weight (bold) */
   color: #000; /* Change text color */
@@ -839,12 +842,12 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 .desktop .overlay-content h3 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif;/* Change to your desired font */
   font-size: 16px; /* Adjust font size */
   font-weight: 400; /* Regular weight */
   color: #555; /* Change text color for contrast */
   margin-top: 0; /* Remove margin above h3 */
-  margin-bottom: 20px; /* Space below the h3 */ 
+  margin-bottom: 10px; /* Space below the h3 */ 
   text-decoration: underline;
 }
 
@@ -859,7 +862,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
   padding: 10px;
   border-radius: 10px;
   border: none;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   height: 45px;
   position: relative;
   top: 50px;
@@ -883,7 +886,7 @@ width: 90%;
 padding: 10px;
 border-radius: 10px;
 border: none;
-font-family: "Inter-Regular", Helvetica;
+font-family: 'Squada One', sans-serif;
 height: 45px;
 position: relative;
 top: 100px;
@@ -928,7 +931,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
   flex: 1; /* Take up remaining space */
   border: none; /* Remove border */
   outline: none; /* Remove outline */
-  font-family: "Inter-Regular", Helvetica; /* Font family */
+  font-family: 'Squada One', sans-serif;
   font-size: 32px; /* Font size */
   font-weight: 400; /* Font weight */
   height: 100%; /* Stretch the input to fill the container height */
@@ -978,7 +981,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
   flex: 1; /* Take up remaining space */
   border: none; /* Remove border */
   outline: none; /* Remove outline */
-  font-family: "Inter-Regular", Helvetica; /* Font family */
+  font-family: 'Squada One', sans-serif;
   font-size: 32px; /* Font size */
   font-weight: 400; /* Font weight */
   height: 100%; /* Stretch the input to fill the container height */
@@ -1011,7 +1014,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 .desktop .deleteAcc {
   color: #d31518;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   letter-spacing: 0;
@@ -1106,7 +1109,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 /* Header styles */
 .desktop .delOverlay-content h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif;/* Change to your desired font */
   font-weight: 700; /* Change font weight (bold) */
   color: #000; /* Change text color */
   margin-bottom: 10px; /* Space below the h1 */
@@ -1114,7 +1117,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
 
 .desktop .delOverlay-content h2 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 16px; /* Adjust font size */
   font-weight: 400; /* Regular weight */
   color: #555; /* Change text color for contrast */
@@ -1123,7 +1126,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
 
 .desktop .delOverlay-content h3 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 16px; /* Adjust font size */
   font-weight: 400; /* Regular weight */
   color: #ff0000; /* Change text color for contrast */
@@ -1154,7 +1157,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 
 .desktop .friends-tab {
-  background-color: #EADDFF;
+  background-color: #D9D9D9;
   padding-top: 1px;
   padding-left: 20px;
   padding-right: 20px;
@@ -1182,7 +1185,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 
 .desktop .friends-tab h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Desired font */
+  font-family: 'Squada One', sans-serif; /* Desired font */
   font-size: 30px; /* Font size for the header */
   color: #000; /* Text color for the header */
   margin-bottom: 4px; /* Space below the header */
@@ -1260,7 +1263,7 @@ border-radius: 8px;
 font-size: 1rem;
 cursor: pointer;
 transition: background-color 0.3s ease, transform 0.2s ease;
-background-color: #EADDFF; /* Example background color */
+background-color: #D9D9D9; /* Example background color */
 color: #000000; /* Text color */
 margin: 10px;
 }
