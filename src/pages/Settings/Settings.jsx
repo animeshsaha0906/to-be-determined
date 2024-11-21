@@ -7,6 +7,7 @@ import xSign from "../../asset/x-sign.png";
 import { useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
 import profilePic from '../../asset/image.png';
+import profileImage from '../../asset/image.png';
 
 
 import homeIcon from './homeIcon.png';
@@ -17,7 +18,7 @@ import logoutIcon from './logoutIcon.png';
 
 
 
-export const GOODSettings = () => {
+export const Settings = () => {
   const navigate = useNavigate();
 
 
@@ -47,7 +48,7 @@ export const GOODSettings = () => {
     const [profilePhoto, setProfilePhoto] = useState(null);
     //profile image
     useEffect(() => {
-      fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getProfilePhoto.php', {
+      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getProfilePhoto.php', {
         method: 'GET',
         credentials: 'include',
       })
@@ -109,6 +110,7 @@ export const GOODSettings = () => {
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
   const [isDeleteOverlayVisible, setDeleteOverlayVisible] = useState(false);
+  const [newProfilePhoto, setNewProfilePhoto] = useState(null);
 
   // Form states
   const [name, setName] = useState(''); // Name input
@@ -178,7 +180,7 @@ export const GOODSettings = () => {
     if (match) {
         const username = match[1];
         
-        fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileURL.php?username=${username}`, {
+        fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileURL.php?username=${username}`, {
             method: 'GET',
             credentials: 'include'
         })
@@ -217,7 +219,7 @@ const handleSearchName = () => {
       return;
   }
 
-  fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+  fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
       method: 'GET',
       credentials: 'include'
   })
@@ -231,7 +233,7 @@ const handleSearchName = () => {
               return;
           }
 
-          fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileNameSearch.php', {
+          fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileNameSearch.php', {
               method: 'POST',
               headers: {
                   'Content-Type': 'application/x-www-form-urlencoded'
@@ -292,7 +294,7 @@ const handleSearchName = () => {
   
   // Fetch Spotify Name on mount
   useEffect(() => {
-    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
@@ -315,7 +317,7 @@ const handleSearchName = () => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/delete_account.php', {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },
@@ -348,7 +350,7 @@ const handleDeleteAccount = async () => {
     // Function to fetch username
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -414,7 +416,7 @@ const handleDeleteAccount = async () => {
     };
 
     try {
-      const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/update_settings.php", {
+      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/update_settings.php", {
         method: "POST",
         credentials: 'include', // Ensure session cookies are included
         headers: {
@@ -464,12 +466,43 @@ const handleDeleteAccount = async () => {
     return <div>Error: {error}</div>;
   }
 
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setNewProfilePhoto(e.target.files[0]);
+    }
+  };
+
 
   // Placeholder for upload photo function
-const handleUploadPhoto = () => {
-  console.log("Photo uploaded!"); // Replace with your upload logic
-  toggleOverlay(); // Close the overlay after action
-};
+  const handleUploadPhoto = async () => {
+    if (!newProfilePhoto) {
+      alert("Please select a photo to upload.");
+      return;
+    }
+  
+    const formData = new FormData();
+    formData.append("profile_photo", newProfilePhoto);
+  
+    try {
+      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/uploadProfilePhoto.php", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+  
+      const result = await response.json();
+  
+      if (result.success) {
+        alert("Photo uploaded successfully!");
+        setProfilePhoto(URL.createObjectURL(newProfilePhoto)); // Update profile photo preview
+      } else {
+        alert("Failed to upload photo: " + result.message);
+      }
+    } catch (error) {
+      console.error("Error uploading photo:", error);
+      alert("An error occurred while uploading the photo.");
+    }
+  };
 
 
 
@@ -478,11 +511,8 @@ const handleUploadPhoto = () => {
 
 
 
-
-
-
-  return (
-    <div className="desktop">
+return (
+  <div className="desktop">
 
 
 
@@ -493,101 +523,101 @@ const handleUploadPhoto = () => {
 
 {/*Hamburger Menu*/}
 <header>
-        <button style={styles.menuToggle} onClick={toggleMenu}>
-        <div
-          style={{
-            ...styles.hamburger,
-            transform: showMenu ? 'rotate(45deg)' : 'none',
-          }}
+      <button style={styles.menuToggle} onClick={toggleMenu}>
+      <div
+        style={{
+          ...styles.hamburger,
+          transform: showMenu ? 'rotate(45deg)' : 'none',
+        }}
 ></div>
-        <div
-          style={{
-            ...styles.hamburger,
-            opacity: showMenu ? 0 : 1,
-          }}
-        ></div>
-        <div
-          style={{
-            ...styles.hamburger,
-            transform: showMenu ? 'rotate(-45deg)' : 'none',
-          }}
-        ></div>
-      </button>
-      </header>
-      {showMenu && (
-  <div
-    ref={menuRef}
-    style={{
-      ...styles.menu,
-      ...(showMenu ? styles.menuVisible : {}),
-    }}
+      <div
+        style={{
+          ...styles.hamburger,
+          opacity: showMenu ? 0 : 1,
+        }}
+      ></div>
+      <div
+        style={{
+          ...styles.hamburger,
+          transform: showMenu ? 'rotate(-45deg)' : 'none',
+        }}
+      ></div>
+    </button>
+    </header>
+    {showMenu && (
+<div
+  ref={menuRef}
+  style={{
+    ...styles.menu,
+    ...(showMenu ? styles.menuVisible : {}),
+  }}
 >
-    <ul style={styles.menuList}>
-      <li style={styles.menuItem} onClick={() => navigate('/home')}>
-        <img src={homeIcon} alt="Home" style={styles.icon} /> Home
-      </li>
-      <li style={styles.menuItem} onClick={handleProfileClick}>
-        <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
-      </li>
-      <li style={styles.menuItem} onClick={handleShowShareOverlay}>
-        <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
-      </li>
-      <li style={styles.menuItem} onClick={() => navigate('/settings')}>
-        <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
-      </li>
-      <li style={styles.menuItem} onClick={() => navigate('/')}>
-        <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
-      </li>
-    </ul>
-  </div>
+  <ul style={styles.menuList}>
+    <li style={styles.menuItem} onClick={() => navigate('/home')}>
+      <img src={homeIcon} alt="Home" style={styles.icon} /> Home
+    </li>
+    <li style={styles.menuItem} onClick={handleProfileClick}>
+      <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
+    </li>
+    <li style={styles.menuItem} onClick={handleShowShareOverlay}>
+      <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
+    </li>
+    <li style={styles.menuItem} onClick={() => navigate('/settings')}>
+      <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
+    </li>
+    <li style={styles.menuItem} onClick={() => navigate('/')}>
+      <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
+    </li>
+  </ul>
+</div>
 )}
 
 {showShareOverlay && (
-        <div style={styles.shareoverlay}>
-          <div style={styles.shareoverlayContent}>
-            <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
-            <p style={styles.shareMessage}>Your TBD Profile Link:</p>
-            <div style={styles.shareurlbox}>
-            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black'}}> 
-              {spotifyProfileLink}
-            </a>
-            </div>
+      <div style={styles.shareoverlay}>
+        <div style={styles.shareoverlayContent}>
+          <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
+          <p style={styles.shareMessage}>Your TBD Profile Link:</p>
+          <div style={styles.shareurlbox}>
+          <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black'}}> 
+            {spotifyProfileLink}
+          </a>
           </div>
         </div>
-      )}
+      </div>
+    )}
 
 
 
 
 
-      <div className="contain">
-        
-        
-        
-        {/* FRIENDS MANAGEMENT */}
-        <div className="friends-tab">
-          {/* Overlay shown on hover */}
-          <h1>Manage Friends</h1>
-          <div className="notifications">
-            {notifications.length > 0 ? (
-              notifications.map((notification, index) => (
-                <div key={index} className="notification">
-                  {notification}
-                </div>
-              ))
-            ) : (
-              <div className="notification">No notifications</div>
-            )}
-          </div>
-
-          <div className="add-friend">
-            
-            <button className="add-button" onClick={openAddFriendOverlay}>
-            Add Friend
-            </button>
-
-          </div>
+    <div className="contain">
+      
+      
+      
+      {/* FRIENDS MANAGEMENT */}
+      <div className="friends-tab">
+        {/* Overlay shown on hover */}
+        <h1>Manage Friends</h1>
+        <div className="notifications">
+          {notifications.length > 0 ? (
+            notifications.map((notification, index) => (
+              <div key={index} className="notification">
+                {notification}
+              </div>
+            ))
+          ) : (
+            <div className="notification">No notifications</div>
+          )}
         </div>
+
+        <div className="add-friend">
+          
+          <button className="add-button" onClick={openAddFriendOverlay}>
+          Add Friend
+          </button>
+
+        </div>
+      </div>
 
 
 
@@ -595,74 +625,74 @@ const handleUploadPhoto = () => {
 
 {/* Add Friend Overlay */}
 {showAddFriendOverlay && (
-        <div className="overlay">
-          <div className="overlay-content">
-            <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
-            <h2>Add a Friend!</h2>
-            <div className="overlay-buttons">
-              <button onClick={openProfileNameOverlay}>Search By Name</button>
-              <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
-            </div>
+      <div className="overlay">
+        <div className="overlay-content">
+          <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
+          <h2>Add a Friend!</h2>
+          <div className="overlay-buttons">
+            <button onClick={openProfileNameOverlay}>Search By Name</button>
+            <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
           </div>
         </div>
-      )}
+      </div>
+    )}
 
 
-    {/* Search By Profile URL Overlay */}
-    {showProfileUrlOverlay && (
-        <div className="overlay">
-        <div className="overlay-content">
-            <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
-            <h2>Find Friends by Profile URL</h2>
-            <input
-                type="text"
-                placeholder="Enter Profile URL"
-                className="profile-url-input"
-                value={profileUrl}
-                onChange={(e) => setProfileUrl(e.target.value)}
-            />
-            <button className="search-profile-url-btn" onClick={handleSearchURL}>
-                Search
-            </button>
-        </div>
-    </div>
-      )}
+  {/* Search By Profile URL Overlay */}
+  {showProfileUrlOverlay && (
+      <div className="overlay">
+      <div className="overlay-content">
+          <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
+          <h2>Find Friends by Profile URL</h2>
+          <input
+              type="text"
+              placeholder="Enter Profile URL"
+              className="profile-url-input"
+              value={profileUrl}
+              onChange={(e) => setProfileUrl(e.target.value)}
+          />
+          <button className="search-profile-url-btn" onClick={handleSearchURL}>
+              Search
+          </button>
+      </div>
+  </div>
+    )}
 
-  {/* Search By profile name Overlay */}
-  {showProfileNameOverlay && (
-        <div className="overlay">
-        <div className="overlay-content">
-            <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
-            <h2>Find Friends by Name!</h2>
-            <input
-                type="text"
-                placeholder="Enter TBD Username"
-                className="profile-url-input"
-                value={profileName}
-                onChange={(e) => setProfileName(e.target.value)}
-            />
-            <button className="search-profile-url-btn" onClick={handleSearchName}>
-                Search
-            </button>
-        </div>
-    </div>
-      )}
+{/* Search By profile name Overlay */}
+{showProfileNameOverlay && (
+      <div className="overlay">
+      <div className="overlay-content">
+          <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
+          <h2>Find Friends by Name!</h2>
+          <input
+              type="text"
+              placeholder="Enter TBD Username"
+              className="profile-url-input"
+              value={profileName}
+              onChange={(e) => setProfileName(e.target.value)}
+          />
+          <button className="search-profile-url-btn" onClick={handleSearchName}>
+              Search
+          </button>
+      </div>
+  </div>
+    )}
 
 {showFoundFriendOverlay && foundUser && (
-    <div className="overlay">
-        <div className="found-friend-content">
-            <button className="found-friend-close-btn" onClick={() => setShowFoundFriendOverlay(false)}>X</button>
-            <img src={foundUser.profilePic} alt="Profile" className="found-friend-profile-pic" />
-            <h2 className="found-friend-username">{foundUser.username}</h2>
-            <button className="found-friend-add-btn" onClick={() => {
-              setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
+  <div className="overlay">
+      <div className="found-friend-content">
+          <button className="found-friend-close-btn" onClick={() => setShowFoundFriendOverlay(false)}>X</button>
+          <img src={foundUser.profilePic} alt="Profile" className="found-friend-profile-pic" />
+          <h2 className="found-friend-username">{foundUser.username}</h2>
+          <button className="found-friend-add-btn" onClick={() => {
+            setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
 
-                setShowFoundFriendOverlay(false);
-            }}>
-                Add Friend
-            </button>
-        </div>
-    </div>
+              setShowFoundFriendOverlay(false);
+          }}>
+              Add Friend
+          </button>
+      </div>
+  </div>
 )}
 
 
@@ -674,205 +704,171 @@ const handleUploadPhoto = () => {
 
 
 
-        
+      
 
-        {/* CHANGE INFO */}
-        <div className="infoChange">
-          <div className="infoPurpleBox">
-            <div className="name">Name</div>
-            <div className="email">Email</div>
+      {/* CHANGE INFO */}
+      <div className="infoChange">
+        <div className="infoPurpleBox">
+          <div className="name">Name</div>
+          <div className="email">Email</div>
 
-            {/* TEXT BOX FOR NAME */}
+          {/* TEXT BOX FOR NAME */}
+          <input 
+            type="text" 
+            id="nameInput" 
+            value={name} 
+            onChange={handleNameChange} // Update state on change
+            placeholder="Enter Name" // Placeholder text
+            className="name-input" // Add a class for styling
+          />
+
+          {/* TEXT BOX FOR EMAIL */}
+          <input 
+            type="email" 
+            id="emailInput" 
+            value={email} 
+            onChange={handleEmailChange} // Update state on change
+            placeholder="Enter Email" // Placeholder text
+            className="email-input" // Add a class for styling
+          />
+
+          {/* PASSWORD FIELD */}
+          <div className="password">Password</div>
+          <div className="confirmPassword">Confirm Password</div>
+          
+          <div className="password-input-container">
             <input 
-              type="text" 
-              id="nameInput" 
-              value={name} 
-              onChange={handleNameChange} // Update state on change
-              placeholder="Enter Name" // Placeholder text
-              className="name-input" // Add a class for styling
+              type={showPassword ? 'text' : 'password'} // Toggle between text and password
+              id="passwordInput" 
+              value={password} 
+              onChange={handlePasswordChange} 
+              placeholder="Password..." 
+              className="password-input" 
             />
-
-            {/* TEXT BOX FOR EMAIL */}
-            <input 
-              type="email" 
-              id="emailInput" 
-              value={email} 
-              onChange={handleEmailChange} // Update state on change
-              placeholder="Enter Email" // Placeholder text
-              className="email-input" // Add a class for styling
-            />
-
-            {/* PASSWORD FIELD */}
-            <div className="password">Password</div>
-            <div className="confirmPassword">Confirm Password</div>
-            
-            <div className="password-input-container">
-              <input 
-                type={showPassword ? 'text' : 'password'} // Toggle between text and password
-                id="passwordInput" 
-                value={password} 
-                onChange={handlePasswordChange} 
-                placeholder="Password..." 
-                className="password-input" 
+            <button className="toggle-password" onClick={togglePasswordVisibility} type="button">
+              <img 
+                src={showPassword ? closedEye : openEye} // Toggle between the icons
+                alt="Toggle Password Visibility" 
+                className="toggle-password-icon" 
               />
-              <button className="toggle-password" onClick={togglePasswordVisibility} type="button">
-                <img 
-                  src={showPassword ? closedEye : openEye} // Toggle between the icons
-                  alt="Toggle Password Visibility" 
-                  className="toggle-password-icon" 
-                />
-              </button>
-            </div>
-
-            <div className="password-input-container2">
-              <input 
-                type={showNewPassword ? 'text' : 'password'}
-                id="newPasswordInput"
-                value={newPassword}
-                onChange={handleNewPasswordChange}
-                placeholder="Confirm Password..."
-                className="password-input2"
-              />
-              <button className="toggle-password2" onClick={toggleNewPasswordVisibility} type="button">
-                <img 
-                  src={showNewPassword ? closedEye : openEye}
-                  alt="Toggle New Password Visibility"
-                  className="toggle-password-icon2"
-                />
-              </button>
-            </div>
-
-            {/* Button to Confirm Update */}
-            <button 
-              className="updateButton" 
-              onClick={handleSubmit}  // Connect the handleSubmit function to the button's onClick event
-            >
-              Update
             </button>
+          </div>
 
-            {/* Display message if any */}
-            {message && (
-              <div className={`message ${message.type}`}>
-                {message.text}
-              </div>
-            )}
-            
+          <div className="password-input-container2">
+            <input 
+              type={showNewPassword ? 'text' : 'password'}
+              id="newPasswordInput"
+              value={newPassword}
+              onChange={handleNewPasswordChange}
+              placeholder="Confirm Password..."
+              className="password-input2"
+            />
+            <button className="toggle-password2" onClick={toggleNewPasswordVisibility} type="button">
+              <img 
+                src={showNewPassword ? closedEye : openEye}
+                alt="Toggle New Password Visibility"
+                className="toggle-password-icon2"
+              />
+            </button>
+          </div>
+
+          {/* Button to Confirm Update */}
+          <button 
+            className="updateButton" 
+            onClick={handleSubmit}  // Connect the handleSubmit function to the button's onClick event
+          >
+            Update
+          </button>
+
+          {/* Display message if any */}
+          {message && (
+            <div className={`message ${message.type}`}>
+              {message.text}
+            </div>
+          )}
+          
+        </div>
+      </div>
+
+      {/* ACCOUNT MANAGEMENT */}
+      <div className="account-management">
+        <div className="accManagementBox">
+          
+          <span className="deleteAcc" onClick={toggleDeleteOverlay}>
+            Delete Account
+          </span>
+        </div>
+      </div>
+
+      {/* Delete Account Overlay */}
+      {isDeleteOverlayVisible && (
+        <div className="delOverlay">
+          <div className="delOverlay-content">
+            <h1>Account Deletion</h1>
+            <h2>Are You Sure You Want to Delete This Account?</h2>
+            <h3>Warning: This Action is Permanent</h3>
+            <div className="delOverlay-buttons">
+              <button
+                className="delete-button" 
+                onClick={() => { 
+                  handleDeleteAccount(); 
+                  navigate('/'); 
+                }}
+              >
+                Delete
+              </button>
+              
+              <button className="cancel-button" onClick={toggleDeleteOverlay}>Cancel</button>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* ACCOUNT MANAGEMENT */}
-        <div className="account-management">
-          <div className="accManagementBox">
-            <span className="signOut" onClick={() => navigate('/')}>
-              Sign Out
-            </span>
-            
-            <span className="deleteAcc" onClick={toggleDeleteOverlay}>
-              Delete Account
-            </span>
-          </div>
-        </div>
+      
 
-        {/* Delete Account Overlay */}
-        {isDeleteOverlayVisible && (
-          <div className="delOverlay">
-            <div className="delOverlay-content">
-              <h1>Account Deletion</h1>
-              <h2>Are You Sure You Want to Delete This Account?</h2>
-              <h3>Warning: This Action is Permanent</h3>
-              <div className="delOverlay-buttons">
-                <button
-                  className="delete-button" 
-                  onClick={() => { 
-                    handleDeleteAccount(); 
-                    navigate('/'); 
-                  }}
-                >
-                  Delete
-                </button>
-                
-                <button className="cancel-button" onClick={toggleDeleteOverlay}>Cancel</button>
+      {/* USERNAME PROFILE PIC */}
+      <div className="mainProfile">
+        <div className="mainProfilePic" 
+        style={{
+      backgroundImage: `url(${profilePhoto || profileImage})`, 
+      backgroundSize: 'cover', 
+      backgroundPosition: 'center', 
+    }}
+  />
+        <button 
+          className="changePicButt" 
+          onClick={toggleOverlay} // Open overlay on click
+        >
+          Change Photo
+        </button>
+
+
+        {/* Overlay for profile pic */}
+        {isOverlayVisible && (
+          <div className="overlay">
+            <div className="overlay-content">
+              <h1>Change Profile Photo</h1>
+              <h3>Your Photo Must be 200x200</h3>
+              <h3>Maximum image size is 4GB</h3>
+              <div className="overlay-buttons">
+                <button onClick={handleUploadPhoto}>Upload Photo</button>
+                <button onClick={toggleOverlay}>Cancel</button>
               </div>
             </div>
           </div>
         )}
-
-        {/* Cancel Button */}
-        <button
-          className="cancel-instance"
-          style={{
-            border: "none",
-            background: "transparent",
-            fontSize: "50px",
-            cursor: "pointer",
-            padding: "5px",
-          }}
-          aria-label="Cancel"
-          onClick={() => navigate('/home')} // Navigates to /home when clicked
-        >
-          <img 
-            src={xSign} 
-            alt="Cancel"
-          />
-        </button>
-
-        {/* USERNAME PROFILE PIC */}
-        <div className="mainProfile">
-          <div className="mainProfilePic" />
-
-          <button 
-            className="changePicButt" 
-            onClick={toggleOverlay} // Open overlay on click
-          >
-            <div className="coming-soon-overlay">Coming Soon</div>
-            Change Photo
-          </button>
-
-
-          {/* Overlay for profile pic */}
-          {isOverlayVisible && (
-            <div className="overlay">
-              <div className="overlay-content">
-                <h1>Change Profile Photo</h1>
-                <h3>Your Photo Must be 200x200</h3>
-                <div className="overlay-buttons">
-                  <button onClick={handleUploadPhoto}>Upload Photo</button>
-                  <button onClick={toggleOverlay}>Cancel</button>
-                </div>
-              </div>
-            </div>
-          )}
-            
-          <div className="username" >{username}</div>
-        </div>
-
-        {/* Spotify Link Section */}
-        <div className="spotify-tab">
-          <div className="spotifyBox">
-            <div className="spotifyCustomLogo">
-              <div className="ellipse" />
-              <img className="spotifyLogoPic" alt="Spotifylogo" src={spotifylogo1} />
-            </div>
-
-            <div className="spotifyName">{spotifyName || 'Not Connected'}</div>
-
-            <div className="spotifyButtonBox">
-              {/* Spotify Button */}
-              <button 
-                className="spotifyButton" 
-                onClick={() => navigate('/spotify')} // Navigate to Spotify when clicked
-              >
-                Use Different Account
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="pageSettingsLabel">Settings</div>
+          
+        <div className="username" >{username}</div>
       </div>
+
+      
     </div>
-  );
+  </div>
+);
 };
+
+
+
 
 const styles={
   
