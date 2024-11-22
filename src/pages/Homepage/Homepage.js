@@ -80,7 +80,7 @@ const HomePage = () => {
 
   useEffect(() => {
     // Check if the user is logged into Spotify
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/check_login_status.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/check_login_status.php', {
       credentials: 'include', // Ensure session cookies are included
     })
       .then(response => response.json())
@@ -111,7 +111,7 @@ const HomePage = () => {
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showMenu]);
   const generateGenrePlaylist = (genre) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getGenre.php?genre=${genre}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getGenre.php?genre=${genre}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -127,7 +127,7 @@ const HomePage = () => {
   };
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateMoodPlaylist.php?mood=${mood}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateMoodPlaylist.php?mood=${mood}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -182,7 +182,7 @@ const HomePage = () => {
         break;
     }
   
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/savePlaylistToTBD.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -215,7 +215,7 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -235,7 +235,7 @@ const HomePage = () => {
     };
 
     try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateRecommendedPlaylist.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -257,7 +257,7 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/topArtists.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -272,7 +272,7 @@ const HomePage = () => {
   const handleShowShareOverlay = async () => {
     try {
       // Fetch the logged-in user's username
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
         method: 'GET',
         credentials: 'include',
       });
@@ -311,7 +311,7 @@ const HomePage = () => {
   useEffect(() => {
     async function fetchUsername() {
         try {
-          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', {
+          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
             method: 'GET',
             credentials: 'include',  // Ensures cookies are sent
         });

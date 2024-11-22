@@ -26,7 +26,25 @@ export const Settings = () => {
     //for hamburger menu
     const menuRef = useRef(null); // Ref for the menu element
     const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
+    const [followedUsers, setFollowedUsers] = useState([]);
+ 
     const toggleMenu = () => setShowMenu((prev) => !prev);
+  
+    useEffect(() => {
+      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php', {
+          method: 'GET',
+          credentials: 'include',
+      })
+          .then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  setFollowedUsers(data.followedUsers);
+              } else {
+                  console.error(data.message);
+              }
+          })
+          .catch(err => console.error('Error fetching followed users:', err));
+  }, []);
   
       //for hamburger menu
       useEffect(() => {
@@ -457,38 +475,55 @@ const handleDeleteAccount = async () => {
 
   // Handle adding a friend
   // Handle adding a friend
-const handleAddFriend = (friendUsername) => {
-  if (!friendUsername) {
-    alert("Invalid username!");
-    return;
-  }
-
-  fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/addFriend.php', {
-    method: 'POST',
-    credentials: 'include', // Include session cookies
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams({
-      friendUsername: friendUsername, // The username of the friend to add
-    }),
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      if (data.success) {
-        // Add notification and close overlay
-        addNotification(`Followed ${friendUsername} successfully`);
-        setShowFoundFriendOverlay(false); // Automatically close the overlay
-      } else {
-        alert(`Failed to add friend: ${data.message}`);
-      }
+  const handleAddFriend = (friendUsername) => {
+    if (!friendUsername) {
+      alert("Invalid username!");
+      return;
+    }
+  
+    // Close the overlay before sending the request
+    setShowFoundFriendOverlay(false);
+  
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/addFriend.php', {
+      method: 'POST',
+      credentials: 'include', // Include session cookies
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        friendUsername: friendUsername, // The username of the friend to add
+      }),
     })
-    .catch((error) => {
-      console.error('Error adding friend:', error);
-      alert('An error occurred. Please try again.');
-    });
-};
-
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Add notification
+          addNotification(`Followed ${friendUsername} successfully`);
+  
+          // Fetch followed users again to update the list
+          fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php', {
+            method: 'GET',
+            credentials: 'include',
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                setFollowedUsers(data.followedUsers); // Update the list dynamically
+              } else {
+                console.error(data.message);
+              }
+            })
+            .catch(err => console.error('Error fetching followed users:', err));
+        } else {
+          alert(`Failed to add friend: ${data.message}`);
+        }
+      })
+      .catch((error) => {
+        console.error('Error adding friend:', error);
+        alert('An error occurred. Please try again.');
+      });
+  };
+  
   // Render loading or error message if applicable
   if (loading) {
     return <div>Loading...</div>;
@@ -626,32 +661,84 @@ return (
       
       
       
-      {/* FRIENDS MANAGEMENT */}
-      <div className="friends-tab">
-        {/* Overlay shown on hover */}
-        <h1>Manage Friends</h1>
-        <div className="notifications">
-  {notifications.length > 0 ? (
-    notifications.map((notification) => (
-      <div key={notification.id} className="notification">
-        {notification.text}
-      </div>
-    ))
-  ) : (
-    <div className="notification">No notifications</div>
-  )}
-</div>
+     {/* FRIENDS MANAGEMENT */}
+<div className="friends-tab">
+  <h1 style={{ marginBottom: '10px', fontSize: '1.5rem' }}>Following</h1>
 
-
-        <div className="add-friend">
-          
-          <button className="add-button" onClick={openAddFriendOverlay}>
-          Follow
-          </button>
-
+  {/* Followed Users */}
+  <div className="following-section" style={{ marginBottom: '10px' }}>
+    {followedUsers.length > 0 ? (
+      followedUsers.map((user, index) => (
+        <div
+          key={index}
+          className="followed-user"
+          onClick={() => navigate(`/profile/${user.username}`)}
+          style={{
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            padding: '10px',
+            backgroundColor: '#fff',
+            borderRadius: '20px', // Rounded corners for each user box
+            marginBottom: '10px',
+            border: '1px solid #ddd',
+            boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)', // Subtle shadow for depth
+          }}
+        >
+          {user.profile_photo ? (
+            <img
+              src={`data:image/jpeg;base64,${user.profile_photo}`}
+              alt={`${user.username}'s profile`}
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%', // Circular profile picture
+                marginRight: '10px',
+                border: '1px solid #ccc',
+              }}
+            />
+          ) : (
+            <img
+              src={profilePic}
+              alt="Default profile"
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                marginRight: '10px',
+                border: '1px solid #ccc',
+              }}
+            />
+          )}
+          <span style={{ fontSize: '1rem', fontWeight: '500' }}>{user.username}</span>
         </div>
-      </div>
+      ))
+    ) : (
+      <p style={{ padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
+        You are not following anyone yet.
+      </p>
+    )}
+  </div>
 
+  {/* Add Friend Button */}
+  <div className="add-friend">
+    <button
+      className="add-button"
+      onClick={openAddFriendOverlay}
+      style={{
+        padding: '8px 16px',
+        backgroundColor: '#990F02',
+        color: '#fff',
+        border: 'none',
+        borderRadius: '5px',
+        fontSize: '0.9rem',
+        cursor: 'pointer',
+      }}
+    >
+      Follow
+    </button>
+  </div>
+</div>
 
 
 
