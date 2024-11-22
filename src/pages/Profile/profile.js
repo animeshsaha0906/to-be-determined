@@ -50,7 +50,7 @@ useEffect(() => {
   const fetchSpotifyName = async () => {
       try {
           // Pass the username in the query parameter
-          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getSpotifyName.php?username=${username}`, {
               credentials: 'include',
           });
 
@@ -79,7 +79,7 @@ useEffect(() => {
       try {
 
 
-          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', {
+          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
               method: 'GET',
               credentials: 'include',
           });
@@ -110,7 +110,7 @@ useEffect(() => {
       setLoading(true); // Show a loading state while fetching
       try {
           // Include the username in the API request
-          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUserPlaylists.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUserPlaylists.php?username=${username}`, {
               method: 'GET',
               credentials: 'include',
           });
@@ -143,7 +143,7 @@ useEffect(() => {
         const fetchProfilePhoto = async () => {
             try {
                 // Call the PHP backend with the username from the URL
-                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getProfilePhoto.php?username=${username}`, {
+                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php?username=${username}`, {
                     credentials: 'include',
                 });
                 if (response.ok) {
@@ -171,7 +171,7 @@ useEffect(() => {
   const validateUsername = async () => {
       try {
 
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/checkUsername.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/checkUsername.php?username=${username}`, {
               credentials: 'include',
           });
 

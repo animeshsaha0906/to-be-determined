@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/CSE442/2024-Fall/nafismor/static/css/main.2e825866.css",
-    "main.js": "/CSE442/2024-Fall/nafismor/static/js/main.a4c18ba4.js",
+    "main.css": "/CSE442/2024-Fall/nafismor/static/css/main.47b5824f.css",
+    "main.js": "/CSE442/2024-Fall/nafismor/static/js/main.3a4a2a97.js",
     "static/js/453.addf6612.chunk.js": "/CSE442/2024-Fall/nafismor/static/js/453.addf6612.chunk.js",
     "static/media/swipeBG.png": "/CSE442/2024-Fall/nafismor/static/media/swipeBG.1f11137db8d05af3aede.png",
     "static/media/vinyl.webp": "/CSE442/2024-Fall/nafismor/static/media/vinyl.14699a4cdc681f7c2078.webp",
@@ -14,12 +14,12 @@
     "static/media/eyeOpen.png": "/CSE442/2024-Fall/nafismor/static/media/eyeOpen.b802965b970457bc68db.png",
     "static/media/x-sign.png": "/CSE442/2024-Fall/nafismor/static/media/x-sign.afaf0d3a373846fb2636.png",
     "index.html": "/CSE442/2024-Fall/nafismor/index.html",
-    "main.2e825866.css.map": "/CSE442/2024-Fall/nafismor/static/css/main.2e825866.css.map",
-    "main.a4c18ba4.js.map": "/CSE442/2024-Fall/nafismor/static/js/main.a4c18ba4.js.map",
+    "main.47b5824f.css.map": "/CSE442/2024-Fall/nafismor/static/css/main.47b5824f.css.map",
+    "main.3a4a2a97.js.map": "/CSE442/2024-Fall/nafismor/static/js/main.3a4a2a97.js.map",
     "453.addf6612.chunk.js.map": "/CSE442/2024-Fall/nafismor/static/js/453.addf6612.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.2e825866.css",
-    "static/js/main.a4c18ba4.js"
+    "static/css/main.47b5824f.css",
+    "static/js/main.3a4a2a97.js"
   ]
 }
