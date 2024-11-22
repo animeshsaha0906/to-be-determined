@@ -1284,3 +1284,48 @@ font-family: 'Squada One', sans-serif;
 .desktop   .add-button:hover {
 background-color: #bebcbc; /* Darker grey on hover */
 }
+.found-friend-content {
+  position: relative;
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 300px;
+  margin: auto;
+}
+
+.found-friend-profile-pic {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+
+.found-friend-add-btn {
+  background-color: #ff0000; /* Red */
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.notification {
+  background: #f0f0f0;
+  padding: 10px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  transition: opacity 0.5s ease;
+}
+.following-btn {
+  background-color: #ff0000;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 1rem;
+  border-radius: 5px;
+  cursor: default;
+}

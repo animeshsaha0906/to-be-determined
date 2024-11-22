@@ -104,13 +104,24 @@ export const Settings = () => {
 
   const handleCloseShareOverlay = () => setShowShareOverlay(false);
 
-    
+  const addNotification = (message) => {
+    const newNotification = { id: Date.now(), text: message };
+  
+    setNotifications((prev) => [...prev, newNotification]);
+  
+    // Automatically remove notification after 5 seconds
+    setTimeout(() => {
+      setNotifications((prev) => prev.filter((notif) => notif.id !== newNotification.id));
+    }, 5000);
+  };
+  
 
   
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
   const [isDeleteOverlayVisible, setDeleteOverlayVisible] = useState(false);
   const [newProfilePhoto, setNewProfilePhoto] = useState(null);
+  const [isFollowing, setIsFollowing] = useState(false);
 
   // Form states
   const [name, setName] = useState(''); // Name input
@@ -168,111 +179,104 @@ export const Settings = () => {
   const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
 
 
-
-
-
-
-
-
   const handleSearchURL = () => {
-    const match = profileUrl.match(/#\/profile\/([\w\d_]+)$/); // Matches a username format
-
-    if (match) {
-        const username = match[1];
-        
-        fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileURL.php?username=${username}`, {
-            method: 'GET',
-            credentials: 'include'
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data && data.username) {
-                const profilePicSrc = data.profile_photo
-                    ? `data:image/jpeg;base64,${data.profile_photo}` // Decode from base64
-                    : profilePic; // Fallback to default profile pic
-
-                setFoundUser({ username: data.username, profilePic: profilePicSrc });
-                setShowFoundFriendOverlay(true);
-                closeProfileUrlOverlay();
-            } else if (data.error === "Cannot search for your own profile") {
-                alert("You cannot add yourself as a friend!");
-            } else {
-                alert("User not found");
-            }
-        })
-        .catch(error => {
-            console.error("Error fetching user:", error);
-            alert("Error fetching user data");
-        });
-    } else {
-        alert("Invalid profile URL format. Please enter a valid profile URL.");
+    const match = profileUrl.match(/#\/profile\/([\w\d_]+)$/); // Extract username
+    if (!match) {
+      alert("Invalid profile URL format. Please enter a valid profile URL.");
+      return;
     }
+  
+    const username = match[1];
+  
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileURL.php?username=${username}`, {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data && data.username) {
+          const profilePicSrc = data.profile_photo
+            ? `data:image/jpeg;base64,${data.profile_photo}`
+            : profilePic;
+          setFoundUser({ username: data.username, profilePic: profilePicSrc });
+          checkFollowStatus(data.username);
+          setShowFoundFriendOverlay(true);
+          closeProfileUrlOverlay(); // Close the overlay
+        } else {
+          alert("User not found or cannot add yourself!");
+        }
+      });
+  };
+  
+const checkFollowStatus = (friendUsername) => {
+  fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/checkFollowStatus.php', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({
+      friendUsername: friendUsername,
+    }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        setIsFollowing(data.following); // Update state with follow status
+      } else {
+        console.error(data.message);
+      }
+    })
+    .catch((error) => console.error('Error checking follow status:', error));
 };
-
-
 
 
 // Function to handle searching by name
 const handleSearchName = () => {
-  if (!profileName || profileName.trim() === "") {
-      alert("Please enter a valid username.");
-      return;
+  if (!profileName.trim()) {
+    alert("Please enter a valid username.");
+    return;
   }
 
   fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
-      method: 'GET',
-      credentials: 'include'
+    method: 'GET',
+    credentials: 'include',
   })
-  .then(response => response.json())
-  .then(userData => {
+    .then((response) => response.json())
+    .then((userData) => {
       if (userData.success) {
-          const loggedInUsername = userData.username.trim();
+        const loggedInUsername = userData.username.trim();
 
-          if (profileName.trim() === loggedInUsername) {
-              alert("You cannot add yourself as a friend!");
-              return;
-          }
+        if (profileName.trim() === loggedInUsername) {
+          alert("You cannot add yourself as a friend!");
+          return;
+        }
 
-          fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileNameSearch.php', {
-              method: 'POST',
-              headers: {
-                  'Content-Type': 'application/x-www-form-urlencoded'
-              },
-              body: new URLSearchParams({
-                  username: profileName.trim(),
-                  loggedInUsername: loggedInUsername
-              })
-          })
-          .then(response => response.json())
-          .then(data => {
-              if (data.success) {
-                  // If user is found, check if they have a profile photo
-                  const profilePicSrc = data.profile_photo
-                      ? `data:image/jpeg;base64,${data.profile_photo}`
-                      : profilePic; // Use default if no profile photo
-
-                  setFoundUser({ username: profileName.trim(), profilePic: profilePicSrc });
-                  setShowFoundFriendOverlay(true);
-                  closeProfileNameOverlay();
-              } else {
-                  alert("No User Found By That Name");
-              }
-          })
-          .catch(error => {
-              console.error("Error searching for user:", error);
-              alert("Error fetching user data");
+        fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileNameSearch.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            username: profileName.trim(),
+            loggedInUsername,
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              const profilePicSrc = data.profile_photo
+                ? `data:image/jpeg;base64,${data.profile_photo}`
+                : profilePic;
+              setFoundUser({ username: data.username, profilePic: profilePicSrc });
+              checkFollowStatus(data.username);
+              setShowFoundFriendOverlay(true);
+              closeProfileNameOverlay(); // Close the overlay
+            } else {
+              alert("No User Found By That Name");
+            }
           });
-      } else {
-          alert("Error retrieving logged-in user info.");
       }
-  })
-  .catch(error => {
-      console.error("Error fetching logged-in user data:", error);
-      alert("Error retrieving logged-in user info.");
-  });
+    });
 };
-
-
 
 
 
@@ -450,12 +454,38 @@ const handleDeleteAccount = async () => {
 
 
   // Handle adding a friend
-  const handleAddFriend = () => {
-    if (friendName.trim()) {
-      setNotifications([...notifications, `Friend request sent to ${friendName}`]);
-      setFriendName(''); // Clear the input after sending
-    }
-  };
+  // Handle adding a friend
+const handleAddFriend = (friendUsername) => {
+  if (!friendUsername) {
+    alert("Invalid username!");
+    return;
+  }
+
+  fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/addFriend.php', {
+    method: 'POST',
+    credentials: 'include', // Include session cookies
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({
+      friendUsername: friendUsername, // The username of the friend to add
+    }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        // Add notification and close overlay
+        addNotification(`Followed ${friendUsername} successfully`);
+        setShowFoundFriendOverlay(false); // Automatically close the overlay
+      } else {
+        alert(`Failed to add friend: ${data.message}`);
+      }
+    })
+    .catch((error) => {
+      console.error('Error adding friend:', error);
+      alert('An error occurred. Please try again.');
+    });
+};
 
   // Render loading or error message if applicable
   if (loading) {
@@ -599,21 +629,22 @@ return (
         {/* Overlay shown on hover */}
         <h1>Manage Friends</h1>
         <div className="notifications">
-          {notifications.length > 0 ? (
-            notifications.map((notification, index) => (
-              <div key={index} className="notification">
-                {notification}
-              </div>
-            ))
-          ) : (
-            <div className="notification">No notifications</div>
-          )}
-        </div>
+  {notifications.length > 0 ? (
+    notifications.map((notification) => (
+      <div key={notification.id} className="notification">
+        {notification.text}
+      </div>
+    ))
+  ) : (
+    <div className="notification">No notifications</div>
+  )}
+</div>
+
 
         <div className="add-friend">
           
           <button className="add-button" onClick={openAddFriendOverlay}>
-          Add Friend
+          Follow
           </button>
 
         </div>
@@ -636,67 +667,134 @@ return (
         </div>
       </div>
     )}
-
-
-  {/* Search By Profile URL Overlay */}
-  {showProfileUrlOverlay && (
-      <div className="overlay">
-      <div className="overlay-content">
-          <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
-          <h2>Find Friends by Profile URL</h2>
-          <input
-              type="text"
-              placeholder="Enter Profile URL"
-              className="profile-url-input"
-              value={profileUrl}
-              onChange={(e) => setProfileUrl(e.target.value)}
-          />
-          <button className="search-profile-url-btn" onClick={handleSearchURL}>
-              Search
-          </button>
-      </div>
+{showProfileUrlOverlay && (
+  <div
+    className="overlay"
+    onClick={closeProfileUrlOverlay} // Close overlay when clicking the background
+  >
+    <div
+      className="overlay-content"
+      onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the content
+    >
+      <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
+      <h2>Find Friends by Profile URL</h2>
+      <input
+        type="text"
+        placeholder="Enter Profile URL"
+        className="profile-url-input"
+        value={profileUrl}
+        onChange={(e) => setProfileUrl(e.target.value)}
+      />
+      <button className="search-profile-url-btn" onClick={handleSearchURL}>
+        Search
+      </button>
+    </div>
   </div>
-    )}
-
-{/* Search By profile name Overlay */}
+)}
 {showProfileNameOverlay && (
-      <div className="overlay">
-      <div className="overlay-content">
-          <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
-          <h2>Find Friends by Name!</h2>
-          <input
-              type="text"
-              placeholder="Enter TBD Username"
-              className="profile-url-input"
-              value={profileName}
-              onChange={(e) => setProfileName(e.target.value)}
-          />
-          <button className="search-profile-url-btn" onClick={handleSearchName}>
-              Search
-          </button>
-      </div>
-  </div>
-    )}
-
-{showFoundFriendOverlay && foundUser && (
-  <div className="overlay">
-      <div className="found-friend-content">
-          <button className="found-friend-close-btn" onClick={() => setShowFoundFriendOverlay(false)}>X</button>
-          <img src={foundUser.profilePic} alt="Profile" className="found-friend-profile-pic" />
-          <h2 className="found-friend-username">{foundUser.username}</h2>
-          <button className="found-friend-add-btn" onClick={() => {
-            setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
-
-              setShowFoundFriendOverlay(false);
-          }}>
-              Add Friend
-          </button>
-      </div>
+  <div
+    className="overlay"
+    onClick={closeProfileNameOverlay} // Close overlay when clicking the background
+  >
+    <div
+      className="overlay-content"
+      onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the content
+    >
+      <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
+      <h2>Find Friends by Name!</h2>
+      <input
+        type="text"
+        placeholder="Enter TBD Username"
+        className="profile-url-input"
+        value={profileName}
+        onChange={(e) => setProfileName(e.target.value)}
+      />
+      <button className="search-profile-url-btn" onClick={handleSearchName}>
+        Search
+      </button>
+    </div>
   </div>
 )}
 
+ {showFoundFriendOverlay && foundUser && (
+  <div className="overlay">
+    <div className="overlay-content" style={{ textAlign: "center", padding: "20px", position: "relative" }}>
+      {/* Red Cross Button */}
+      <button
+        className="close-btn"
+        onClick={() => setShowFoundFriendOverlay(false)}
+        style={{
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          backgroundColor: "#FF0000", // Red background
+          color: "#FFFFFF", // White text
+          border: "none",
+          borderRadius: "50%",
+          width: "30px",
+          height: "30px",
+          fontSize: "18px",
+          fontWeight: "bold",
+          cursor: "pointer",
+        }}
+      >
+        ✖
+      </button>
 
+      {/* Profile Details */}
+      <img
+        src={foundUser.profilePic}
+        alt="Profile"
+        className="found-friend-profile-pic"
+        style={{
+          width: "100px",
+          height: "100px",
+          borderRadius: "50%",
+          marginBottom: "10px",
+        }}
+      />
+      <h2 style={{ fontSize: "1.5rem", fontWeight: "bold" }}>{foundUser.username}</h2>
 
+      {/* Following or Add Friend Button */}
+      {isFollowing ? (
+        <button
+          className="following-btn"
+          style={{
+            backgroundColor: "#FF0000", // Red background
+            color: "white",
+            border: "none",
+            padding: "10px 20px",
+            fontSize: "1rem",
+            cursor: "default",
+            borderRadius: "5px",
+          }}
+          disabled
+        >
+          Following
+        </button>
+      ) : (
+        <button
+          className="found-friend-add-btn"
+          style={{
+            backgroundColor: "#FF0000", // Red background for "Add Friend"
+            color: "white",
+            border: "none",
+            padding: "10px 20px",
+            fontSize: "1rem",
+            cursor: "pointer",
+            borderRadius: "5px",
+          }}
+          onClick={() => {
+            setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
+            handleAddFriend(foundUser.username);
+          }}
+        >
+          Follow
+        </button>
+      )}
+    </div>
+  </div>
+)}
 
 
 
@@ -845,18 +943,25 @@ return (
 
         {/* Overlay for profile pic */}
         {isOverlayVisible && (
-          <div className="overlay">
-            <div className="overlay-content">
-              <h1>Change Profile Photo</h1>
-              <h3>Your Photo Must be 200x200</h3>
-              <h3>Maximum image size is 4GB</h3>
-              <div className="overlay-buttons">
-                <button onClick={handleUploadPhoto}>Upload Photo</button>
-                <button onClick={toggleOverlay}>Cancel</button>
-              </div>
-            </div>
-          </div>
-        )}
+  <div className="overlay">
+    <div className="overlay-content">
+      <h1>Change Profile Photo</h1>
+      <h3>Your Photo Must be 200x200</h3>
+      <h3>Maximum image size is 4GB</h3>
+      <input
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange} // Set the selected file
+        style={{ margin: "10px 0" }}
+      />
+      <div className="overlay-buttons">
+        <button onClick={handleUploadPhoto}>Upload Photo</button>
+        <button onClick={toggleOverlay}>Cancel</button>
+      </div>
+    </div>
+  </div>
+)}
+
           
         <div className="username" >{username}</div>
       </div>
@@ -871,6 +976,7 @@ return (
 
 
 const styles={
+  
     shareoverlay: {
     position: 'fixed',
     top: 0,
@@ -1011,4 +1117,5 @@ shareurlbox: {
    color: '#D32F2F',
    zIndex: 1100,
  },
+ 
 }
