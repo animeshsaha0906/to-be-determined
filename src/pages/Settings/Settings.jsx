@@ -292,23 +292,25 @@ const handleSearchName = () => {
   
 
   
+  
   // Fetch Spotify Name on mount
-  useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
-      method: 'GET',
-      credentials: 'include', // Ensure session cookies are included
+useEffect(() => {
+
+  fetch(`http://localhost/getSpotifyName.php?username=${encodeURIComponent(username)}`, {
+    method: 'GET',
+    credentials: 'include', // Ensure session cookies are included
+  })
+    .then(response => response.json())
+    .then(data => {
+      if (data && data.spotifyName) { // Check for the correct property
+        setSpotifyName(data.spotifyName); // Set the Spotify name
+        localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
+      } else {
+        console.error('No Spotify name found in response:', data);
+      }
     })
-      .then(response => response.json())
-      .then(data => {
-        if (data && data.spotifyName) { // Check for the correct property
-          setSpotifyName(data.spotifyName); // Set the Spotify name
-          localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
-        } else {
-          console.error('No Spotify name found in response:', data);
-        }
-      })
-      .catch(err => console.error('Error fetching Spotify Name:', err));
-  }, []);
+    .catch(err => console.error('Error fetching Spotify Name:', err));
+}, [username]); // Dependency array includes 'username'
 
 
 
