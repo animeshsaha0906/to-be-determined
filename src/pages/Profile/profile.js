@@ -20,6 +20,10 @@ const Profile = () => {
     spotifyName: '',
     spotifyLink: 'https://open.spotify.com/',
   });
+
+const [isFollowing, setIsFollowing] = useState(false);
+
+  const [followedUsers, setFollowedUsers] = useState([]);
   
   //const [username, setUsername] = useState('');
   const { username } = useParams();  // Get the username from the URL
@@ -50,7 +54,7 @@ useEffect(() => {
   const fetchSpotifyName = async () => {
       try {
           // Pass the username in the query parameter
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getSpotifyName.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php?username=${username}`, {
               credentials: 'include',
           });
 
@@ -79,7 +83,7 @@ useEffect(() => {
       try {
 
 
-          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
+          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
               method: 'GET',
               credentials: 'include',
           });
@@ -110,7 +114,7 @@ useEffect(() => {
       setLoading(true); // Show a loading state while fetching
       try {
           // Include the username in the API request
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUserPlaylists.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUserPlaylists.php?username=${username}`, {
               method: 'GET',
               credentials: 'include',
           });
@@ -143,7 +147,7 @@ useEffect(() => {
         const fetchProfilePhoto = async () => {
             try {
                 // Call the PHP backend with the username from the URL
-                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getProfilePhoto.php?username=${username}`, {
+                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getProfilePhoto.php?username=${username}`, {
                     credentials: 'include',
                 });
                 if (response.ok) {
@@ -171,7 +175,7 @@ useEffect(() => {
   const validateUsername = async () => {
       try {
 
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/checkUsername.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/checkUsername.php?username=${username}`, {
               credentials: 'include',
           });
 
@@ -196,6 +200,25 @@ useEffect(() => {
 
   validateUsername();
 }, [username, navigate]);
+
+useEffect(() => {
+  console.log("Fetching followed users for username:", username);
+  fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getFollowedUsers.php?username=${username}`, {
+      method: 'GET',
+      credentials: 'include',
+  })
+      .then(response => response.json())
+      .then(data => {
+          console.log("Followed users response:", data); // Debugging response
+          if (data.success) {
+              setFollowedUsers(data.followedUsers);
+          } else {
+              console.error(data.message);
+          }
+      })
+      .catch(err => console.error('Error fetching followed users:', err));
+}, [username]);
+
 
 
   //for hamburger menu
@@ -388,6 +411,60 @@ useEffect(() => {
           )}
         </div>
       )}
+      <h3 className="profile-playlists-title">Saved Playlists</h3>
+       <div className="profile-following-section" style={{ marginBottom: '10px' }}>
+    {followedUsers.length > 0 ? (
+      followedUsers.map((user, index) => (
+        <div
+          key={index}
+          className="profile-followed-user"
+          onClick={() => navigate(`/profile/${user.username}`)}
+          style={{
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            padding: '10px',
+            backgroundColor: '#fff',
+            borderRadius: '20px', // Rounded corners for each user box
+            marginBottom: '10px',
+            border: '1px solid #ddd',
+            boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)', // Subtle shadow for depth
+          }}
+        >
+          {user.profile_photo ? (
+            <img
+              src={`data:image/jpeg;base64,${user.profile_photo}`}
+              alt={`${user.username}'s profile`}
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%', // Circular profile picture
+                marginRight: '10px',
+                border: '1px solid #ccc',
+              }}
+            />
+          ) : (
+            <img
+              src={profilePic}
+              alt="Default profile"
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                marginRight: '10px',
+                border: '1px solid #ccc',
+              }}
+            />
+          )}
+          <span style={{ fontSize: '1rem', fontWeight: '500' }}>{user.username}</span>
+        </div>
+      ))
+    ) : (
+      <p style={{ padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
+        You are not following anyone yet.
+      </p>
+    )}
+  </div>
       {error && <p className="error-message">{error}</p>}
     </div>
   );
