@@ -1,50 +1,44 @@
 <?php
 session_start();
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
-header('Access-Control-Allow-Credentials: true');
-header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Credentials: true");
+
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
 include 'db_connection.php';
 
-if (!isset($_SESSION['user_id'])) {
-    echo json_encode(["success" => false, "message" => "User not logged in"]);
-    exit();
+// Check if the 'username' parameter is provided in the request
+if (!isset($_GET['username']) || empty($_GET['username'])) {
+    http_response_code(400); // Bad request
+    die("Username is required.");
 }
 
-$loggedInUserId = $_SESSION['user_id'];
+$username = $_GET['username']; // Get the username from the query parameter
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $stmt = $conn->prepare("SELECT following FROM tbdusers WHERE id = ?");
-    $stmt->bind_param("i", $loggedInUserId);
-    $stmt->execute();
+// Prepare and execute the query to fetch the profile photo for the provided username
+$stmt = $conn->prepare("SELECT profile_photo FROM tbdusers WHERE username = ?");
+$stmt->bind_param("s", $username);
+
+if ($stmt->execute()) {
     $result = $stmt->get_result();
-    $userData = $result->fetch_assoc();
-
-    if ($userData && $userData['following']) {
-        $followedUsernames = array_filter(explode(',', $userData['following']));
-
-        $users = [];
-        foreach ($followedUsernames as $username) {
-            $stmt = $conn->prepare("SELECT username, profile_photo FROM tbdusers WHERE username = ?");
-            $stmt->bind_param("s", $username);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            if ($row = $result->fetch_assoc()) {
-                $users[] = [
-                    "username" => $row['username'],
-                    "profile_photo" => $row['profile_photo'] ? base64_encode($row['profile_photo']) : null,
-                ];
-            }
+    if ($row = $result->fetch_assoc()) {
+        if (!empty($row['profile_photo'])) {
+            header("Content-Type: image/jpeg"); 
+            echo $row['profile_photo']; // Output the binary image data
+        } else {
+            http_response_code(404);
+            echo "Image does not exist.";
         }
-
-        echo json_encode(["success" => true, "followedUsers" => $users]);
     } else {
-        echo json_encode(["success" => false, "message" => "No followed users found"]);
+        http_response_code(404);
+        echo "User data does not exist.";
     }
 } else {
-    echo json_encode(["success" => false, "message" => "Invalid request method"]);
+    http_response_code(500);
+    echo "An error occurred while executing the query.";
 }
+
+$stmt->close();
 $conn->close();
 ?>
