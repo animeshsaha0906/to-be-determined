@@ -66,7 +66,7 @@ export const Settings = () => {
     const [profilePhoto, setProfilePhoto] = useState(null);
     //profile image
     useEffect(() => {
-      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getProfilePhoto.php', {
+      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSettingProfilePhoto.php', {
         method: 'GET',
         credentials: 'include',
       })
@@ -89,6 +89,8 @@ export const Settings = () => {
           setProfilePhoto(null); 
         });
     }, []);
+
+  
 
      //function called when navigating to the profile page 
   const handleProfileClick = () => {
@@ -225,6 +227,29 @@ export const Settings = () => {
         }
       });
   };
+
+  useEffect(() => {
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include',
+        });
+  
+        const data = await response.json();
+        if (data.success && data.username) {
+          setUsername(data.username); // set username 
+        } else {
+          console.error("Failed to fetch username:", data.message);
+        }
+      } catch (error) {
+        console.error("Error fetching username:", error);
+      }
+    };
+  
+    fetchUsername();
+  }, []);
+
   
 const checkFollowStatus = (friendUsername) => {
   fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/checkFollowStatus.php', {
