@@ -23,7 +23,7 @@ if (isset($_GET['query'])) {
     $query = $_GET['query'];
     
     // Search for users with usernames matching the search query
-    $stmt = $conn->prepare("SELECT id, username FROM users WHERE username LIKE CONCAT('%', ?, '%')");
+    $stmt = $conn->prepare("SELECT id, username FROM tbdusers WHERE username LIKE CONCAT('%', ?, '%')");
     $stmt->bind_param("s", $query);
     $stmt->execute();
     $result = $stmt->get_result();

@@ -1,6 +1,6 @@
 
 .desktop {
-  background-color: #daf7a6;
+  background-color: #131312;
   display: block; /* Remove flex centering */
   width: 100vw;
   height: 100vh;
@@ -11,7 +11,7 @@
 
 
 .desktop .contain {
-  background-color: #daf7a6;
+  background-color: #131312;
   position: relative;
   width: 100vw;
   height: 100vh;
@@ -73,7 +73,7 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .overlap-group {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 570px;
   position: relative;
@@ -110,7 +110,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 0;
@@ -182,7 +182,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-2 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   letter-spacing: 0;
@@ -194,7 +194,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-3 {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 700;
   left: 27px;
@@ -242,7 +242,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-4 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 119px;
@@ -262,7 +262,7 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .overlap-group-2 {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 58px;
   position: relative;
@@ -271,7 +271,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-5 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 24px;
   font-weight: 400;
   left: 37px;
@@ -297,7 +297,7 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .rectangle-3 {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 58px;
   left: 0;
@@ -308,7 +308,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-6 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 24px;
   font-weight: 400;
   left: 36px;
@@ -321,7 +321,7 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .text-wrapper-7 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 149px;
@@ -334,19 +334,18 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .infoChange {
-  height: 500px;
+  height: 550px;
   left: 0px;
   position: absolute;
-  top: 200px;
+  top: 230px;
   width: 45vw;
   margin-left: 3vw;
-  
 }
 
 
 
 .desktop .infoPurpleBox {
-  background-color: #eaddff;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 95%;
   left: 0;
@@ -360,16 +359,16 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .name {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
-  font-size: 36px;
+  font-family: 'Squada One', sans-serif;
+  font-size: 32px;
   font-weight: 700;
   
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 1px;
+  top: 15px;
   width: auto;
-  margin-top: 5px;
+  margin-top: 10px;
   margin-left: 20px;
 }
 
@@ -378,13 +377,13 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .email {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
-  font-size: 36px;
+  font-family: 'Squada One', sans-serif;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 120px;
+  top: 145px;
   width: auto;
   margin-left: 20px;
 }
@@ -392,13 +391,13 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .password {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
-  font-size: 36px;
+  font-family: 'Squada One', sans-serif;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 230px;
+  top: 265px;
   width: auto;
   margin-left: 20px;
 }
@@ -408,13 +407,13 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .confirmPassword {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
-  font-size: 36px;
+  font-family: 'Squada One', sans-serif;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
-  top: 350px;
+  top: 390px;
   white-space: nowrap;
   width: auto;
   margin-left: 20px;
@@ -423,35 +422,34 @@ border-color: #ebccd1; /* Red border */
 
 
 .desktop .infoChange .infoPurpleBox  .updateButton {
-  background-color: #3aa141;
+  background-color: #990F02;
   border-radius: 10px;
   border: none;
   height: 84px;
   top: 360px;
   width: 274px;
 
-  color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  color: white;
+  font-family: 'Squada One', sans-serif;
   font-size: 45px;
   font-weight: 400;
   letter-spacing: -0.96px;
   line-height: 38.4px;
   cursor: pointer;
-
   
   white-space: nowrap;
 
-  margin: 0 auto; /* Center the button horizontally */
+  left:0;
   display: block; /* Ensures the button takes full width behavior */
   position: relative; /* Remove absolute positioning */
-   
+  margin-top: 55px;
 
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Drop shadow */
 }
 
 /* Hover effect */
 .desktop .infoChange .infoPurpleBox .updateButton:hover {
-background-color: #318436; /* Slightly darker shade for hover effect */
+background-color: #7D0C01; /* Slightly darker shade for hover effect */
 transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
@@ -459,7 +457,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 .desktop .text-wrapper-12 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 40px;
   font-weight: 400;
   left: 62px;
@@ -472,7 +470,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 .desktop .text-wrapper-13 {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 32px;
   font-weight: 400;
   height: 37px;
@@ -485,36 +483,31 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
   width: 595px;
 }
 
-
-
-
-
-
-
+/* Delete Account Style */
 .desktop .account-management {
-  height: 120px;
-  position: absolute; /* Position absolutely */
-  top: 84%; /* Keep it at the top */
-  right: 5vw; /* Add some margin on the right (adjust as needed) */
-  width: 37vw;
-  
+  position: absolute; /* Set fixed position */
+  bottom: 50px; /* Distance from the bottom of the page */
+  right: 5vw; /* Adjust distance from the right side */
+  width: 274px; /* Match the width of the Update button */
+  text-align: center; /* Center align the content */
 }
 
-
-
-.desktop .contain .accManagementBox {
-  background-color: #eaddff;
-  border-radius: 10px;
-  height: 100%;
-  position: absolute;
-  width: 100%;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
-
+/* Style for the container (accManagementBox) */
+.desktop .account-management .accManagementBox {
+  background-color: #505050; /* Background color */
+  border-radius: 10px; /* Rounded corners */
+  padding: 0; /* Remove extra padding */
+  width: 100%; /* Ensure the box spans the parent width */
+  height: 84px; /* Match the height of the Update button */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add shadow */
+  display: flex; /* Flexbox for alignment */
+  justify-content: center; /* Center horizontally */
+  align-items: center; /* Center vertically */
 }
 
 .desktop .signOut {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 36px;
   font-weight: 400;
   left: 22px;
@@ -544,6 +537,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 
+
 .desktop .mainProfile {
   border-radius: 50px;
   height: 150px;
@@ -560,8 +554,8 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 .desktop .mainProfilePic {
   background-image: url(../../asset/image.png);
   background-size: 100%;
-  height: 10vw;
-  width: 10vw;
+  height: 150px;
+  width: 150px;
 
   position: absolute; /* Stay in relation to its parent */
   top: 50%; /* Move 50% down from the top of the parent */
@@ -582,25 +576,25 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 /*CHANGE PHOTO OVERLAY BUTTON*/
 .desktop .changePicButt {
-  background-color: #eaddff;
+  background-color: #505050;
   border-radius: 10px;
   border: none;
   height: 57px;
-  right: 320px;
+  /*right: 320px;*/
   position: absolute;
   bottom: 20px;
   width: 169px;
-  font-size: 20px;
+  font-size: 23px;
   cursor: pointer;
 
   overflow: hidden;   /* Ensure the overlay stays inside the button */
 
-
-  left: 25%;
-  width: 30%;
+  margin-top: 10px;
+  left: 220px;
+  width: 150px;
    
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
- 
+  font-family: 'Squada One', sans-serif;
 }
 
 .coming-soon-overlay {
@@ -628,18 +622,21 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 
 .desktop .username {
-  color: #000000;
-  font-family: "Inter-Bold", Helvetica;
-  font-size: 36px;
+  color: white;
+  font-family: 'Squada One', sans-serif;
+  font-size: 45px;
   font-weight: 700;
   height: 58px;
-  left: 25%;
+  left: 220px;
   letter-spacing: -1.08px;
   line-height: 43.2px;
   position: absolute;
   top: 30px;
   width: auto;
+  margin-bottom: 10px !important;;
 }
+
+
 
 .desktop .contain .spotify-tab {
   height: 150px;
@@ -653,7 +650,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 
 
 .desktop .spotifyBox {
-background-color: #eaddff;
+background-color: #D9D9D9;
 border-radius: 10px;
 height: 100%;
 position: relative;
@@ -696,7 +693,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 .desktop .spotifyName {
   color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 3vw;
   
   font-weight: 700;
@@ -712,7 +709,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 
 .desktop .spotifyButtonBox {
-  background-color: #EADDFF;
+  background-color: #D9D9D9;
   border-radius: 10px;
   height: 60px;
   left: 30%;
@@ -724,7 +721,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 .desktop .spotifyButton {
   color: #000000;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   font-size: 24px;
   font-weight: 400;
   height: 100%;
@@ -750,8 +747,8 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 .desktop .pageSettingsLabel {
-  color: #000000;
-  font-family: "Inter-Bold", Helvetica;
+  color: #fff;
+  font-family: 'Squada One', sans-serif;
   font-size: 72px;
   font-weight: 700;
 
@@ -831,7 +828,7 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 .desktop .overlay-content h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 24px; /* Adjust font size */
   font-weight: 700; /* Change font weight (bold) */
   color: #000; /* Change text color */
@@ -839,16 +836,14 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
 }
 
 .desktop .overlay-content h3 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif;/* Change to your desired font */
   font-size: 16px; /* Adjust font size */
   font-weight: 400; /* Regular weight */
   color: #555; /* Change text color for contrast */
   margin-top: 0; /* Remove margin above h3 */
-  margin-bottom: 20px; /* Space below the h3 */ 
+  margin-bottom: 10px; /* Space below the h3 */ 
   text-decoration: underline;
 }
-
-
 
 
 
@@ -859,10 +854,10 @@ transition: background-color 0.3s ease; /* Transition for hover effect */
   padding: 10px;
   border-radius: 10px;
   border: none;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif;
   height: 45px;
   position: relative;
-  top: 50px;
+  top: 65px;
   color: #000000;
   font-size: 32px;
   font-weight: 400;
@@ -883,10 +878,10 @@ width: 90%;
 padding: 10px;
 border-radius: 10px;
 border: none;
-font-family: "Inter-Regular", Helvetica;
+font-family: 'Squada One', sans-serif;
 height: 45px;
 position: relative;
-top: 100px;
+top: 120px;
 color: #000000;
 font-size: 32px;
 font-weight: 400;
@@ -906,9 +901,9 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 .desktop .infoPurpleBox .password-input-container {
 position: absolute;
-top: 275px;
+top: 305px;
 left: 50%;
-width: 95%;
+width: 93%;
 height: 65px;
 background-color: #ffffff;
 border-radius: 10px;
@@ -928,7 +923,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
   flex: 1; /* Take up remaining space */
   border: none; /* Remove border */
   outline: none; /* Remove outline */
-  font-family: "Inter-Regular", Helvetica; /* Font family */
+  font-family: 'Squada One', sans-serif;
   font-size: 32px; /* Font size */
   font-weight: 400; /* Font weight */
   height: 100%; /* Stretch the input to fill the container height */
@@ -960,9 +955,9 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 .password-input-container2 {
   position: absolute; 
-  top: 390px; /* Adjust this value to move up as needed */
+  top: 430px; /* Adjust this value to move up as needed */
   left: 50%; /* Move the left edge of the container to the middle of the parent */
-  width: 95%; /* Set width to 90% of the parent */
+  width: 93%; /* Set width to 90% of the parent */
   height: 65px; /* Maintain height */
   background-color: #ffffff; /* Background color */
   border-radius: 10px; /* Rounded corners */
@@ -978,7 +973,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
   flex: 1; /* Take up remaining space */
   border: none; /* Remove border */
   outline: none; /* Remove outline */
-  font-family: "Inter-Regular", Helvetica; /* Font family */
+  font-family: 'Squada One', sans-serif;
   font-size: 32px; /* Font size */
   font-weight: 400; /* Font weight */
   height: 100%; /* Stretch the input to fill the container height */
@@ -1007,25 +1002,20 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 
 
-
-
 .desktop .deleteAcc {
-  color: #d31518;
-  font-family: "Inter-Regular", Helvetica;
-  font-size: 36px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: normal;
-  position: absolute;
-  text-decoration: underline;
-  top: 65px;
-  width: auto;
-  cursor: pointer;
-  left: 22px;
+  color: black; /* Text color */
+  font-family: 'Squada One', sans-serif; /* Font style */
+  font-size: 30px; /* Text size */
+  font-weight: normal; /* Bold text */
+  text-align: center; /* Center align text */
+  cursor: pointer; /* Change cursor to pointer */
+  text-decoration: none; /* Remove underline */
 }
 
-
-
+.desktop .deleteAcc:hover {
+  color: #ff0000; /* Change color on hover */
+  text-decoration: underline; /* Add underline on hover */
+}
 
 
 /* DELETE OVERLAY background style */
@@ -1106,7 +1096,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 /* Header styles */
 .desktop .delOverlay-content h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif;/* Change to your desired font */
   font-weight: 700; /* Change font weight (bold) */
   color: #000; /* Change text color */
   margin-bottom: 10px; /* Space below the h1 */
@@ -1114,7 +1104,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
 
 .desktop .delOverlay-content h2 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 16px; /* Adjust font size */
   font-weight: 400; /* Regular weight */
   color: #555; /* Change text color for contrast */
@@ -1123,7 +1113,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 }
 
 .desktop .delOverlay-content h3 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Change to your desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 16px; /* Adjust font size */
   font-weight: 400; /* Regular weight */
   color: #ff0000; /* Change text color for contrast */
@@ -1154,7 +1144,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 
 .desktop .friends-tab {
-  background-color: #EADDFF;
+  background-color: #D9D9D9;
   padding-top: 1px;
   padding-left: 20px;
   padding-right: 20px;
@@ -1182,12 +1172,16 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 
 
 .desktop .friends-tab h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Desired font */
-  font-size: 30px; /* Font size for the header */
-  color: #000; /* Text color for the header */
-  margin-bottom: 4px; /* Space below the header */
-  text-align: left; /* Left align the text */
-  
+  font-family: 'Squada One', sans-serif; /* Desired font */
+  font-size: 40px; /* Font size for the header */
+  color: white; /* Text color for the header */
+  margin-bottom: 10px; /* Space below the header */
+  text-align: center; /* Left align the text */
+  position: relative; /* Use relative positioning to move it outside */
+  top: -90px; /* Move the header upwards to appear outside the box */
+  left: 10px; /* Adjust this value for alignment */
+  background-color: transparent; /* Ensure no background overlaps */
+  padding: 5px 10px; /* Optional: add padding for spacing */
 }
 
 
@@ -1195,10 +1189,16 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
   background-color: #ffffff; /* White background for notifications */
   border-radius: 10px; /* Rounded corners */
   padding: 10px; /* Padding inside notifications box */
-  max-height: 190px; /* Max height for the notifications box */
   overflow-y: auto; /* Scroll if notifications exceed max height */
   margin-bottom: 10px; /* Space below notifications box */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
+  margin-top: -5px;
+  font-family: 'Squada One', sans-serif;
+  font-size: 24px;
+  position: relative; /* Relative to its parent */
+  top: -50px; /* Move up */
+  left: 0; /* Default horizontal alignment */
+  margin-top: -10px; /* Add space above */
 }
 
 
@@ -1214,6 +1214,7 @@ box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
 .desktop .add-friend {
   display: flex; /* Use flexbox for layout */
   align-items: center; /* Center items vertically */
+  margin-top: -25px;
 }
 
 .desktop  .friend-input {
@@ -1260,7 +1261,7 @@ border-radius: 8px;
 font-size: 1rem;
 cursor: pointer;
 transition: background-color 0.3s ease, transform 0.2s ease;
-background-color: #EADDFF; /* Example background color */
+background-color: #D9D9D9; /* Example background color */
 color: #000000; /* Text color */
 margin: 10px;
 }
@@ -1275,90 +1276,125 @@ padding: 8px 20px; /* Adjust padding for a more square shape */
 cursor: pointer; /* Pointer cursor on hover */
 transition: background-color 0.3s ease; /* Transition for hover effect */
 border-radius: 5px;
-font-size: 3vw;
+font-size: 24px;
 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Drop shadow */
-
+font-family: 'Squada One', sans-serif;
 }
 
 .desktop   .add-button:hover {
 background-color: #bebcbc; /* Darker grey on hover */
 }
-
-
-
-
-/* Overlay background */
-.found-friend-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent dark background */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000; /* Make sure it appears on top */
-}
-
-/* Content box */
 .found-friend-content {
-  background-color: white;
-  padding: 20px;
-  border-radius: 8px;
-  width: 300px;
-  text-align: center;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); /* Subtle shadow */
   position: relative;
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 300px;
+  margin: auto;
 }
 
-/* Close button */
-.found-friend-close-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background-color: transparent;
-  border: none;
-  font-size: 16px;
-  color: #555;
-  cursor: pointer;
-}
-
-/* Profile picture styling */
 .found-friend-profile-pic {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%; /* Circular shape */
-  object-fit: cover; /* Ensure it maintains aspect ratio within the circle */
-  margin-bottom: 15px;
-}
-
-/* Username styling */
-.found-friend-username {
-  font-size: 1.2em;
-  color: #333;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
   margin-bottom: 10px;
 }
 
-/* Add Friend button styling */
 .found-friend-add-btn {
-  background-color: #EADDFF; 
-  color: black;
+  background-color: #ff0000; /* Red */
+  color: white;
   border: none;
-  border-radius: 4px;
-  padding: 10px 15px;
-  font-size: 1em;
+  padding: 10px 20px;
+  font-size: 1rem;
   cursor: pointer;
+  border-radius: 5px;
+}
+
+.notification {
+  background: #f0f0f0;
+  padding: 10px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  transition: opacity 0.5s ease;
+}
+.following-btn {
+  background-color: #ff0000;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 1rem;
+  border-radius: 5px;
+  cursor: default;
+}
+.friends-tab {
+  background-color: #f0f0f0;
+  padding: 10px 15px; /* Adjust the padding for the top */
+  border-radius: 10px;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.friends-tab h1 {
+  margin-bottom: 10px; /* Slight spacing between the title and the list */
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.following-section {
+  max-height: 300px; /* Set a max height for the list */
+  overflow-y: auto; /* Enable vertical scrolling */
+  margin-top: 0;
+}
+
+.followed-user {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  background-color: #fff;
+  border-radius: 20px; /* Rounded corners */
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+}
+
+
+.notifications {
+  max-height: 150px;
+  overflow-y: auto; /* Add scroll for notifications if needed */
+}
+
+.following-section {
+  margin-top: 10px;
+  flex-grow: 1;
+  overflow-y: auto; /* Add scroll for the list if it overflows */
+}
+
+.followed-user {
   transition: background-color 0.3s ease;
 }
 
-.found-friend-add-btn:hover {
-  background-color: #b9acce; 
+.followed-user:hover {
+  background-color: #f9f9f9;
+  cursor: pointer;
 }
 
-  
-  
-  
+.followed-user img {
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  border-radius: 50%;
+}
 
+.add-button {
+  font-size: 0.9rem;
+  margin-top: 20px; /* Add space between the button and the friend list */
+}
 
-
+.add-friend {
+  display: flex;
+  justify-content: flex-start;
+}
