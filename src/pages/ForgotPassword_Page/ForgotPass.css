@@ -20,7 +20,7 @@
   align-items: center;
   height: 100vh;
   background-image: url("./vinyl.webp"); /* Background image for consistency */
-  background-size: cover;
+  background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
 }
@@ -140,7 +140,8 @@
 @media only screen and (max-width: 768px) {
   .forgotpass-container .reset-box {
     padding: 1.5rem;
-    max-width: 90%;
+    max-width: 80%;
+
   }
 
   .forgotpass-container .send-btn {

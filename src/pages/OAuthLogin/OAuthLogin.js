@@ -3,12 +3,12 @@ import "./Spotify.css";
 
 const OAuthLogin = () => {
   const handleLogin = () => {
-    window.location.href = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/oauth.php';
+    window.location.href = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/oauth.php';
   };
 
   return (
-    <div className="login-container">
-      <div className="login-box">
+    <div className="spotify-login-container">
+      <div className="spotify-login-box">
         <h1>TBD</h1>
         <h2>Personalized Soundscapes, Anytime, Anywhere</h2>
         <button className="login-btn" onClick={handleLogin}>
