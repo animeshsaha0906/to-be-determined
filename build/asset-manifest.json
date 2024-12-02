@@ -1,24 +1,29 @@
 {
   "files": {
-    "main.css": "/CSE442/2024-Fall/asaha5/TBD/static/css/main.5fe92f61.css",
-    "main.js": "/CSE442/2024-Fall/asaha5/TBD/static/js/main.a1885e8f.js",
-    "static/js/453.addf6612.chunk.js": "/CSE442/2024-Fall/asaha5/TBD/static/js/453.addf6612.chunk.js",
-    "static/media/swipeBG.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/swipeBG.1f11137db8d05af3aede.png",
-    "static/media/settingsIcon.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/settingsIcon.997464081521eb906685.png",
-    "static/media/gear.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/gear.2e817c0b0364687f5853.png",
-    "static/media/tbd_background.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/tbd_background.cf97c727d0a8096b1bb9.png",
-    "static/media/image.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/image.d957592dfe7b632de567.png",
-    "static/media/spotifylogo-1.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/spotifylogo-1.4159ddd5a91238f899d6.png",
-    "static/media/eyeClosed.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/eyeClosed.b3f0500f5ef9d05ab880.png",
-    "static/media/eyeOpen.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/eyeOpen.b802965b970457bc68db.png",
-    "static/media/x-sign.png": "/CSE442/2024-Fall/asaha5/TBD/static/media/x-sign.afaf0d3a373846fb2636.png",
-    "index.html": "/CSE442/2024-Fall/asaha5/TBD/index.html",
-    "main.5fe92f61.css.map": "/CSE442/2024-Fall/asaha5/TBD/static/css/main.5fe92f61.css.map",
-    "main.a1885e8f.js.map": "/CSE442/2024-Fall/asaha5/TBD/static/js/main.a1885e8f.js.map",
-    "453.addf6612.chunk.js.map": "/CSE442/2024-Fall/asaha5/TBD/static/js/453.addf6612.chunk.js.map"
+
+
+    "main.css": "/CSE442/2024-Fall/nafismor/static/css/main.c201b92e.css",
+    "main.js": "/CSE442/2024-Fall/nafismor/static/js/main.53a2caca.js",
+    "static/js/453.addf6612.chunk.js": "/CSE442/2024-Fall/nafismor/static/js/453.addf6612.chunk.js",
+    "static/media/swipeBG.png": "/CSE442/2024-Fall/nafismor/static/media/swipeBG.1f11137db8d05af3aede.png",
+    "static/media/vinyl.webp": "/CSE442/2024-Fall/nafismor/static/media/vinyl.14699a4cdc681f7c2078.webp",
+    "static/media/settingsIcon.png": "/CSE442/2024-Fall/nafismor/static/media/settingsIcon.997464081521eb906685.png",
+    "static/media/gear.png": "/CSE442/2024-Fall/nafismor/static/media/gear.2e817c0b0364687f5853.png",
+    "static/media/tbd_background.png": "/CSE442/2024-Fall/nafismor/static/media/tbd_background.cf97c727d0a8096b1bb9.png",
+    "static/media/image.png": "/CSE442/2024-Fall/nafismor/static/media/image.d957592dfe7b632de567.png",
+    "static/media/spotifylogo-1.png": "/CSE442/2024-Fall/nafismor/static/media/spotifylogo-1.4159ddd5a91238f899d6.png",
+    "static/media/eyeClosed.png": "/CSE442/2024-Fall/nafismor/static/media/eyeClosed.b3f0500f5ef9d05ab880.png",
+    "static/media/eyeOpen.png": "/CSE442/2024-Fall/nafismor/static/media/eyeOpen.b802965b970457bc68db.png",
+    "static/media/x-sign.png": "/CSE442/2024-Fall/nafismor/static/media/x-sign.afaf0d3a373846fb2636.png",
+    "index.html": "/CSE442/2024-Fall/nafismor/index.html",
+    "main.c201b92e.css.map": "/CSE442/2024-Fall/nafismor/static/css/main.c201b92e.css.map",
+    "main.53a2caca.js.map": "/CSE442/2024-Fall/nafismor/static/js/main.53a2caca.js.map",
+    "453.addf6612.chunk.js.map": "/CSE442/2024-Fall/nafismor/static/js/453.addf6612.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.5fe92f61.css",
-    "static/js/main.a1885e8f.js"
+    "static/css/main.c201b92e.css",
+    "static/js/main.53a2caca.js"
+
+
   ]
 }

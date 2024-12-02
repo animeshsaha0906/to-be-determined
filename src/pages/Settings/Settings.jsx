@@ -1,6 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react'; //for hamburger menu
-
-
 import spotifylogo1 from "../../asset/spotifylogo-1.png";
 import openEye from "../../asset/eyeOpen.png";
 import closedEye from "../../asset/eyeClosed.png";
@@ -8,70 +6,171 @@ import "./settingsStyle.css";
 import xSign from "../../asset/x-sign.png";
 import { useNavigate } from 'react-router-dom';
 import './mobile.css'; // Adjust the path as needed
+import profilePic from '../../asset/image.png';
 import profileImage from '../../asset/image.png';
 
+
 import homeIcon from './homeIcon.png';
-import profileIcon2 from './profileIcon.png';
+import profileIcon from './profileIcon.png';
 import shareIcon from './shareIcon.png';
 import settingsIcon from './settingsIcon.png';
 import logoutIcon from './logoutIcon.png';
 
+
+
 export const Settings = () => {
   const navigate = useNavigate();
 
-  //for hamburger menu
-  const menuRef = useRef(null); // Ref for the menu element
-  const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
-  const toggleMenu = () => setShowMenu((prev) => !prev);
+
 
     //for hamburger menu
-    useEffect(() => {
-      const handleClickOutside = (event) => {
-        if (menuRef.current && !menuRef.current.contains(event.target)) {
-          setShowMenu(false);
+    const menuRef = useRef(null); // Ref for the menu element
+    const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
+    const [followedUsers, setFollowedUsers] = useState([]);
+ 
+    const toggleMenu = () => setShowMenu((prev) => !prev);
+  
+      //for hamburger menu
+      useEffect(() => {
+        const handleClickOutside = (event) => {
+          if (menuRef.current && !menuRef.current.contains(event.target)) {
+            setShowMenu(false);
+          }
+        };
+    
+        if (showMenu) {
+          document.addEventListener('mousedown', handleClickOutside);
+        } else {
+          document.removeEventListener('mousedown', handleClickOutside);
         }
-      };
+    
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+      }, [showMenu]);
   
-      if (showMenu) {
-        document.addEventListener('mousedown', handleClickOutside);
-      } else {
-        document.removeEventListener('mousedown', handleClickOutside);
-      }
+    const [profilePhoto, setProfilePhoto] = useState(null);
+    //profile image
+    useEffect(() => {
+      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getSettingProfilePhoto.php', {
+        method: 'GET',
+        credentials: 'include',
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error('No image found');
+          }
+          return response.blob();
+        })
+        .then((blob) => {
+          if (blob.size > 0) {
+            const url = URL.createObjectURL(blob);
+            setProfilePhoto(url); 
+          } else {
+            setProfilePhoto(null); 
+          }
+        })
+        .catch((err) => {
+          console.error('Error fetching profile photo:', err);
+          setProfilePhoto(null); 
+        });
+    }, []);
+
   
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [showMenu]);
+    const refreshFollowedUsers = () => {
+      fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php?username=${username}`, {
+        method: 'GET',
+        credentials: 'include',
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            setFollowedUsers(data.followedUsers);
+          } else {
+            console.error(data.message);
+          }
+        })
+        .catch((err) => console.error('Error refreshing followed users:', err));
+    };
+    
+     //function called when navigating to the profile page 
+  const handleProfileClick = () => {
+    if (username) {
+        navigate(`/profile/${username}`);
+    } else {
+        console.error("Username not available");
+    }
+  };
+
 
   const [profilePhoto, setProfilePhoto] = useState(null);
   //profile image
   useEffect(() => {
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php', {
       method: 'GET',
+
+  const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
+  const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
+
+
+
+  const handleShowShareOverlay = async () => {
+    //dont need to call php file again since we already called and stored the username
+
+      // Extract the base URL up to the first hash (#) to avoid /home inclusion
+      const baseUrl = window.location.href.split('#')[0];
+  
+      // Construct the profile URL with the username
+      const profileLink = `${baseUrl}#/profile/${username}`;
+  
+      // Update state to display the shareable link
+      setSpotifyProfileLink(profileLink);
+      setShowMenu(false);
+      setShowShareOverlay(true);
+   
+  };
+
+  const handleCloseShareOverlay = () => setShowShareOverlay(false);
+
+  const addNotification = (message) => {
+    const newNotification = { id: Date.now(), text: message };
+  
+    setNotifications((prev) => [...prev, newNotification]);
+  
+    // Automatically remove notification after 5 seconds
+    setTimeout(() => {
+      setNotifications((prev) => prev.filter((notif) => notif.id !== newNotification.id));
+    }, 5000);
+  };
+  
+
+  const handleUnfollowUser = (username) => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/unfollowUser.php', {
+      method: 'POST',
+
       credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ friendUsername: username }),
     })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('No image found');
-        }
-        return response.blob();
-      })
-      .then((blob) => {
-        if (blob.size > 0) {
-          const url = URL.createObjectURL(blob);
-          setProfilePhoto(url); 
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          addNotification(`Unfollowed ${username}`);
+          setIsFollowing(false); // Update follow status
+        refreshFollowedUsers(); // Refresh the followed users list
+          setFollowedUsers((prev) =>
+            prev.filter((user) => user.username !== username)
+          );
         } else {
-          setProfilePhoto(null); 
+          alert(`Failed to unfollow: ${data.message}`);
         }
       })
-      .catch((err) => {
-        console.error('Error fetching profile photo:', err);
-        setProfilePhoto(null); 
-      });
-  }, []);
-
-
+      .catch((error) => console.error('Error unfollowing user:', error));
+  };
+  
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
   const [isDeleteOverlayVisible, setDeleteOverlayVisible] = useState(false);
+  const [newProfilePhoto, setNewProfilePhoto] = useState(null);
+  const [isFollowing, setIsFollowing] = useState(false);
 
   // Form states
   const [name, setName] = useState(''); // Name input
@@ -103,6 +202,17 @@ export const Settings = () => {
 
   //Overlay for Searching Friends By URL
   const [showProfileUrlOverlay, setShowProfileUrlOverlay] = useState(false);
+  const [profileUrl, setProfileUrl] = useState('');
+  
+  //Overlay for Searching Friends By Name
+  const [showProfileNameOverlay, setShowProfileNameOverlay] = useState(false);
+  const [profileName, setProfileName] = useState('');
+
+  //Found Friend Overlay 
+  const [showFoundFriendOverlay, setShowFoundFriendOverlay] = useState(false);
+  const [foundUser, setFoundUser] = useState(null);
+
+
 
 
    // Functions to open/close the Add Friend overlay
@@ -118,24 +228,184 @@ export const Settings = () => {
   const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
 
 
+  const handleSearchURL = () => {
+    const match = profileUrl.match(/#\/profile\/([\w\d_]+)$/); // Extract username
+    if (!match) {
+      alert("Invalid profile URL format. Please enter a valid profile URL.");
+      return;
+    }
   
-  // Fetch Spotify Name on mount
-  useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', {
+    const username = match[1];
+  
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileURL.php?username=${username}`, {
       method: 'GET',
-      credentials: 'include', // Ensure session cookies are included
+      credentials: 'include',
     })
-      .then(response => response.json())
-      .then(data => {
-        if (data && data.spotifyName) { // Check for the correct property
-          setSpotifyName(data.spotifyName); // Set the Spotify name
-          localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
+      .then((response) => response.json())
+      .then((data) => {
+        if (data && data.username) {
+          const profilePicSrc = data.profile_photo
+            ? `data:image/jpeg;base64,${data.profile_photo}`
+            : profilePic;
+          setFoundUser({ username: data.username, profilePic: profilePicSrc });
+          checkFollowStatus(data.username);
+          setShowFoundFriendOverlay(true);
+          closeProfileUrlOverlay(); // Close the overlay
         } else {
-          console.error('No Spotify name found in response:', data);
+          alert("User not found or cannot add yourself!");
+        }
+      });
+  };
+
+  useEffect(() => {
+
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', {
+
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include',
+        });
+  
+        const data = await response.json();
+        if (data.success && data.username) {
+          setUsername(data.username); // set username 
+        } else {
+          console.error("Failed to fetch username:", data.message);
+        }
+      } catch (error) {
+        console.error("Error fetching username:", error);
+      }
+    };
+  
+    fetchUsername();
+  }, []);
+  useEffect(() => {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php?username=${username}`, {
+
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          setFollowedUsers(data.followedUsers);
+        } else {
+          console.error(data.message);
         }
       })
-      .catch(err => console.error('Error fetching Spotify Name:', err));
-  }, []);
+      .catch((err) => console.error('Error fetching followed users:', err));
+  }, [username]); // Run only once on mount
+  
+  
+const checkFollowStatus = (friendUsername) => {
+  fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/checkFollowStatus.php', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({
+      friendUsername: friendUsername,
+    }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        setIsFollowing(data.following); // Update state with follow status
+      } else {
+        console.error(data.message);
+      }
+    })
+    .catch((error) => console.error('Error checking follow status:', error));
+};
+
+
+// Function to handle searching by name
+const handleSearchName = () => {
+  if (!profileName.trim()) {
+    alert("Please enter a valid username.");
+    return;
+  }
+
+  fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
+    method: 'GET',
+    credentials: 'include',
+  })
+    .then((response) => response.json())
+    .then((userData) => {
+      if (userData.success) {
+        const loggedInUsername = userData.username.trim();
+
+        if (profileName.trim() === loggedInUsername) {
+          alert("You cannot add yourself as a friend!");
+          return;
+        }
+
+        fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileNameSearch.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            username: profileName.trim(),
+            loggedInUsername,
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              const profilePicSrc = data.profile_photo
+                ? `data:image/jpeg;base64,${data.profile_photo}`
+                : profilePic;
+              setFoundUser({ username: data.username, profilePic: profilePicSrc });
+              checkFollowStatus(data.username);
+              setShowFoundFriendOverlay(true);
+              closeProfileNameOverlay(); // Close the overlay
+            } else {
+              alert("No User Found By That Name");
+            }
+          });
+      }
+    });
+};
+
+
+
+
+   //Functions to open/close the Overylay for Searching friends by Name
+   const openProfileNameOverlay = () => {
+    setShowProfileNameOverlay(true);
+    closeAddFriendOverlay(); // Close the Add Friend overlay
+  };
+
+  const closeProfileNameOverlay = () => setShowProfileNameOverlay(false);
+
+
+
+
+
+  
+
+  
+  
+  // Fetch Spotify Name on mount
+useEffect(() => {
+
+  fetch(`http://localhost/getSpotifyName.php?username=${encodeURIComponent(username)}`, {
+    method: 'GET',
+    credentials: 'include', // Ensure session cookies are included
+  })
+    .then(response => response.json())
+    .then(data => {
+      if (data && data.spotifyName) { // Check for the correct property
+        setSpotifyName(data.spotifyName); // Set the Spotify name
+        localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
+      } else {
+        console.error('No Spotify name found in response:', data);
+      }
+    })
+    .catch(err => console.error('Error fetching Spotify Name:', err));
+}, [username]); // Dependency array includes 'username'
 
 
 
@@ -172,14 +442,12 @@ const handleDeleteAccount = async () => {
 
 
 
-
-
   // Fetch Username on mount
   useEffect(() => {
     // Function to fetch username
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -279,13 +547,58 @@ const handleDeleteAccount = async () => {
 
 
   // Handle adding a friend
-  const handleAddFriend = () => {
-    if (friendName.trim()) {
-      setNotifications([...notifications, `Friend request sent to ${friendName}`]);
-      setFriendName(''); // Clear the input after sending
+  // Handle adding a friend
+  const handleAddFriend = (friendUsername) => {
+    if (!friendUsername) {
+      alert("Invalid username!");
+      return;
     }
+  
+    // Close the overlay before sending the request
+    setShowFoundFriendOverlay(false);
+  
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/addFriend.php', {
+      method: 'POST',
+      credentials: 'include', // Include session cookies
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        friendUsername: friendUsername, // The username of the friend to add
+      }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Add notification
+          addNotification(`Followed ${friendUsername} successfully`);
+          refreshFollowedUsers(); 
+          setIsFollowing(true);
+  
+          // Fetch followed users again to update the list
+          fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php', {
+            method: 'GET',
+            credentials: 'include',
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                setFollowedUsers(data.followedUsers); // Update the list dynamically
+              } else {
+                console.error(data.message);
+              }
+            })
+            .catch(err => console.error('Error fetching followed users:', err));
+        } else {
+          alert(`Failed to add friend: ${data.message}`);
+        }
+      })
+      .catch((error) => {
+        console.error('Error adding friend:', error);
+        alert('An error occurred. Please try again.');
+      });
   };
-
+  
   // Render loading or error message if applicable
   if (loading) {
     return <div>Loading...</div>;
@@ -295,427 +608,668 @@ const handleDeleteAccount = async () => {
     return <div>Error: {error}</div>;
   }
 
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setNewProfilePhoto(e.target.files[0]);
+    }
+  };
+
 
   // Placeholder for upload photo function
-const handleUploadPhoto = () => {
-  console.log("Photo uploaded!"); // Replace with your upload logic
-  toggleOverlay(); // Close the overlay after action
-};
+  const handleUploadPhoto = async () => {
+    if (!newProfilePhoto) {
+      alert("Please select a photo to upload.");
+      return;
+    }
+  
+    const formData = new FormData();
+    formData.append("profile_photo", newProfilePhoto);
+  
+    try {
+      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/uploadProfilePhoto.php", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+  
+      const result = await response.json();
+  
+      if (result.success) {
+        alert("Photo uploaded successfully!");
+        setProfilePhoto(URL.createObjectURL(newProfilePhoto)); // Update profile photo preview
+      } else {
+        alert("Failed to upload photo: " + result.message);
+      }
+    } catch (error) {
+      console.error("Error uploading photo:", error);
+      alert("An error occurred while uploading the photo.");
+    }
+  };
 
 
-  return (
-    <div className="desktop">
-       <header>
-        <button style={styles.menuToggle} onClick={toggleMenu}>
-        <div
-          style={{
-            ...styles.hamburger,
-            transform: showMenu ? 'rotate(45deg)' : 'none',
-          }}
-        ></div>
-        <div
-          style={{
-            ...styles.hamburger,
-            opacity: showMenu ? 0 : 1,
-          }}
-        ></div>
-        <div
-          style={{
-            ...styles.hamburger,
-            transform: showMenu ? 'rotate(-45deg)' : 'none',
-          }}
-        ></div>
-      </button>
-      </header>
-      {showMenu && (
-  <div
-    ref={menuRef}
-    style={{
-      ...styles.menu,
-      ...(showMenu ? styles.menuVisible : {}),
-    }}
-  >
-    <ul style={styles.menuList}>
-      <li style={styles.menuItem} onClick={() => navigate('/home')}>
-        <img src={homeIcon} alt="Home" style={styles.icon} /> Home
-      </li>
-      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
-        <img src={profileIcon2} alt="Profile" style={styles.icon} /> Profile
-      </li>
-      <li style={styles.menuItem} onClick={() => navigate('/share')}>
-        <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
-      </li>
-      <li style={styles.menuItem} onClick={() => navigate('/settings')}>
-        <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
-      </li>
-      <li style={styles.menuItem} onClick={() => navigate('/')}>
-        <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
-      </li>
-    </ul>
-  </div>
+
+
+
+
+
+
+return (
+  <div className="desktop">
+
+
+
+
+
+
+
+
+{/*Hamburger Menu*/}
+<header>
+      <button style={styles.menuToggle} onClick={toggleMenu}>
+      <div
+        style={{
+          ...styles.hamburger,
+          transform: showMenu ? 'rotate(45deg)' : 'none',
+        }}
+></div>
+      <div
+        style={{
+          ...styles.hamburger,
+          opacity: showMenu ? 0 : 1,
+        }}
+      ></div>
+      <div
+        style={{
+          ...styles.hamburger,
+          transform: showMenu ? 'rotate(-45deg)' : 'none',
+        }}
+      ></div>
+    </button>
+    </header>
+    {showMenu && (
+<div
+  ref={menuRef}
+  style={{
+    ...styles.menu,
+    ...(showMenu ? styles.menuVisible : {}),
+  }}
+>
+  <ul style={styles.menuList}>
+    <li style={styles.menuItem} onClick={() => navigate('/home')}>
+      <img src={homeIcon} alt="Home" style={styles.icon} /> Home
+    </li>
+    <li style={styles.menuItem} onClick={handleProfileClick}>
+      <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
+    </li>
+    <li style={styles.menuItem} onClick={handleShowShareOverlay}>
+      <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
+    </li>
+    <li style={styles.menuItem} onClick={() => navigate('/settings')}>
+      <img src={settingsIcon} alt="Settings" style={styles.icon} /> Settings
+    </li>
+    <li style={styles.menuItem} onClick={() => navigate('/')}>
+      <img src={logoutIcon} alt="Logout" style={styles.icon} /> Logout
+    </li>
+  </ul>
+</div>
 )}
-      <div className="contain">
-        {/* FRIENDS MANAGEMENT */}
-        <div className="friends-tab">
-          {/* Overlay shown on hover */}
-          <h1>Manage Friends</h1>
-          <div className="notifications">
-            {notifications.length > 0 ? (
-              notifications.map((notification, index) => (
-                <div key={index} className="notification">
-                  {notification}
-                </div>
-              ))
-            ) : (
-              <div className="notification">No notifications</div>
-            )}
-          </div>
 
-          <div className="add-friend">
-            
-            <button className="add-button" onClick={openAddFriendOverlay}>
-            Add Friend
-            </button>
-
+{showShareOverlay && (
+      <div style={styles.shareoverlay}>
+        <div style={styles.shareoverlayContent}>
+          <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
+          <p style={styles.shareMessage}>Your TBD Profile Link:</p>
+          <div style={styles.shareurlbox}>
+          <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black'}}> 
+            {spotifyProfileLink}
+          </a>
           </div>
         </div>
+      </div>
+    )}
 
+
+
+
+
+    <div className="contain">
+      
+      
+      
+     {/* FRIENDS MANAGEMENT */}
+<div className="friends-tab">
+  <h1 style={{ marginBottom: '10px', fontSize: '1.5rem' }}>Following</h1>
+
+  {/* Followed Users */}
+  <div className="following-section" style={{ marginBottom: '10px' }}>
+  {followedUsers.length > 0 ? (
+    followedUsers.map((user, index) => (
+      <div
+        key={index}
+        className="followed-user"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between', // Add space between items
+          padding: '10px',
+          backgroundColor: '#fff',
+          borderRadius: '20px',
+          marginBottom: '10px',
+          border: '1px solid #ddd',
+          boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)',
+        }}
+      >
+        <div
+          onClick={() => navigate(`/profile/${user.username}`)}
+          style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}
+        >
+          <img
+            src={
+              user.profile_photo
+                ? `data:image/jpeg;base64,${user.profile_photo}`
+                : profilePic
+            }
+            alt={`${user.username}'s profile`}
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              marginRight: '10px',
+              border: '1px solid #ccc',
+            }}
+          />
+          <span style={{ fontSize: '1rem', fontWeight: '500' }}>
+            {user.username}
+          </span>
+        </div>
+        <div>
+          <button
+            className="remove-btn"
+            style={{
+              backgroundColor: 'transparent',
+              color: '#FF0000',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '1.5rem',
+              lineHeight: '1',
+            }}
+            onClick={() => handleUnfollowUser(user.username)}
+          >
+            ✖
+          </button>
+        </div>
+      </div>
+    ))
+  ) : (
+    <p style={{ padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
+      You are not following anyone yet.
+    </p>
+  )}
+</div>
+
+
+  {/* Add Friend Button */}
+  <div className="add-friend">
+    <button
+      className="add-button"
+      onClick={openAddFriendOverlay}
+      style={{
+        padding: '8px 16px',
+        backgroundColor: '#990F02',
+        color: '#fff',
+        border: 'none',
+        borderRadius: '5px',
+        fontSize: '0.9rem',
+        cursor: 'pointer',
+      }}
+    >
+      Follow
+    </button>
+  </div>
+</div>
 
 
 
 
 {/* Add Friend Overlay */}
 {showAddFriendOverlay && (
-        <div className="overlay">
-          <div className="overlay-content">
-            <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
-            <h2>Add a Friend!</h2>
-            <div className="overlay-buttons">
-              <button onClick={() => alert('Feature Coming Soon!')}>Search By Name</button>
-              <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
-            </div>
+      <div className="overlay">
+        <div className="overlay-content">
+          <button className="add-friend-close-btn" onClick={closeAddFriendOverlay}>X</button>
+          <h2>Add a Friend!</h2>
+          <div className="overlay-buttons">
+            <button onClick={openProfileNameOverlay}>Search By Name</button>
+            <button onClick={openProfileUrlOverlay}>Search By Profile URL</button>
           </div>
         </div>
-      )}
+      </div>
+    )}
+{showProfileUrlOverlay && (
+  <div
+    className="overlay"
+    onClick={closeProfileUrlOverlay} // Close overlay when clicking the background
+  >
+    <div
+      className="overlay-content"
+      onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the content
+    >
+      <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
+      <h2>Find Friends by Profile URL</h2>
+      <input
+        type="text"
+        placeholder="Enter Profile URL"
+        className="profile-url-input"
+        value={profileUrl}
+        onChange={(e) => setProfileUrl(e.target.value)}
+      />
+      <button className="search-profile-url-btn" onClick={handleSearchURL}>
+        Search
+      </button>
+    </div>
+  </div>
+)}
+{showProfileNameOverlay && (
+  <div
+    className="overlay"
+    onClick={closeProfileNameOverlay} // Close overlay when clicking the background
+  >
+    <div
+      className="overlay-content"
+      onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the content
+    >
+      <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
+      <h2>Find Friends by Name!</h2>
+      <input
+        type="text"
+        placeholder="Enter TBD Username"
+        className="profile-url-input"
+        value={profileName}
+        onChange={(e) => setProfileName(e.target.value)}
+      />
+      <button className="search-profile-url-btn" onClick={handleSearchName}>
+        Search
+      </button>
+    </div>
+  </div>
+)}
 
+{showFoundFriendOverlay && foundUser && (
+  <div className="overlay">
+    <div className="overlay-content" style={{ textAlign: "center", padding: "20px", position: "relative" }}>
+      {/* Close Button */}
+      <button
+        className="close-btn"
+        onClick={() => setShowFoundFriendOverlay(false)}
+        style={{
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          backgroundColor: "#FF0000", // Red background
+          color: "#FFFFFF", // White text
+          border: "none",
+          borderRadius: "50%",
+          width: "30px",
+          height: "30px",
+          fontSize: "18px",
+          fontWeight: "bold",
+          cursor: "pointer",
+        }}
+      >
+        ✖
+      </button>
 
-    {/* Search By Profile URL Overlay */}
-    {showProfileUrlOverlay && (
-        <div className="overlay">
-          <div className="overlay-content">
-            <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
-            <h2>Find Friends by Profile URL</h2>
-            <input
-              type="text"
-              placeholder="Enter Profile URL"
-              className="profile-url-input"
-            />
-            
-               <button className="search-profile-url-btn" onClick={() => alert('Feature Coming Soon!')}>
-                  Search
-                 </button>
-            
-          </div>
-        </div>
-      )}
+      {/* Profile Details */}
+      <img
+        src={foundUser.profilePic}
+        alt="Profile"
+        className="found-friend-profile-pic"
+        style={{
+          width: "100px",
+          height: "100px",
+          borderRadius: "50%",
+          marginBottom: "10px",
+        }}
+      />
+      <h2 style={{ fontSize: "1.5rem", fontWeight: "bold" }}>{foundUser.username}</h2>
 
+      {/* Follow/Unfollow Button */}
+      <button
+        className="toggle-follow-btn"
+        style={{
+          backgroundColor: isFollowing ? "#FF0000" : "#4CAF50", // Red for "Following", Green for "Follow"
+          color: "white",
+          border: "none",
+          padding: "10px 20px",
+          fontSize: "1rem",
+          cursor: "pointer",
+          borderRadius: "5px",
+        }}
+        onClick={() => {
+          if (isFollowing) {
+            handleUnfollowUser(foundUser.username); // Unfollow logic
+          } else {
+            handleAddFriend(foundUser.username); // Follow logic
+          }
+        }}
+      >
+        {isFollowing ? "Following" : "Follow"}
+      </button>
+    </div>
+  </div>
+)}
 
+      {/* CHANGE INFO */}
+      <div className="infoChange">
+        <div className="infoPurpleBox">
+          <div className="name">Name</div>
+          <div className="email">Email</div>
 
-
-
-
-
-        
-
-        {/* CHANGE INFO */}
-        <div className="infoChange">
-          <div className="infoPurpleBox">
-            <div className="name">Name</div>
-            <div className="email">Email</div>
-
-            {/* TEXT BOX FOR NAME */}
-            <input 
-              type="text" 
-              id="nameInput" 
-              value={name} 
-              onChange={handleNameChange} // Update state on change
-              placeholder="Enter Name" // Placeholder text
-              className="name-input" // Add a class for styling
-            />
-
-            {/* TEXT BOX FOR EMAIL */}
-            <input 
-              type="email" 
-              id="emailInput" 
-              value={email} 
-              onChange={handleEmailChange} // Update state on change
-              placeholder="Enter Email" // Placeholder text
-              className="email-input" // Add a class for styling
-            />
-
-            {/* PASSWORD FIELD */}
-            <div className="password">Password</div>
-            <div className="confirmPassword">Confirm Password</div>
-            
-            <div className="password-input-container">
-              <input 
-                type={showPassword ? 'text' : 'password'} // Toggle between text and password
-                id="passwordInput" 
-                value={password} 
-                onChange={handlePasswordChange} 
-                placeholder="Password..." 
-                className="password-input" 
-              />
-              <button className="toggle-password" onClick={togglePasswordVisibility} type="button">
-                <img 
-                  src={showPassword ? closedEye : openEye} // Toggle between the icons
-                  alt="Toggle Password Visibility" 
-                  className="toggle-password-icon" 
-                />
-              </button>
-            </div>
-
-            <div className="password-input-container2">
-              <input 
-                type={showNewPassword ? 'text' : 'password'}
-                id="newPasswordInput"
-                value={newPassword}
-                onChange={handleNewPasswordChange}
-                placeholder="Confirm Password..."
-                className="password-input2"
-              />
-              <button className="toggle-password2" onClick={toggleNewPasswordVisibility} type="button">
-                <img 
-                  src={showNewPassword ? closedEye : openEye}
-                  alt="Toggle New Password Visibility"
-                  className="toggle-password-icon2"
-                />
-              </button>
-            </div>
-
-            {/* Button to Confirm Update */}
-            <button 
-              className="updateButton" 
-              onClick={handleSubmit}  // Connect the handleSubmit function to the button's onClick event
-            >
-              Update
-            </button>
-
-            {/* Display message if any */}
-            {message && (
-              <div className={`message ${message.type}`}>
-                {message.text}
-              </div>
-            )}
-            
-          </div>
-        </div>
-
-        {/* ACCOUNT MANAGEMENT */}
-        <div className="account-management">
-          <div className="accManagementBox">
-            <span className="signOut" onClick={() => navigate('/')}>
-              Sign Out
-            </span>
-            
-            <span className="deleteAcc" onClick={toggleDeleteOverlay}>
-              Delete Account
-            </span>
-          </div>
-        </div>
-
-        {/* Delete Account Overlay */}
-        {isDeleteOverlayVisible && (
-          <div className="delOverlay">
-            <div className="delOverlay-content">
-              <h1>Account Deletion</h1>
-              <h2>Are You Sure You Want to Delete This Account?</h2>
-              <h3>Warning: This Action is Permanent</h3>
-              <div className="delOverlay-buttons">
-                <button
-                  className="delete-button" 
-                  onClick={() => { 
-                    handleDeleteAccount(); 
-                    navigate('/'); 
-                  }}
-                >
-                  Delete
-                </button>
-                
-                <button className="cancel-button" onClick={toggleDeleteOverlay}>Cancel</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Cancel Button */}
-        <button
-          className="cancel-instance"
-          style={{
-            border: "none",
-            background: "transparent",
-            fontSize: "50px",
-            cursor: "pointer",
-            padding: "5px",
-          }}
-          aria-label="Cancel"
-          onClick={() => navigate('/home')} // Navigates to /home when clicked
-        >
-          <img 
-            src={xSign} 
-            alt="Cancel"
+          {/* TEXT BOX FOR NAME */}
+          <input 
+            type="text" 
+            id="nameInput" 
+            value={name} 
+            onChange={handleNameChange} // Update state on change
+            placeholder="Enter Name" // Placeholder text
+            className="name-input" // Add a class for styling
           />
-        </button>
 
-        {/* USERNAME PROFILE PIC */}
-        <div className="mainProfile">
-        <div
-    className="mainProfilePic"
-    style={{
+          {/* TEXT BOX FOR EMAIL */}
+          <input 
+            type="email" 
+            id="emailInput" 
+            value={email} 
+            onChange={handleEmailChange} // Update state on change
+            placeholder="Enter Email" // Placeholder text
+            className="email-input" // Add a class for styling
+          />
+
+          {/* PASSWORD FIELD */}
+          <div className="password">Password</div>
+          <div className="confirmPassword">Confirm Password</div>
+          
+          <div className="password-input-container">
+            <input 
+              type={showPassword ? 'text' : 'password'} // Toggle between text and password
+              id="passwordInput" 
+              value={password} 
+              onChange={handlePasswordChange} 
+              placeholder="Password..." 
+              className="password-input" 
+            />
+            <button className="toggle-password" onClick={togglePasswordVisibility} type="button">
+              <img 
+                src={showPassword ? closedEye : openEye} // Toggle between the icons
+                alt="Toggle Password Visibility" 
+                className="toggle-password-icon" 
+              />
+            </button>
+          </div>
+
+          <div className="password-input-container2">
+            <input 
+              type={showNewPassword ? 'text' : 'password'}
+              id="newPasswordInput"
+              value={newPassword}
+              onChange={handleNewPasswordChange}
+              placeholder="Confirm Password..."
+              className="password-input2"
+            />
+            <button className="toggle-password2" onClick={toggleNewPasswordVisibility} type="button">
+              <img 
+                src={showNewPassword ? closedEye : openEye}
+                alt="Toggle New Password Visibility"
+                className="toggle-password-icon2"
+              />
+            </button>
+          </div>
+
+          {/* Button to Confirm Update */}
+          <button 
+            className="updateButton" 
+            onClick={handleSubmit}  // Connect the handleSubmit function to the button's onClick event
+          >
+            Update
+          </button>
+
+          {/* Display message if any */}
+          {message && (
+            <div className={`message ${message.type}`}>
+              {message.text}
+            </div>
+          )}
+          
+        </div>
+      </div>
+
+      {/* ACCOUNT MANAGEMENT */}
+      <div className="account-management">
+        <div className="accManagementBox">
+          
+          <span className="deleteAcc" onClick={toggleDeleteOverlay}>
+            Delete Account
+          </span>
+        </div>
+      </div>
+
+      {/* Delete Account Overlay */}
+      {isDeleteOverlayVisible && (
+        <div className="delOverlay">
+          <div className="delOverlay-content">
+            <h1>Account Deletion</h1>
+            <h2>Are You Sure You Want to Delete This Account?</h2>
+            <h3>Warning: This Action is Permanent</h3>
+            <div className="delOverlay-buttons">
+              <button
+                className="delete-button" 
+                onClick={() => { 
+                  handleDeleteAccount(); 
+                  navigate('/'); 
+                }}
+              >
+                Delete
+              </button>
+              
+              <button className="cancel-button" onClick={toggleDeleteOverlay}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      
+
+      {/* USERNAME PROFILE PIC */}
+      <div className="mainProfile">
+        <div className="mainProfilePic" 
+        style={{
       backgroundImage: `url(${profilePhoto || profileImage})`, 
       backgroundSize: 'cover', 
       backgroundPosition: 'center', 
     }}
   />
-
-          <button 
-            className="changePicButt" 
-            onClick={toggleOverlay} // Open overlay on click
-          >
-            <div className="coming-soon-overlay">Coming Soon</div>
-            Change Photo
-          </button>
+        <button 
+          className="changePicButt" 
+          onClick={toggleOverlay} // Open overlay on click
+        >
+          Change Photo
+        </button>
 
 
-          {/* Overlay for profile pic */}
-          {isOverlayVisible && (
-            <div className="overlay">
-              <div className="overlay-content">
-                <h1>Change Profile Photo</h1>
-                <h3>Your Photo Must be 200x200</h3>
-                <div className="overlay-buttons">
-                  <button onClick={handleUploadPhoto}>Upload Photo</button>
-                  <button onClick={toggleOverlay}>Cancel</button>
-                </div>
-              </div>
-            </div>
-          )}
-            
-          <div className="username" >{username}</div>
-        </div>
-
-        {/* Spotify Link Section */}
-        <div className="spotify-tab">
-          <div className="spotifyBox">
-            <div className="spotifyCustomLogo">
-              <div className="ellipse" />
-              <img className="spotifyLogoPic" alt="Spotifylogo" src={spotifylogo1} />
-            </div>
-
-            <div className="spotifyName">{spotifyName || 'Not Connected'}</div>
-
-            <div className="spotifyButtonBox">
-              {/* Spotify Button */}
-              <button 
-                className="spotifyButton" 
-                onClick={() => navigate('/spotify')} // Navigate to Spotify when clicked
-              >
-                Use Different Account
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="pageSettingsLabel">Settings</div>
+        {/* Overlay for profile pic */}
+        {isOverlayVisible && (
+  <div className="overlay">
+    <div className="overlay-content">
+      <h1>Change Profile Photo</h1>
+      <h3>Your Photo Must be 200x200</h3>
+      <h3>Maximum image size is 4GB</h3>
+      <input
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange} // Set the selected file
+        style={{ margin: "10px 0" }}
+      />
+      <div className="overlay-buttons">
+        <button onClick={handleUploadPhoto}>Upload Photo</button>
+        <button onClick={toggleOverlay}>Cancel</button>
       </div>
     </div>
-  );
+  </div>
+)}
+
+          
+        <div className="username" >{username}</div>
+      </div>
+
+      
+    </div>
+  </div>
+);
 };
+
+
+
+
 const styles={
-   //for menu 
-   menuToggle: {
-    position: 'fixed',
-    top: '45px',
-    right: '30px',
-    backgroundColor: 'transparent',
-    border: 'none',
-    cursor: 'pointer',
-    zIndex: 1100, // Higher z-index to ensure visibility over menu
-  },
-  hamburger: {
-    width: '30px',
-    height: '4px',
-    backgroundColor: '#fff',
-    margin: '5px 0',
-    transition: 'transform 0.3s ease, opacity 0.3s ease',
-    zIndex: 1100, 
-    color: '#000000',
-  },
-  menu: {
+  
+    shareoverlay: {
     position: 'fixed',
     top: 0,
-    right: 0,
+    left: 0,
+    width: '100%',
     height: '100%',
-    backgroundColor: '#fff',
-    width: '250px',
-    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-    padding: '20px 0',
-    zIndex: 1100, // Lower than menuToggle but still above most elements
-    transform: 'translateX(100%)', // Start off-screen
-    opacity: 0,
-    visibility: 'hidden',
-    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
-    borderRadius: '0',  // Remove rounded corners for full height    
-  },
-  menuVisible: {
-    transform: 'translateX(0)', // Slide into view
-    opacity: 1,
-    visibility: 'visible',
-    transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
-    zIndex: 1100,
-  },
-  menuList: {
-    listStyle: 'none',
-    padding: 0,
-    margin: 0,
-    zIndex: 1100,
-  },
-  menuItem: {
+    backgroundColor: 'rgba(0,0,0,0.7)',
     display: 'flex',
+    justifyContent: 'center',
     alignItems: 'center',
-    padding: '15px 20px',
-    cursor: 'pointer',
-    color: '#000',
-    fontSize: '1.2em',
-    fontWeight: 'bold',
-    zIndex: 1100,
+    zIndex: 2000,
   },
-  icon: {
-    width: '20px',
-    height: '20px',
-    marginRight: '15px',
-    color:'#000',
-    zIndex: 1100
-  },
-
-  container: {
+  shareoverlayContent: {
+    backgroundColor: '#D9D9D9',
     padding: '20px',
-    backgroundColor: '#1c1c1c',
-    color: '#fff',
-    fontFamily: 'Arial, sans-serif',
-    minHeight: '100vh',
-    zIndex: 1100,
+    borderRadius: '10px',
+    width: '80%',
+    maxWidth:'580px',
+    maxHeight: '80%',
+    overflowY: 'auto',
+    textAlign: 'left', // Ensure left-aligned content
+    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.25)', // Adds a shadow for depth
   },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    zIndex: 1100,
+  sharecloseButton: {
+    backgroundColor: '#990F02',
+    color: 'white',
+    border: 'none',
+    padding: '10px 18px',
+    cursor: 'pointer',
+    fontSize: '1.4em',
+    borderRadius: '30px', // Rounded button for a modern look
+    boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
+    fontFamily:'Squada One',
+   
+    top: '20px',
+    right: '20px',
   },
-  logo: {
-    fontSize: '2em',
-    color: '#D32F2F',
-    zIndex: 1100,
-  },
+  shareMessage: {
+    color: '#990F02', // Bold red to match your theme
+    fontWeight: '500', // Makes the text stand out more
+    fontSize: '2.7em', // Larger size for prominence
+    margin: '2px 0', // Adds spacing
+    textAlign: 'center', // Centers the message for better layout
+    letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
+    lineHeight: '1.0', // Ensures good readability
+    fontFamily: 'Squada One',
+},
+shareurlbox: {
+  textAlign: 'center', // Centers the message 
+  backgroundColor: '#c5c5c5', 
+  padding: '15px 20px', 
+  borderRadius: '10px', // Rounded corners for a modern look
+  fontFamily: 'Pavanam',
+},
+  
+  //for menu 
+  menuToggle: {
+   position: 'fixed',
+   top: '45px',
+   right: '30px',
+   backgroundColor: 'transparent',
+   border: 'none',
+   cursor: 'pointer',
+   zIndex: 1100, // Higher z-index to ensure visibility over menu
+ },
+ hamburger: {
+   width: '30px',
+   height: '4px',
+   backgroundColor: '#fff',
+   margin: '5px 0',
+   transition: 'transform 0.3s ease, opacity 0.3s ease',
+   zIndex: 1100, 
+   color: '#000000',
+ },
+ menu: {
+   position: 'fixed',
+   top: 0,
+   right: 0,
+   height: '100%',
+   backgroundColor: '#fff',
+   width: '250px',
+   boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+   padding: '20px 0',
+   zIndex: 1100, // Lower than menuToggle but still above most elements
+   transform: 'translateX(100%)', // Start off-screen
+   opacity: 0,
+   visibility: 'hidden',
+   transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+   borderRadius: '0',  // Remove rounded corners for full height    
+ },
+ menuVisible: {
+   transform: 'translateX(0)', // Slide into view
+   opacity: 1,
+   visibility: 'visible',
+   transition: 'transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease',
+   zIndex: 1100,
+ },
+ menuList: {
+   listStyle: 'none',
+   padding: 0,
+   margin: 0,
+   zIndex: 1100,
+ },
+ menuItem: {
+   display: 'flex',
+   alignItems: 'center',
+   padding: '15px 20px',
+   cursor: 'pointer',
+   color: '#000',
+   fontSize: '1.2em',
+   fontWeight: 'bold',
+   zIndex: 1100,
+ },
+ icon: {
+   width: '20px',
+   height: '20px',
+   marginRight: '15px',
+   color:'#000',
+   zIndex: 1100
+ },
+
+ container: {
+   padding: '20px',
+   backgroundColor: '#1c1c1c',
+   color: '#fff',
+   fontFamily: 'Arial, sans-serif',
+   minHeight: '100vh',
+   zIndex: 1100,
+ },
+ header: {
+   display: 'flex',
+   justifyContent: 'space-between',
+   alignItems: 'center',
+   zIndex: 1100,
+ },
+ logo: {
+   fontSize: '2em',
+   color: '#D32F2F',
+   zIndex: 1100,
+ },
+ 
 }
-export default Settings;

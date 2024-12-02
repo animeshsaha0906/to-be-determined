@@ -7,6 +7,7 @@ header('Access-Control-Allow-Credentials: true');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type, Authorization');
@@ -26,8 +27,9 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
-$client_id = '6a987feaac4f4e08a407cdcb8e1fef75';
-$client_secret = 'a4c0cb10e14b4a16bc84c7e28c26256d';
+$client_id = '6af8d08dc8214a1a9970327659dcb156';
+$client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
+
 
 // Function to make Spotify API requests
 function makeSpotifyApiRequest($url, $accessToken, $method = 'GET', $data = null) {
@@ -112,5 +114,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(['success' => false, 'message' => $e->getMessage()]);
         exit;
     }
+
 }
 ?>
