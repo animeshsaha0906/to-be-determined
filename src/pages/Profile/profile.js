@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'; //for hamburger menu
+import { useParams } from 'react-router-dom';
 
 
 import './profile.css';
@@ -18,7 +19,7 @@ const Profile = () => {
     spotifyName: '',
     spotifyLink: 'https://open.spotify.com/',
   });
-  const [username, setUsername] = useState('');
+  const [setUsername] = useState('');
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [playlists, setPlaylists] = useState([]);
@@ -28,9 +29,39 @@ const Profile = () => {
   const menuRef = useRef(null); // Ref for the menu element
   const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
   const toggleMenu = () => setShowMenu((prev) => !prev);
-
+  const { username } = useParams();
+  const [name, setName] = useState('');
   const navigate = useNavigate();
 
+  //USERNAME
+  useEffect(() => {
+    // Function to fetch username
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include', // Include credentials if necessary
+        });
+
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+
+        const data = await response.json();
+        if (data.success) {
+          setUsername(data.username); // Update state with username
+          setName(data.username); // Pre-populate the form input
+        } else {
+          setError(data.message); // Handle any error messages from the backend
+        }
+      } catch (err) {
+        setError(err.message); // Set error state if the fetch fails
+      } finally {
+        setLoading(false); // Stop loading regardless of success or failure
+      }
+    };
+    fetchUsername();
+  }, []);
   const handleSettingsClick = () => {
     navigate('/settings');
   };
@@ -43,7 +74,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchSpotifyName = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php?username=${encodeURIComponent(username)}');
         const data = await response.json();
         if (data?.spotifyName) {
           setProfile(prev => ({ ...prev, spotifyName: data.spotifyName }));
@@ -59,7 +90,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserProfile.php?username=${encodeURIComponent(username)}');
         const data = await response.json();
         if (data.success) {
           setUsername(data.username);
@@ -80,7 +111,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchPlaylists = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserPlaylists.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserPlaylists.php?username=${encodeURIComponent(username)}');
         const data = await response.json();
         setPlaylists(data);
       } catch (error) {
@@ -94,7 +125,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchProfilePhoto = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php', { credentials: 'include' });
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php?username=${encodeURIComponent(username)}');
         if (response.ok) {
           const blob = await response.blob();
           const photoUrl = URL.createObjectURL(blob);

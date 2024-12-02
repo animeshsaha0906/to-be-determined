@@ -1,0 +1,40 @@
+/* HomePage.css */
+
+/* Base grid styles */
+.genre-grid,
+.mood-grid {
+  display: grid;
+  gap: 40px; /* Space between grid items */
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  grid-template-columns: repeat(5, 1fr);
+  width:fit-content
+}
+
+
+
+/* For medium screens: 4 items per row */
+@media (max-width: 1024px) {
+  .genre-grid,
+  .mood-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* For small screens: dynamic columns based on available space */
+@media (max-width: 768px) {
+  .genre-grid,
+  .mood-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+/* For very small screens: adjust minimum size of grid items */
+@media (max-width: 480px) {
+  .genre-grid,
+  .mood-grid {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 15px; /* Smaller gap */
+  }
+}

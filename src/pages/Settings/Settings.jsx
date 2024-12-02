@@ -44,7 +44,7 @@ export const Settings = () => {
   const [profilePhoto, setProfilePhoto] = useState(null);
   //profile image
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/getProfilePhoto.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -121,7 +121,7 @@ export const Settings = () => {
   
   // Fetch Spotify Name on mount
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', {
       method: 'GET',
       credentials: 'include', // Ensure session cookies are included
     })
@@ -144,7 +144,7 @@ export const Settings = () => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },

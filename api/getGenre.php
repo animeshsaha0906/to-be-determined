@@ -6,14 +6,19 @@ header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Credentials: true');
 
-// Check if access token is available
-if (!isset($_SESSION['access_token'])) {
-    echo json_encode(['error' => 'You have not connected your Spotify account yet.']);
+include('db_connection.php');
+include('token_utils.php'); // Include centralized token handling
+
+// Ensure the user is authenticated
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
     exit();
 }
 
-// Get access token from session
-$access_token = $_SESSION['access_token'];
+$user_id = $_SESSION['user_id'];
+$client_id = 'f02797237332464387bf7d9c74b150c8';
+$client_secret = '5a3ffd0d1e7b4330b4b4a81ed5ec3cf3';
 
 // Get the genre from the query parameter
 if (!isset($_GET['genre'])) {
@@ -21,45 +26,54 @@ if (!isset($_GET['genre'])) {
     exit();
 }
 
-$genre = $_GET['genre'];  // Grab genre from query string
+$genre = $_GET['genre']; // Grab genre from query string
 
-// Spotify API endpoint for getting recommendations based on the provided genre
-$recommendations_url = "https://api.spotify.com/v1/recommendations?seed_genres=" . urlencode($genre) . "&limit=20";
+try {
+    // Get a valid access token
+    $access_token = getValidAccessToken($user_id, $client_id, $client_secret);
 
-$ch = curl_init();
-curl_setopt($ch, CURLOPT_URL, $recommendations_url);
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Authorization: Bearer ' . $access_token,
-]);
+    // Spotify API endpoint for searching tracks by genre
+    $search_url = "https://api.spotify.com/v1/search?q=genre:" . urlencode($genre) . "&type=track&limit=20";
 
-$response = curl_exec($ch);
-curl_close($ch);
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $search_url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Authorization: Bearer ' . $access_token,
+    ]);
 
-// Check if the cURL request was successful
-if ($response === false) {
-    http_response_code(500);
-    echo json_encode(['error' => 'Failed to fetch recommendations']);
-    exit();
-}
+    $response = curl_exec($ch);
+    curl_close($ch);
 
-// Decode the JSON response
-$recommendations_data = json_decode($response, true);
-
-// Check for errors in the response
-if (isset($recommendations_data['tracks'])) {
-    $songs = [];
-    foreach ($recommendations_data['tracks'] as $track) {
-        $songs[] = [
-            'uri' => $track['uri'],  // Fetching the track URI
-            'song_name' => $track['name'],
-            'artist_name' => $track['artists'][0]['name'],
-            'album_images' => $track['album']['images'],
-            'external_urls' => $track['external_urls']
-        ];
+    // Check if the cURL request was successful
+    if ($response === false) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Failed to fetch songs']);
+        exit();
     }
-    echo json_encode(['songs' => $songs]);
-} else {
-    echo json_encode(['error' => 'No recommendations found']);
+
+    // Decode the JSON response
+    $search_data = json_decode($response, true);
+
+    // Process the response
+    if (isset($search_data['tracks']['items'])) {
+        $songs = [];
+        foreach ($search_data['tracks']['items'] as $track) {
+            $songs[] = [
+                'uri' => $track['uri'],  // Fetching the track URI
+                'song_name' => $track['name'],
+                'artist_name' => $track['artists'][0]['name'],
+                'album_images' => $track['album']['images'],
+                'external_urls' => $track['external_urls']
+            ];
+        }
+        echo json_encode(['songs' => $songs]);
+    } else {
+        echo json_encode(['error' => 'No songs found']);
+    }
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(['error' => $e->getMessage()]);
+    exit();
 }
 ?>
