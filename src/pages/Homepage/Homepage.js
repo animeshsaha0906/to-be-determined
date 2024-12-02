@@ -1,20 +1,14 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 import swipeBG from '../../asset/swipeBG.png';
 import CarouselComponent from './CarouselComponent';
-
-
-
 import profileImage from '../../asset/Generic_avatar.png';
 import homeIcon from './homeIcon.png';
 import profileIcon from './profileIcon.png';
 import shareIcon from './shareIcon.png';
-
 import logoutIcon from './logoutIcon.png';
 
 const HomePage = () => {
@@ -57,7 +51,6 @@ const HomePage = () => {
   const searchRef = useRef(null); // Reference to the search dropdown
 
   const menuRef = useRef(null); // Ref for the menu element
-  const [username, setUsername] = useState(null);
   
 
   
@@ -154,9 +147,7 @@ const HomePage = () => {
 /*
   useEffect(() => {
     // Check if the user is logged into Spotify
-
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/check_login_status.php', {
-
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/check_login_status.php', {
       credentials: 'include', // Ensure session cookies are included
     })
       .then(response => response.json())
@@ -187,9 +178,7 @@ const HomePage = () => {
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showMenu]);
   const generateGenrePlaylist = (genre) => {
-
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getGenre.php?genre=${genre}`, {
-
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getGenre.php?genre=${genre}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -205,9 +194,7 @@ const HomePage = () => {
   };
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
-
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateMoodPlaylist.php?mood=${mood}`, {
-
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateMoodPlaylist.php?mood=${mood}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -262,9 +249,7 @@ const HomePage = () => {
         break;
     }
   
-
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/savePlaylistToTBD.php', {
-
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -297,8 +282,7 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getRecentlyPlayedTracks.php', {
 
       method: 'GET',
       credentials: 'include',
@@ -320,7 +304,7 @@ const HomePage = () => {
 
     try {
 
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateRecommendedPlaylist.php', {
 
         method: 'POST',
         headers: {
@@ -343,9 +327,7 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
-
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/topArtists.php', {
-
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -356,68 +338,6 @@ const HomePage = () => {
       })
       .catch((err) => console.error('Error fetching top artists:', err));
   };
-
-  const handleShowShareOverlay = async () => {
-    try {
-      // Fetch the logged-in user's username
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
-        method: 'GET',
-        credentials: 'include',
-      });
-  
-      if (!response.ok) {
-        throw new Error('Failed to fetch username');
-      }
-  
-      const data = await response.json();
-      const username = data.username; // Assuming the response includes { "username": "value" }
-  
-      // Extract the base URL up to the first hash (#) to avoid /home inclusion
-      const baseUrl = window.location.href.split('#')[0];
-  
-      // Construct the profile URL with the username
-      const profileLink = `${baseUrl}#/profile/${username}`;
-  
-      // Update state to display the shareable link
-      setSpotifyProfileLink(profileLink);
-      setShowMenu(false);
-      setShowShareOverlay(true);
-    } catch (error) {
-      console.error('Error generating shareable link:', error);
-    }
-  };
-
-   //function called when navigating to the profile page 
-   const handleProfileClick = () => {
-    if (username) {
-        navigate(`/profile/${username}`);
-    } else {
-        console.error("Username not available");
-    }
-  };
-
-  useEffect(() => {
-    async function fetchUsername() {
-        try {
-          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
-            method: 'GET',
-            credentials: 'include',  // Ensures cookies are sent
-        });
-        
-            const data = await response.json();
-            if (data.success) {
-                setUsername(data.username);
-            } else {
-                console.error("Failed to fetch username:", data.message);
-            }
-        } catch (error) {
-            console.error("Error fetching username:", error);
-        }
-    }
- 
-    fetchUsername();
- }, []);
-  
 
   
 
@@ -436,6 +356,11 @@ const HomePage = () => {
         <div style={styles.logo}>
           <h1 style={styles.logoText}>TBD</h1>
         </div>
+
+        <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+            <img src={profileImage} alt="Profile" style={styles.profileImage} />
+        </button>
+
       {/*search feature starts*/}
       <div style={{ position: 'relative', width: '50%' }}>
           <input
@@ -466,6 +391,7 @@ const HomePage = () => {
             </div>
           )}
         </div>
+
       
       <div style={styles.header}>
    
@@ -506,10 +432,10 @@ const HomePage = () => {
       <li style={styles.menuItem} onClick={() => navigate('/home')}>
         <img src={homeIcon} alt="Home" style={styles.icon} /> Home
       </li>
-      <li style={styles.menuItem} onClick={handleProfileClick}>
+      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
         <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
       </li>
-      <li style={styles.menuItem} onClick={handleShowShareOverlay}>
+      <li style={styles.menuItem} onClick={() => navigate('/share')}>
         <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
       </li>
       <li style={styles.menuItem} onClick={() => navigate('/settings')}>
@@ -522,13 +448,15 @@ const HomePage = () => {
   </div>
 )}
 </div>
-      {/* profile button */}
+
+
+      {/* profile button 
       <div style={styles.iconContainer}>
-          <button style={styles.iconButton} onClick={handleProfileClick}>
+          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
             <img src={profileImage} alt="Profile" style={styles.profileImage} />
           </button>
       </div>
-
+*/}
 {/*THIS IS THE START OF WHAT I WANT IN THE CAROUSEL */}
 
       <div>
@@ -538,65 +466,6 @@ const HomePage = () => {
           openMoodOverlay={openMoodOverlay}
         /> {/* Use the carousel component */}
       </div>
-    
-      
-
-{/*this is wheer comment started 
-
-      <div style={styles.generateContainer}>
-        <div style={styles.recentlyPlayedBox}>
-          <span style={styles.recentlyPlayedText}>Recently Played</span>
-        </div>
-        
-        <div style={styles.generateTextBox}>
-          <input
-            type="text"
-            placeholder="Generate 20 songs based on what you have recently played"
-            style={styles.textBox}
-          />
-          <button style={styles.generateButton} onClick={handleGeneratePlaylist}>
-            Generate
-          </button>
-        </div>
-      </div>
-
-      <div style={styles.generateContainer}>
-        <div style={styles.recentlyPlayedBox}>
-          <span style={styles.recentlyPlayedText}>Genres</span>
-        </div>
-        
-        <div style={styles.generateTextBox}>
-          <input
-            type="text"
-            placeholder="Generate 20 songs based on a given genre"
-            style={styles.textBox}
-          />
-
-          <button style={styles.generateButton} onClick={openGenreOverlay}>
-            Generate
-          </button>
-        </div>
-      </div>
-
-      <div style={styles.generateContainer}>
-        <div style={styles.recentlyPlayedBox}>
-          <span style={styles.recentlyPlayedText}>Mood</span>
-        </div>
-        
-        <div style={styles.generateTextBox}>
-          <input
-            type="text"
-            placeholder="Generate 20 songs based on a given mood"
-            style={styles.textBox}
-          />
-
-          <button style={styles.generateButton} onClick={openMoodOverlay}>
-            Generate
-          </button>
-        </div>
-      </div>
-
-  this si where i ened the comment */}
 
 
       {/* Genre Selection Overlay */}
@@ -770,6 +639,7 @@ const HomePage = () => {
       <h2 style={styles.subtitle}>Recently Played</h2>
   
       <div style={styles.playlistContainer}>
+        <div style={styles.innerWrapper}>
         {recentlyPlayed && recentlyPlayed.length > 0 ? (
           recentlyPlayed.map(item => (
             <div key={item.track.id} style={styles.playlistCard}>
@@ -784,26 +654,7 @@ const HomePage = () => {
           <p>No recently played tracks found.</p>
         )}
       </div>
-
-
-
-
-      {showShareOverlay && (
-        <div style={styles.shareoverlay}>
-          <div style={styles.shareoverlayContent}>
-            <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
-            <p style={styles.shareMessage}>Your TBD Profile Link:</p>
-            <div style={styles.shareurlbox}>
-            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black', fontFamily: "Pavanam"}}> 
-              {spotifyProfileLink}
-            </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-
-
+      </div>
     </div>
   );
 };
@@ -895,7 +746,6 @@ shareurlbox: {
   fontFamily: 'Pavanam',
 },
 
-
    //for menu 
    menuToggle: {
     position: 'relative',
@@ -956,13 +806,14 @@ shareurlbox: {
     marginRight: '15px',
   },
 
-  container: {
-    padding: '20px',
-    backgroundColor: '#1c1c1c',
-    color: '#fff',
-    fontFamily: 'Arial, sans-serif',
-    minHeight: '100vh',
-  },
+  //container: {
+    //padding: '20px',
+    //backgroundColor: '#1c1c1c',
+    //color: '#fff',
+    //fontFamily: 'Arial, sans-serif',
+    //minHeight: '100vh',
+  //},
+
   header: {
     display: 'flex',
     justifyContent: 'space-between',
@@ -973,13 +824,11 @@ shareurlbox: {
     color: '#D32F2F',
   },
 
-
-
   container: {
     padding: '20px',
     backgroundColor: colors.primary, // Set background to black
     height: '100vh',
-    fontFamily: 'Arial, sans-serif',
+    fontFamily: 'Squada One',
     color: colors.secondary, // Set text color to red
     display: 'flex',
     flexDirection: 'column',
@@ -1027,12 +876,12 @@ shareurlbox: {
     marginTop: '20px',
     color: colors.secondary, // Set subtitle text to red
   },
+
   playlistContainer: {
     position: 'relative',
     display: 'flex',
     flexDirection: 'row',
     gap: '20px', //this is the space between items in the playlist
-    overflowX: 'auto',
     padding: '20px 0', // Remove left and right padding
     width: '100vw', // Full viewport width
     marginLeft: 'calc(-50vw + 50%)', // Align to left edge of screen
@@ -1042,9 +891,20 @@ shareurlbox: {
     backgroundPosition: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     backgroundBlendMode: 'overlay', 
-    height: '600px',
     alignItems: 'center',
     justifyContent: 'center',
+    boxSizing: 'border-box',
+  },
+
+  innerWrapper: {
+    display: 'flex',
+    flexDirection: 'row',
+    gap: '20px', // Space between items
+    padding: '0 20px', // Add left and right padding
+    overflowX: 'auto', // Preserve horizontal scroll if needed
+    width: '100%', // Ensure inner wrapper takes full width of container
+    boxSizing: 'border-box', // Include padding in the width calculation
+    position: 'sticky',
   },
   playlistBox: {
     width: '104px',
@@ -1115,15 +975,15 @@ shareurlbox: {
     textDecoration:'none'
   },
   trackTitle: {
-    margin: 0, // Reset default margin
+    alignSelf: 'center',
     fontWeight: 'bold',
     color:'black',
     textDecoration:'none'
   },
   artistName: {
+    color: 'gray',
+    alignSelf: 'center',
 
-    color: '#131312',
-    margin: 0, // Reset default margin
   },
 
   //for grid overlay
@@ -1213,6 +1073,7 @@ saveButton: {
     borderRadius: '50%',
     objectFit: 'cover',
     border: 'none',
+    //paddingLeft: '10px',
   },
   settingsImage: {
     width: '55px',
@@ -1222,7 +1083,6 @@ saveButton: {
     border: 'none',
   },
   iconButton: {
-    marginTop: '10px',
     border: 'none',
     backgroundColor: 'transparent',
     cursor: 'pointer',
@@ -1306,6 +1166,9 @@ saveButton: {
       width: '45px',
       height: '45px',
     },
+    playlistContainer: {
+      padding: '5px 0',
+    },
   },
 
   '@media (max-width: 480px)': {
@@ -1340,14 +1203,14 @@ saveButton: {
     subtitle: {
       fontSize: '1em',
     },
-    playlistContainer: {
-      padding: '5px 0',
-    },
     playlistCard: {
       padding: '15px', // Increase padding for touch targets
     },
     overlayContent: {
       width: '90%', // Slightly wider on small screens
+    },
+    playlistContainer: {
+      padding: '5px 0',
     },
   },
   
@@ -1514,3 +1377,4 @@ saveButton: {
 };
 
 export default HomePage;
+
