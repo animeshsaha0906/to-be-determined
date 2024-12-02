@@ -17,8 +17,10 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
+
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
+
 
 // Get the genre from the query parameter
 if (!isset($_GET['genre'])) {
@@ -32,11 +34,13 @@ try {
     // Get a valid access token
     $access_token = getValidAccessToken($user_id, $client_id, $client_secret);
 
-    // Spotify API endpoint for getting recommendations based on the provided genre
-    $recommendations_url = "https://api.spotify.com/v1/recommendations?seed_genres=" . urlencode($genre) . "&limit=20";
+
+    // Spotify API endpoint for searching tracks by genre
+    $search_url = "https://api.spotify.com/v1/search?q=genre:" . urlencode($genre) . "&type=track&limit=20";
 
     $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $recommendations_url);
+    curl_setopt($ch, CURLOPT_URL, $search_url);
+
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         'Authorization: Bearer ' . $access_token,
@@ -48,17 +52,21 @@ try {
     // Check if the cURL request was successful
     if ($response === false) {
         http_response_code(500);
-        echo json_encode(['error' => 'Failed to fetch recommendations']);
+
+        echo json_encode(['error' => 'Failed to fetch songs']);
+
         exit();
     }
 
     // Decode the JSON response
-    $recommendations_data = json_decode($response, true);
+
+    $search_data = json_decode($response, true);
 
     // Process the response
-    if (isset($recommendations_data['tracks'])) {
+    if (isset($search_data['tracks']['items'])) {
         $songs = [];
-        foreach ($recommendations_data['tracks'] as $track) {
+        foreach ($search_data['tracks']['items'] as $track) {
+
             $songs[] = [
                 'uri' => $track['uri'],  // Fetching the track URI
                 'song_name' => $track['name'],
@@ -69,7 +77,9 @@ try {
         }
         echo json_encode(['songs' => $songs]);
     } else {
-        echo json_encode(['error' => 'No recommendations found']);
+
+        echo json_encode(['error' => 'No songs found']);
+
     }
 } catch (Exception $e) {
     http_response_code(500);

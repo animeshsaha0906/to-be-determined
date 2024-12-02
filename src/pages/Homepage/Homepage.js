@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 import swipeBG from '../../asset/swipeBG.png';
@@ -42,23 +43,95 @@ const HomePage = () => {
   const handleCloseShareOverlay = () => setShowShareOverlay(false);
   const handleCloseOverlay = () => setShowOverlay(false);
 
+  const menuRef = useRef(null); // Ref for the menu element
+  
+  const [username, setUsername] = useState(null);
+
+  const toggleMenu = () => setShowMenu((prev) => !prev);
+
+  //search feature 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+
+  const searchRef = useRef(null); // Reference to the search dropdown
+
   const menuRef = useRef(null); // Ref for the menu element
   const [username, setUsername] = useState(null);
   
-  
 
-  const toggleMenu = () => setShowMenu((prev) => !prev);
+  
+  const [name, setName] = useState(''); // Name input
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    // Function to fetch username
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include', // Include credentials if necessary
+        });
+
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+
+        const data = await response.json();
+        if (data.success) {
+          setUsername(data.username); // Update state with username
+          setName(data.username); // Pre-populate the form input
+        } else {
+          setError(data.message); // Handle any error messages from the backend
+        }
+      } catch (err) {
+        setError(err.message); // Set error state if the fetch fails
+      } finally {
+        setLoading(false); // Stop loading regardless of success or failure
+      }
+    };
+    fetchUsername();
+  }, []); 
+  // Fetch search results from the backend
+  const fetchSearchResults = async (query) => {
+    if (!query) {
+      setSearchResults([]);
+      return;
+    }
+
+    try {
+      const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/search_users.php?query=${encodeURIComponent(query)}`);
+      const data = await response.json();
+      setSearchResults(data.length ? data : ['No results found']);
+      
+    } catch (error) {
+      console.error('Error fetching search results:', error);
+      setSearchResults(['Error fetching results']);
+    }
+  };
+   //function called when navigating to the profile page 
+   const handleProfileClick = () => {
+    navigate(`/profile/${encodeURIComponent(username)}`);
+    
+  };
+  // Handle input change
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchQuery(value);
+    setShowSearchOverlay(!!value);
+    fetchSearchResults(value);
+  };
+
+  //search feature ends
+
   
 
   const genres = [
     { name: 'Pop', value: 'pop' },
     { name: 'R&B', value: 'r-n-b' },
-    { name: 'Disney', value: 'disney' },
+    { name: 'Alternative', value: 'alternative' },  // Updated
     { name: 'Broadway', value: 'show-tunes' },
-    { name: 'J-Pop', value: 'j-pop' },
+    { name: 'Electronic', value: 'electronic' }, 
     { name: 'Hip-Hop', value: 'hip-hop' },
     { name: 'Sleep', value: 'sleep' },
     { name: 'Folk', value: 'folk' },
@@ -73,9 +146,9 @@ const HomePage = () => {
   ];
 
   const moods = [
-    { name: 'Happy', value: 'happy' },
-    { name: 'Sad', value: 'sad' },
-    { name: 'Energetic', value: 'work-out' },
+    { name: 'Happy', value: 'uplifting' },
+    { name: 'Sad', value: 'sad_indie' },
+    { name: 'Energetic', value: 'edm' },
     { name: 'Chill', value: 'chill' },
   ];
 /*
@@ -114,7 +187,9 @@ const HomePage = () => {
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showMenu]);
   const generateGenrePlaylist = (genre) => {
+
     fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getGenre.php?genre=${genre}`, {
+
       method: 'GET',
       credentials: 'include',
     })
@@ -130,7 +205,9 @@ const HomePage = () => {
   };
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
+
     fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateMoodPlaylist.php?mood=${mood}`, {
+
       method: 'GET',
       credentials: 'include',
     })
@@ -185,7 +262,9 @@ const HomePage = () => {
         break;
     }
   
+
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/savePlaylistToTBD.php', {
+
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -218,7 +297,9 @@ const HomePage = () => {
   };
 
   useEffect(() => {
+
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getRecentlyPlayedTracks.php', {
+
       method: 'GET',
       credentials: 'include',
     })
@@ -238,7 +319,9 @@ const HomePage = () => {
     };
 
     try {
+
       const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateRecommendedPlaylist.php', {
+
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -260,7 +343,9 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
+
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/topArtists.php', {
+
       method: 'GET',
       credentials: 'include',
     })
@@ -337,22 +422,50 @@ const HomePage = () => {
   
 
   return (
+
+    
+    
+   
     <div style={styles.container}>
       
 
       <div style={styles.headerContainer}>
+      
+      
         {/* Top-left "TBD" logo */}
         <div style={styles.logo}>
           <h1 style={styles.logoText}>TBD</h1>
         </div>
-
-        {/* Centered search bar */}
-        <input
-          type="text"
-          placeholder="Search..."
-          style={styles.searchBar}
-        />
-      
+      {/*search feature starts*/}
+      <div style={{ position: 'relative', width: '50%' }}>
+          <input
+            type="text"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={handleSearchChange}
+            style={styles.searchBar}
+          />
+          {showSearchOverlay && (
+            <div ref={searchRef} style={styles.searchDropdown}>
+              {searchResults.map((result, index) => (
+                <div
+                  key={index}
+                  style={styles.searchResultItem}
+                  onClick={() => {
+                    if (result !== 'No results found') {
+                      navigate(`/profile/${encodeURIComponent(result)}`);
+                    }
+                    setSearchQuery(result !== 'No results found' ? result : '');
+                    setShowSearchOverlay(false);
+                  }}
+                  
+                >
+                  {result}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       
       <div style={styles.header}>
    
@@ -702,6 +815,31 @@ const colors = {
 };
 
 const styles = {
+
+  //search feature starts
+ 
+  searchDropdown: {
+    position: 'absolute',
+    top: '40px',
+    left: 0,
+    width: '100%',
+    maxHeight: '200px',
+    overflowY: 'auto',
+    backgroundColor: '#fff',
+    border: '1px solid #ccc',
+    borderRadius: '8px',
+    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+    zIndex: 1000,
+  },
+  searchResultItem: {
+    padding: '10px',
+    cursor: 'pointer',
+    fontSize: '1em',
+    color: '#333',
+    borderBottom: '1px solid #eee',
+  },
+  //search feature ends
+
     shareoverlay: {
     position: 'fixed',
     top: 0,
@@ -756,6 +894,7 @@ shareurlbox: {
   borderRadius: '10px', // Rounded corners for a modern look
   fontFamily: 'Pavanam',
 },
+
 
    //for menu 
    menuToggle: {
@@ -1000,6 +1139,7 @@ shareurlbox: {
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1000,
+    padding:'20px'
 },
 overlayContent: {
   backgroundColor: '#D9D9D9', // Light gray background
@@ -1036,6 +1176,7 @@ genreGrid: {
   padding: '10px',
   width:'fit-content'
 },
+
 moodGrid: {
   display: 'grid',
   gridTemplateColumns: 'repeat(4, 1fr)', // 4 columns
@@ -1168,6 +1309,27 @@ saveButton: {
   },
 
   '@media (max-width: 480px)': {
+    //overlay-reponsive
+    overlay: {
+      padding: '10px', // Reduce padding for very small screens
+    },
+    overlayTitle: {
+      fontSize: '1.2em',
+    },
+    saveButton: {
+      width: '100px',
+      height: '40px',
+      fontSize: '0.9em',
+    },
+    genreGrid: {
+      gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+    },
+    moodGrid: {
+      gridTemplateColumns: 'repeat(auto-fit, minmax(80px, 1fr))',
+    },
+
+
+    
     headerContainer: {
       flexDirection: 'column', // Stack header elements on small screens
       alignItems: 'flex-start',
@@ -1326,6 +1488,29 @@ saveButton: {
     opacity: 1, // Ensure visibility
     gap: '0px',
   },
+
+  //responsive overlay
+  '@media (max-width: 768px)': {
+    overlay: {
+      width: '95%', // Expand overlay width for smaller screens
+      height: '95%', // Adjust height
+    },
+    overlayTitle: {
+      fontSize: '1.5em',
+    },
+    genreGrid: {
+      gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))',
+    },
+    moodGrid: {
+      gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))',
+    },
+    playlistCard: {
+      maxWidth: '150px', // Adjust card size for smaller screens
+    },
+  },
+  
+   
+  
 };
 
 export default HomePage;

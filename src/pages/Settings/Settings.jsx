@@ -100,6 +100,13 @@ export const Settings = () => {
     }
   };
 
+
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  //profile image
+  useEffect(() => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php', {
+      method: 'GET',
+
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
 
@@ -138,6 +145,7 @@ export const Settings = () => {
   const handleUnfollowUser = (username) => {
     fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/unfollowUser.php', {
       method: 'POST',
+
       credentials: 'include',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ friendUsername: username }),
@@ -250,6 +258,9 @@ export const Settings = () => {
   };
 
   useEffect(() => {
+
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', {
+
     const fetchUsername = async () => {
       try {
         const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
@@ -272,6 +283,7 @@ export const Settings = () => {
   }, []);
   useEffect(() => {
     fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php?username=${username}`, {
+
       method: 'GET',
       credentials: 'include',
     })
@@ -402,7 +414,7 @@ useEffect(() => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },

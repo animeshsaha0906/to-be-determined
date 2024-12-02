@@ -59,4 +59,3 @@ function getValidAccessToken($user_id, $client_id, $client_secret) {
 
     return $access_token;
 }
-?>

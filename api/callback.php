@@ -1,6 +1,8 @@
 <?php
 session_start();
 
+
+
 include ('db_connection.php');
 
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
@@ -56,7 +58,9 @@ if ($code) {
 
         // Execute the query and check for success
         if ($stmt->execute()) {
+
             header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/callback'); // Redirect back to React frontend
+
             exit();
         } else {
             echo 'Error saving tokens to the database: ' . $conn->error;
@@ -72,3 +76,4 @@ if ($code) {
 
 $conn->close(); // Close the database connection
 ?>
+
