@@ -445,7 +445,7 @@ useEffect(() => {
             />
           ) : (
             <img
-              src={profilePic}
+              src={profileIcon}
               alt="Default profile"
               style={{
                 width: '40px',
