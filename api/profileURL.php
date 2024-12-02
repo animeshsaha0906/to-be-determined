@@ -9,8 +9,8 @@ header("Content-Type: application/json");
 
 include 'db_connection.php';
 
-if (isset($_GET['userId'])) {
-    $userId = $_GET['userId'];
+if (isset($_GET['username'])) {
+    $username = $_GET['username'];
 
     // Ensure the user is logged in and get the logged-in user's ID from the session
     if (!isset($_SESSION['user_id'])) {
@@ -20,39 +20,43 @@ if (isset($_GET['userId'])) {
 
     $loggedInUserId = $_SESSION['user_id'];
 
-    // Check if the user is trying to search for their own profile
-    if ($userId == $loggedInUserId) {
-        echo json_encode(["error" => "Cannot search for your own profile"]);
-        exit();
+    // Check if the username belongs to the logged-in user to prevent searching for own profile
+    $stmtCheckOwnProfile = $conn->prepare("SELECT id FROM tbdusers WHERE username = ?");
+    $stmtCheckOwnProfile->bind_param("s", $username);
+    $stmtCheckOwnProfile->execute();
+    $resultCheckOwnProfile = $stmtCheckOwnProfile->get_result();
+    
+    if ($resultCheckOwnProfile->num_rows > 0) {
+        $ownUser = $resultCheckOwnProfile->fetch_assoc();
+        if ($ownUser['id'] == $loggedInUserId) {
+            echo json_encode(["error" => "Cannot search for your own profile"]);
+            exit();
+        }
     }
 
-    // Prepare and execute the query to get the user's information
-    $stmt = $conn->prepare("SELECT username, profile_photo FROM tbdusers WHERE id = ?");
+    // Prepare and execute the query to get the user's information by username
+    $stmt = $conn->prepare("SELECT username, profile_photo FROM tbdusers WHERE username = ?");
     if ($stmt) {
-        $stmt->bind_param("i", $userId);
+        $stmt->bind_param("s", $username);
         $stmt->execute();
         $result = $stmt->get_result();
 
         if ($result->num_rows > 0) {
             $user = $result->fetch_assoc();
             
-            // Check if profile_photo exists and encode it, otherwise set it to null
             $user['profile_photo'] = $user['profile_photo'] ? base64_encode($user['profile_photo']) : null;
             
             echo json_encode($user);  // Return the user's data as JSON, including profile_photo
         } else {
             echo json_encode(["error" => "User not found"]);
         }
-        
-
-
 
         $stmt->close();
     } else {
         echo json_encode(["error" => "Failed to prepare statement"]);
     }
 } else {
-    echo json_encode(["error" => "No user ID provided"]);
+    echo json_encode(["error" => "No username provided"]);
 }
 
 $conn->close();

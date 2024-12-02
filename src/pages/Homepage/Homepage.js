@@ -46,6 +46,7 @@ const HomePage = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
   const menuRef = useRef(null); // Ref for the menu element
+  const [username, setUsername] = useState(null);
   
   
 
@@ -80,7 +81,9 @@ const HomePage = () => {
 /*
   useEffect(() => {
     // Check if the user is logged into Spotify
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/check_login_status.php', {
+
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/check_login_status.php', {
+
       credentials: 'include', // Ensure session cookies are included
     })
       .then(response => response.json())
@@ -111,7 +114,7 @@ const HomePage = () => {
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showMenu]);
   const generateGenrePlaylist = (genre) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getGenre.php?genre=${genre}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getGenre.php?genre=${genre}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -127,7 +130,7 @@ const HomePage = () => {
   };
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateMoodPlaylist.php?mood=${mood}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateMoodPlaylist.php?mood=${mood}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -182,7 +185,7 @@ const HomePage = () => {
         break;
     }
   
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/savePlaylistToTBD.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -215,7 +218,7 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getRecentlyPlayedTracks.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -235,7 +238,7 @@ const HomePage = () => {
     };
 
     try {
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/generateRecommendedPlaylist.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -257,7 +260,7 @@ const HomePage = () => {
     }
   };
   const handleShowOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/topArtists.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -268,6 +271,68 @@ const HomePage = () => {
       })
       .catch((err) => console.error('Error fetching top artists:', err));
   };
+
+  const handleShowShareOverlay = async () => {
+    try {
+      // Fetch the logged-in user's username
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
+        method: 'GET',
+        credentials: 'include',
+      });
+  
+      if (!response.ok) {
+        throw new Error('Failed to fetch username');
+      }
+  
+      const data = await response.json();
+      const username = data.username; // Assuming the response includes { "username": "value" }
+  
+      // Extract the base URL up to the first hash (#) to avoid /home inclusion
+      const baseUrl = window.location.href.split('#')[0];
+  
+      // Construct the profile URL with the username
+      const profileLink = `${baseUrl}#/profile/${username}`;
+  
+      // Update state to display the shareable link
+      setSpotifyProfileLink(profileLink);
+      setShowMenu(false);
+      setShowShareOverlay(true);
+    } catch (error) {
+      console.error('Error generating shareable link:', error);
+    }
+  };
+
+   //function called when navigating to the profile page 
+   const handleProfileClick = () => {
+    if (username) {
+        navigate(`/profile/${username}`);
+    } else {
+        console.error("Username not available");
+    }
+  };
+
+  useEffect(() => {
+    async function fetchUsername() {
+        try {
+          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getUsername.php', {
+            method: 'GET',
+            credentials: 'include',  // Ensures cookies are sent
+        });
+        
+            const data = await response.json();
+            if (data.success) {
+                setUsername(data.username);
+            } else {
+                console.error("Failed to fetch username:", data.message);
+            }
+        } catch (error) {
+            console.error("Error fetching username:", error);
+        }
+    }
+ 
+    fetchUsername();
+ }, []);
+  
 
   
 
@@ -328,10 +393,10 @@ const HomePage = () => {
       <li style={styles.menuItem} onClick={() => navigate('/home')}>
         <img src={homeIcon} alt="Home" style={styles.icon} /> Home
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
+      <li style={styles.menuItem} onClick={handleProfileClick}>
         <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+      <li style={styles.menuItem} onClick={handleShowShareOverlay}>
         <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
       </li>
       <li style={styles.menuItem} onClick={() => navigate('/settings')}>
@@ -346,7 +411,7 @@ const HomePage = () => {
 </div>
       {/* profile button */}
       <div style={styles.iconContainer}>
-          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+          <button style={styles.iconButton} onClick={handleProfileClick}>
             <img src={profileImage} alt="Profile" style={styles.profileImage} />
           </button>
       </div>
@@ -607,6 +672,25 @@ const HomePage = () => {
         )}
       </div>
 
+
+
+
+      {showShareOverlay && (
+        <div style={styles.shareoverlay}>
+          <div style={styles.shareoverlayContent}>
+            <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
+            <p style={styles.shareMessage}>Your TBD Profile Link:</p>
+            <div style={styles.shareurlbox}>
+            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black', fontFamily: "Pavanam"}}> 
+              {spotifyProfileLink}
+            </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
     </div>
   );
 };
@@ -618,6 +702,61 @@ const colors = {
 };
 
 const styles = {
+    shareoverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 2000,
+  },
+  shareoverlayContent: {
+    backgroundColor: '#D9D9D9',
+    padding: '20px',
+    borderRadius: '10px',
+    width: '80%',
+    maxWidth:'580px',
+    maxHeight: '80%',
+    overflowY: 'auto',
+    textAlign: 'left', // Ensure left-aligned content
+    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.25)', // Adds a shadow for depth
+  },
+  sharecloseButton: {
+    backgroundColor: '#990F02',
+    color: 'white',
+    border: 'none',
+    padding: '10px 18px',
+    cursor: 'pointer',
+    fontSize: '1.4em',
+    borderRadius: '30px', // Rounded button for a modern look
+    boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
+    fontFamily:'Squada One',
+   
+    top: '20px',
+    right: '20px',
+  },
+  shareMessage: {
+    color: '#990F02', // Bold red to match your theme
+    fontWeight: '500', // Makes the text stand out more
+    fontSize: '2.7em', // Larger size for prominence
+    margin: '2px 0', // Adds spacing
+    textAlign: 'center', // Centers the message for better layout
+    letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
+    lineHeight: '1.0', // Ensures good readability
+    fontFamily: 'Squada One',
+},
+shareurlbox: {
+  textAlign: 'center', // Centers the message 
+  backgroundColor: '#c5c5c5', 
+  padding: '15px 20px', 
+  borderRadius: '10px', // Rounded corners for a modern look
+  fontFamily: 'Pavanam',
+},
+
    //for menu 
    menuToggle: {
     position: 'relative',
