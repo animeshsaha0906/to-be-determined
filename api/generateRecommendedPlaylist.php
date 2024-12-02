@@ -7,7 +7,7 @@ header('Access-Control-Allow-Credentials: true');
 
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    // Set response headers for the OPTIONS request (CORS preflight)
+
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type, Authorization');
@@ -16,10 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-
-
 include('db_connection.php');
-include('token_utils.php'); // Include centralized token handling
+include('token_utils.php');
 
 // Ensure the user is authenticated
 if (!isset($_SESSION['user_id'])) {
@@ -31,6 +29,7 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
+
 
 // Function to make Spotify API requests
 function makeSpotifyApiRequest($url, $accessToken, $method = 'GET', $data = null) {
@@ -69,50 +68,37 @@ function makeSpotifyApiRequest($url, $accessToken, $method = 'GET', $data = null
 
 // Handle POST request for generating recommendations
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $inputData = json_decode(file_get_contents('php://input'), true);
-    $recentlyPlayedTracks = $inputData['recentlyPlayed']; // Track IDs
-
-    // Log received input data for debugging
-    file_put_contents('debug.log', "Input Data: " . json_encode($inputData) . "\n", FILE_APPEND);
-
-    if (empty($recentlyPlayedTracks)) {
-        echo json_encode(['success' => false, 'message' => 'No recently played tracks provided']);
-        exit;
-    }
-
-    // Prepare seeds for the Recommendations API
-    $seedTracks = implode(',', array_slice($recentlyPlayedTracks, 0, 2)); // Use up to 2 tracks as seeds
-
     try {
         // Get a valid access token
         $accessToken = getValidAccessToken($user_id, $client_id, $client_secret);
 
-        // Call the Recommendations API
-        $recommendationsUrl = "https://api.spotify.com/v1/recommendations?seed_tracks=$seedTracks&limit=20";
-        $recommendationsResponse = makeSpotifyApiRequest($recommendationsUrl, $accessToken, 'GET');
+        // Fetch Recently Played Tracks
+        $recentlyPlayedUrl = "https://api.spotify.com/v1/me/player/recently-played?limit=20";
+        $recentlyPlayedResponse = makeSpotifyApiRequest($recentlyPlayedUrl, $accessToken, 'GET');
 
-        // Log the response from the Recommendations API
-        file_put_contents('debug.log', "Recommendations Response: " . json_encode($recommendationsResponse) . "\n", FILE_APPEND);
+        // Log the response for debugging
+        file_put_contents('debug.log', "Recently Played Response: " . json_encode($recentlyPlayedResponse) . "\n", FILE_APPEND);
 
-        // Check for errors in recommendations response
-        if (isset($recommendationsResponse['error']) || empty($recommendationsResponse['tracks'])) {
+        // Check for errors in Recently Played Tracks response
+        if (isset($recentlyPlayedResponse['error']) || empty($recentlyPlayedResponse['items'])) {
             echo json_encode([
                 'success' => false,
-                'message' => 'Failed to get recommendations',
-                'error' => $recommendationsResponse['error'] ?? 'No tracks found'
+                'message' => 'Failed to get recently played tracks',
+                'error' => $recentlyPlayedResponse['error'] ?? 'No tracks found'
             ]);
             exit;
         }
 
-        // Extract recommended track URIs
+        // Create recommendations from Recently Played Tracks
         $recommendedTrackUris = [];
-        foreach ($recommendationsResponse['tracks'] as $track) {
+        foreach ($recentlyPlayedResponse['items'] as $item) {
+            $track = $item['track'];
             $recommendedTrackUris[] = [
                 'uri' => $track['uri'],
                 'song_name' => $track['name'],
-                'artist_name' => $track['artists'][0]['name'], // Assuming the first artist is the main one
-                'album_image' => $track['album']['images'][0]['url'], // Assuming the first image is the best one
-                'external_url' => $track['external_urls']['spotify'] // Spotify external URL
+                'artist_name' => $track['artists'][0]['name'], // First artist
+                'album_image' => $track['album']['images'][0]['url'], // Album image
+                'external_url' => $track['external_urls']['spotify'] // Spotify URL
             ];
         }
 
@@ -128,5 +114,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(['success' => false, 'message' => $e->getMessage()]);
         exit;
     }
+
 }
 ?>
