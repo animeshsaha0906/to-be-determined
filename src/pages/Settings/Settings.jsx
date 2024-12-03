@@ -30,22 +30,6 @@ export const Settings = () => {
  
     const toggleMenu = () => setShowMenu((prev) => !prev);
   
-    useEffect(() => {
-      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php', {
-          method: 'GET',
-          credentials: 'include',
-      })
-          .then(response => response.json())
-          .then(data => {
-              if (data.success) {
-                  setFollowedUsers(data.followedUsers);
-              } else {
-                  console.error(data.message);
-              }
-          })
-          .catch(err => console.error('Error fetching followed users:', err));
-  }, []);
-  
       //for hamburger menu
       useEffect(() => {
         const handleClickOutside = (event) => {
@@ -66,7 +50,7 @@ export const Settings = () => {
     const [profilePhoto, setProfilePhoto] = useState(null);
     //profile image
     useEffect(() => {
-      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSettingProfilePhoto.php', {
+      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getSettingProfilePhoto.php', {
         method: 'GET',
         credentials: 'include',
       })
@@ -91,7 +75,22 @@ export const Settings = () => {
     }, []);
 
   
-
+    const refreshFollowedUsers = () => {
+      fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php?username=${username}`, {
+        method: 'GET',
+        credentials: 'include',
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            setFollowedUsers(data.followedUsers);
+          } else {
+            console.error(data.message);
+          }
+        })
+        .catch((err) => console.error('Error refreshing followed users:', err));
+    };
+    
      //function called when navigating to the profile page 
   const handleProfileClick = () => {
     if (username) {
@@ -100,6 +99,13 @@ export const Settings = () => {
         console.error("Username not available");
     }
   };
+
+
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  //profile image
+  useEffect(() => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php', {
+      method: 'GET',
 
   const [spotifyProfileLink, setSpotifyProfileLink] = useState(''); 
   const [showShareOverlay, setShowShareOverlay] = useState(false); // Overlay for sharing profile
@@ -136,6 +142,29 @@ export const Settings = () => {
   };
   
 
+  const handleUnfollowUser = (username) => {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/unfollowUser.php', {
+      method: 'POST',
+
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ friendUsername: username }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          addNotification(`Unfollowed ${username}`);
+          setIsFollowing(false); // Update follow status
+        refreshFollowedUsers(); // Refresh the followed users list
+          setFollowedUsers((prev) =>
+            prev.filter((user) => user.username !== username)
+          );
+        } else {
+          alert(`Failed to unfollow: ${data.message}`);
+        }
+      })
+      .catch((error) => console.error('Error unfollowing user:', error));
+  };
   
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
@@ -229,6 +258,9 @@ export const Settings = () => {
   };
 
   useEffect(() => {
+
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getSpotifyName.php', {
+
     const fetchUsername = async () => {
       try {
         const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
@@ -249,7 +281,23 @@ export const Settings = () => {
   
     fetchUsername();
   }, []);
+  useEffect(() => {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php?username=${username}`, {
 
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          setFollowedUsers(data.followedUsers);
+        } else {
+          console.error(data.message);
+        }
+      })
+      .catch((err) => console.error('Error fetching followed users:', err));
+  }, [username]); // Run only once on mount
+  
   
 const checkFollowStatus = (friendUsername) => {
   fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/checkFollowStatus.php', {
@@ -366,7 +414,7 @@ useEffect(() => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
+    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },
@@ -524,6 +572,8 @@ const handleDeleteAccount = async () => {
         if (data.success) {
           // Add notification
           addNotification(`Followed ${friendUsername} successfully`);
+          refreshFollowedUsers(); 
+          setIsFollowing(true);
   
           // Fetch followed users again to update the list
           fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/getFollowedUsers.php', {
@@ -692,58 +742,71 @@ return (
 
   {/* Followed Users */}
   <div className="following-section" style={{ marginBottom: '10px' }}>
-    {followedUsers.length > 0 ? (
-      followedUsers.map((user, index) => (
+  {followedUsers.length > 0 ? (
+    followedUsers.map((user, index) => (
+      <div
+        key={index}
+        className="followed-user"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between', // Add space between items
+          padding: '10px',
+          backgroundColor: '#fff',
+          borderRadius: '20px',
+          marginBottom: '10px',
+          border: '1px solid #ddd',
+          boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)',
+        }}
+      >
         <div
-          key={index}
-          className="followed-user"
           onClick={() => navigate(`/profile/${user.username}`)}
-          style={{
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            padding: '10px',
-            backgroundColor: '#fff',
-            borderRadius: '20px', // Rounded corners for each user box
-            marginBottom: '10px',
-            border: '1px solid #ddd',
-            boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)', // Subtle shadow for depth
-          }}
+          style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}
         >
-          {user.profile_photo ? (
-            <img
-              src={`data:image/jpeg;base64,${user.profile_photo}`}
-              alt={`${user.username}'s profile`}
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%', // Circular profile picture
-                marginRight: '10px',
-                border: '1px solid #ccc',
-              }}
-            />
-          ) : (
-            <img
-              src={profilePic}
-              alt="Default profile"
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%',
-                marginRight: '10px',
-                border: '1px solid #ccc',
-              }}
-            />
-          )}
-          <span style={{ fontSize: '1rem', fontWeight: '500' }}>{user.username}</span>
+          <img
+            src={
+              user.profile_photo
+                ? `data:image/jpeg;base64,${user.profile_photo}`
+                : profilePic
+            }
+            alt={`${user.username}'s profile`}
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              marginRight: '10px',
+              border: '1px solid #ccc',
+            }}
+          />
+          <span style={{ fontSize: '1rem', fontWeight: '500' }}>
+            {user.username}
+          </span>
         </div>
-      ))
-    ) : (
-      <p style={{ padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
-        You are not following anyone yet.
-      </p>
-    )}
-  </div>
+        <div>
+          <button
+            className="remove-btn"
+            style={{
+              backgroundColor: 'transparent',
+              color: '#FF0000',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '1.5rem',
+              lineHeight: '1',
+            }}
+            onClick={() => handleUnfollowUser(user.username)}
+          >
+            ✖
+          </button>
+        </div>
+      </div>
+    ))
+  ) : (
+    <p style={{ padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
+      You are not following anyone yet.
+    </p>
+  )}
+</div>
+
 
   {/* Add Friend Button */}
   <div className="add-friend">
@@ -830,10 +893,10 @@ return (
   </div>
 )}
 
- {showFoundFriendOverlay && foundUser && (
+{showFoundFriendOverlay && foundUser && (
   <div className="overlay">
     <div className="overlay-content" style={{ textAlign: "center", padding: "20px", position: "relative" }}>
-      {/* Red Cross Button */}
+      {/* Close Button */}
       <button
         className="close-btn"
         onClick={() => setShowFoundFriendOverlay(false)}
@@ -869,54 +932,31 @@ return (
       />
       <h2 style={{ fontSize: "1.5rem", fontWeight: "bold" }}>{foundUser.username}</h2>
 
-      {/* Following or Add Friend Button */}
-      {isFollowing ? (
-        <button
-          className="following-btn"
-          style={{
-            backgroundColor: "#FF0000", // Red background
-            color: "white",
-            border: "none",
-            padding: "10px 20px",
-            fontSize: "1rem",
-            cursor: "default",
-            borderRadius: "5px",
-          }}
-          disabled
-        >
-          Following
-        </button>
-      ) : (
-        <button
-          className="found-friend-add-btn"
-          style={{
-            backgroundColor: "#FF0000", // Red background for "Add Friend"
-            color: "white",
-            border: "none",
-            padding: "10px 20px",
-            fontSize: "1rem",
-            cursor: "pointer",
-            borderRadius: "5px",
-          }}
-          onClick={() => {
-            setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
-            handleAddFriend(foundUser.username);
-          }}
-        >
-          Follow
-        </button>
-      )}
+      {/* Follow/Unfollow Button */}
+      <button
+        className="toggle-follow-btn"
+        style={{
+          backgroundColor: isFollowing ? "#FF0000" : "#4CAF50", // Red for "Following", Green for "Follow"
+          color: "white",
+          border: "none",
+          padding: "10px 20px",
+          fontSize: "1rem",
+          cursor: "pointer",
+          borderRadius: "5px",
+        }}
+        onClick={() => {
+          if (isFollowing) {
+            handleUnfollowUser(foundUser.username); // Unfollow logic
+          } else {
+            handleAddFriend(foundUser.username); // Follow logic
+          }
+        }}
+      >
+        {isFollowing ? "Following" : "Follow"}
+      </button>
     </div>
   </div>
 )}
-
-
-
-
-
-
-
-      
 
       {/* CHANGE INFO */}
       <div className="infoChange">

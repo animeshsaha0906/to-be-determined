@@ -15,8 +15,10 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
+
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
+
 
 try {
     // Get a valid access token using the utility function
@@ -47,4 +49,6 @@ try {
     echo json_encode(['error' => $e->getMessage()]);
     exit();
 }
+
 ?>
+
