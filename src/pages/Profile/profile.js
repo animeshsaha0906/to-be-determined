@@ -32,7 +32,7 @@ const Profile = () => {
   const { username } = useParams();
   const [name, setName] = useState('');
   const navigate = useNavigate();
-
+/*
   //USERNAME
   useEffect(() => {
     // Function to fetch username
@@ -61,7 +61,7 @@ const Profile = () => {
       }
     };
     fetchUsername();
-  }, []);
+  }, []);*/
   const handleSettingsClick = () => {
     navigate('/settings');
   };

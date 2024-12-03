@@ -2,6 +2,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+/** @jsxImportSource @emotion/react */
+import { css } from '@emotion/react';
 
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
@@ -18,6 +20,7 @@ import shareIcon from './shareIcon.png';
 import logoutIcon from './logoutIcon.png';
 
 const HomePage = () => {
+  
   const navigate = useNavigate();
   const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
@@ -58,6 +61,18 @@ const HomePage = () => {
   const [name, setName] = useState(''); // Name input
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  //trying to make it responsive 
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []); 
+
   useEffect(() => {
     // Function to fetch username
     const fetchUsername = async () => {
@@ -86,6 +101,7 @@ const HomePage = () => {
     };
     fetchUsername();
   }, []); 
+  
   // Fetch search results from the backend
   const fetchSearchResults = async (query) => {
     if (!query) {
@@ -117,8 +133,19 @@ const HomePage = () => {
   };
 
   //search feature ends
+const genreGrid = css`
+
+
+  display: 'grid',
+  gridTemplateColumns: 'repeat(5, 1fr)', // 5 columns
+  
+  gap: '40px',
+  width: '100%',
+  padding: '10px',
+  width:'fit-content'
 
   
+ `;
 
   const genres = [
     { name: 'Pop', value: 'pop' },
@@ -338,8 +365,36 @@ const HomePage = () => {
       .catch((err) => console.error('Error fetching top artists:', err));
   };
 
-  
+  const dynamicStyles = {
+    recentlyPlayedGrid: {
+      display: 'grid',
+      gridTemplateColumns: isMobile ? 'repeat(auto-fit, 1fr)' : 'repeat(5, 1fr)', // Use isMobile state
+      gap: '40px',
+      width: '100%',
+      padding: '10px',
+    },
+  };
+  const dynamicGridStyles = {
+  genreGrid: {
+    display: 'grid',
+    gridTemplateColumns: isMobile ? 'repeat(auto-fit, 1fr)' : 'repeat(5, 1fr)', // 5 columns
+    gap: '40px',
+    width: '100%',
+    padding: '10px',
+    width:'fit-content'
+  },
 
+}
+const dynamicMoodStyles = {
+  moodGrid: {
+  display: 'grid',
+  gridTemplateColumns: isMobile ? 'repeat(auto-fit, 1fr)' : 'repeat(5, 1fr)',
+  gap: '60px',
+  width: '100%',
+  padding: '10px',
+  width:'fit-content'
+},
+}
   return (
 
     
@@ -524,7 +579,7 @@ const HomePage = () => {
         <div style={styles.overlayContent}>
             <button style={styles.closeButton} onClick={closeGenreOverlay}>&times;</button>
             <h1 style={styles.overlayTitle}>GENRE</h1>
-            <div style={styles.genreGrid}>
+            <div style={dynamicGridStyles.genreGrid}>
                 {genres.map((genre) => (
                     <button
                         key={genre.value}
@@ -547,7 +602,7 @@ const HomePage = () => {
         <div style={styles.overlayContent}>
             <button style={styles.closeButton} onClick={closeMoodOverlay}>&times;</button>
             <h1 style={styles.overlayTitle}>MOOD</h1>
-            <div style={styles.moodGrid}>
+            <div style={dynamicMoodStyles.moodGrid}>
                 {moods.map((mood) => (
                     <button
                         key={mood.value}
@@ -589,7 +644,7 @@ const HomePage = () => {
               )}
             </div>
             <h3>Your Recommended Playlist</h3>
-            <div style={styles.recentlyPlayedGrid}>
+            <div style={dynamicStyles.recentlyPlayedGrid}>
             {recommendedTrackUris.map((tracks) => (
               <div key={tracks.uri} style={styles.playlistCard}>
                 <a href={tracks.external_url} target="_blank" rel="noopener noreferrer">
@@ -634,7 +689,7 @@ const HomePage = () => {
               )}
             </div>
             <h3>Your {selectedGenre} Genre Playlist</h3>
-            <div style={styles.genreGrid}>
+            <div style={dynamicStyles.recentlyPlayedGrid}>
             {genrePlaylist?.map((song) => (
               <div key={song.external_urls.spotify} style={styles.playlistCard}>
                 <a href={song.external_urls.spotify} target="_blank" rel="noopener noreferrer">
@@ -671,7 +726,7 @@ const HomePage = () => {
                 )}
               </div>
             <h3>Your {selectedMood} Mood Playlist</h3>
-            <div style={styles.genreGrid}>
+            <div style={dynamicStyles.recentlyPlayedGrid}>
             {moodPlaylist?.map((track) => (
               <div key={track.uri} style={styles.playlistCard}>
                 <a href={track.external_urls?.spotify} target="_blank" rel="noopener noreferrer">
@@ -715,6 +770,8 @@ const colors = {
 };
 
 const styles = {
+
+ 
   //search feature starts
  
   searchDropdown: {
@@ -907,14 +964,7 @@ const styles = {
     gap: '0px',
     cursor: 'pointer',
   },
-  playlistGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))',
-    gap: '20px',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: '86px', // Align the grid with the top offset
-  },
+
   
   playlistCard: {
     width: '200px',
@@ -1101,14 +1151,35 @@ saveButton: {
     outline: 'none', // Remove focus outline
     margin: '10px auto', // Center horizontally
   },
-  recentlyPlayedGrid: {
+  
+    recentlyPlayedGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(5, 1fr)', // Use isMobile state
+      gap: '40px',
+      width: '100%',
+      padding: '10px',
+    },
+  
+
+  genreGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(5, 1fr)', // 5 columns
+    gridTemplateColumns: 'repeat(5, 1fr)',
     gap: '40px',
     width: '100%',
     padding: '10px',
     width:'fit-content'
   },
+
+
+
+  moodGrid: {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(5, 1fr)',
+  gap: '60px',
+  width: '100%',
+  padding: '10px',
+  width:'fit-content'
+},
 
   recentlyPlayedBox: {
     backgroundColor: colors.white,
