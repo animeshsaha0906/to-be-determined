@@ -46,7 +46,7 @@ const [isFollowing, setIsFollowing] = useState(false);
   const { username } = useParams();
   const [name, setName] = useState('');
   const navigate = useNavigate();
-
+/*
   //USERNAME
   useEffect(() => {
     // Function to fetch username
@@ -75,7 +75,7 @@ const [isFollowing, setIsFollowing] = useState(false);
       }
     };
     fetchUsername();
-  }, []);
+  }, []);*/
   const handleSettingsClick = () => {
     navigate('/settings');
   };
