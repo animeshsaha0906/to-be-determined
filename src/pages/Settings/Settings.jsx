@@ -21,11 +21,138 @@ import logoutIcon from './logoutIcon.png';
 export const Settings = () => {
   const navigate = useNavigate();
 
+  //Stuff For changing info 
+
+
+  //For change Info Overlay 
+  const [showChangeInfoOverlay, setShowChangeInfoOverlay] = useState(false); // Controls visibility
+  const [currentPassword, setCurrentPassword] = useState(""); // Holds the current password input
+
+  // Handler to open the Change Info Overlay
+  const openChangeInfoOverlay = () => {
+    setShowChangeInfoOverlay(true);
+  };
+
+  //Handler to close Change Info Overlay 
+  const closeChangeInfoOverlay = () => {
+    setShowChangeInfoOverlay(false);
+    setCurrentPassword(""); // Reset input when closing
+  };
+
+  // Hook up to existing "Update" button
+  const handleUpdate = () => {
+    openChangeInfoOverlay(); // Show the overlay when Update is clicked
+  };
+
+  // Handler for Confirm Button in the Overlay
+  const handleConfirmPassword = async () => {
+    if (!currentPassword) {
+      alert("Please enter your current password.");
+      return;
+    }
+    try {
+        // Validate the current password
+        const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/validate_password.php", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ current_password: currentPassword }),
+        });
+    
+        const result = await response.json();
+    
+        if (result.success) {
+          closeChangeInfoOverlay();
+          // Proceed with form submission or other logic here
+          await handleSubmit(); // Call the original update logic
+        } else {
+          closeChangeInfoOverlay();
+          setMessage({ text: "Wrong Password Entered, Try Again", type: "error" });
+          return;
+        }
+      } catch (error) {
+        alert("An error occurred. Please try again later.");
+      }
+    };
+
+    const handleSubmit = async () => {
+
+        // Check if a new password is being provided and validate its strength
+        if (newPassword && !validatePasswordStrength(newPassword)) {
+          setMessage({
+            text: "Password must be at least 8 characters, contain upper and lowercase letters, a number, and a special character.",
+            type: "error",
+          });
+          return;
+        }
+      
+        if (name && !validateUsername(name)) {
+          setMessage({
+            text: "Username can only contain lowercase letters, numbers, underscores, and periods.",
+            type: "error",
+          });
+          return;
+        }
+      
+          const formData = {
+            username: name,
+            email,
+            password,
+            confirm_password: newPassword,
+          };
+        
+          try {
+            const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/update_settings.php", {
+              method: "POST",
+              credentials: "include", // Ensure session cookies are included
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(formData), // Send the form data as JSON
+            });
+        
+            const result = await response.json(); // Get the JSON response
+        
+            // Handle success or error from the backend response
+            if (result.success) {
+              setMessage({ text: result.message, type: "success" });
+              setUsername(name); // Update the displayed username
+              // Optionally, reset other form fields
+              // setEmail('');
+              // setPassword('');
+              // setNewPassword('');
+            } else {
+              setMessage({ text: result.message, type: "error" });
+            }
+          } catch (error) {
+            setMessage({ text: "An error occurred. Please try again.", type: "error" });
+          }
+        };
+
+            // Password strength validation
+    const validatePasswordStrength = (password) => {
+        const minLength = 8;
+        const hasUpperCase = /[A-Z]/.test(password);
+        const hasLowerCase = /[a-z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+        return password.length >= minLength && hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar;
+      };
+  
+      //Username restrictions
+      const validateUsername = (username) => {
+        const usernameRegex = /^[a-z0-9._]+$/; // Only lowercase letters, numbers, underscores, and periods
+        return usernameRegex.test(username);
+      };
+    
 
 
     //for hamburger menu
     const menuRef = useRef(null); // Ref for the menu element
     const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
+    const [followedUsers, setFollowedUsers] = useState([]);
+ 
     const toggleMenu = () => setShowMenu((prev) => !prev);
   
       //for hamburger menu
@@ -48,7 +175,7 @@ export const Settings = () => {
     const [profilePhoto, setProfilePhoto] = useState(null);
     //profile image
     useEffect(() => {
-      fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getProfilePhoto.php', {
+      fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSettingProfilePhoto.php', {
         method: 'GET',
         credentials: 'include',
       })
@@ -72,6 +199,23 @@ export const Settings = () => {
         });
     }, []);
 
+  
+    const refreshFollowedUsers = () => {
+      fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getFollowedUsers.php?username=${username}`, {
+        method: 'GET',
+        credentials: 'include',
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            setFollowedUsers(data.followedUsers);
+          } else {
+            console.error(data.message);
+          }
+        })
+        .catch((err) => console.error('Error refreshing followed users:', err));
+    };
+    
      //function called when navigating to the profile page 
   const handleProfileClick = () => {
     if (username) {
@@ -104,13 +248,46 @@ export const Settings = () => {
 
   const handleCloseShareOverlay = () => setShowShareOverlay(false);
 
-    
+  const addNotification = (message) => {
+    const newNotification = { id: Date.now(), text: message };
+  
+    setNotifications((prev) => [...prev, newNotification]);
+  
+    // Automatically remove notification after 5 seconds
+    setTimeout(() => {
+      setNotifications((prev) => prev.filter((notif) => notif.id !== newNotification.id));
+    }, 5000);
+  };
+  
 
+  const handleUnfollowUser = (username) => {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/unfollowUser.php', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ friendUsername: username }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          addNotification(`Unfollowed ${username}`);
+          setIsFollowing(false); // Update follow status
+        refreshFollowedUsers(); // Refresh the followed users list
+          setFollowedUsers((prev) =>
+            prev.filter((user) => user.username !== username)
+          );
+        } else {
+          alert(`Failed to unfollow: ${data.message}`);
+        }
+      })
+      .catch((error) => console.error('Error unfollowing user:', error));
+  };
   
   // Overlay states
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
   const [isDeleteOverlayVisible, setDeleteOverlayVisible] = useState(false);
   const [newProfilePhoto, setNewProfilePhoto] = useState(null);
+  const [isFollowing, setIsFollowing] = useState(false);
 
   // Form states
   const [name, setName] = useState(''); // Name input
@@ -168,19 +345,12 @@ export const Settings = () => {
   const closeProfileUrlOverlay = () => setShowProfileUrlOverlay(false);
 
 
-
-
-
-
-
-
   const handleSearchURL = () => {
-    const match = profileUrl.match(/#\/profile\/([\w\d_]+)$/); // Matches a username format
+    const match = profileUrl.match(/#\/profile\/([\w\d_.]+)$/); // Allow periods in usernames
 
-    if (match) {
+      if (match) {
         const username = match[1];
-        
-        fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileURL.php?username=${username}`, {
+        fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileURL.php?username=${username}`, {
             method: 'GET',
             credentials: 'include'
         })
@@ -207,72 +377,115 @@ export const Settings = () => {
     } else {
         alert("Invalid profile URL format. Please enter a valid profile URL.");
     }
+  };
+
+  useEffect(() => {
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include',
+        });
+  
+        const data = await response.json();
+        if (data.success && data.username) {
+          setUsername(data.username); // set username 
+        } else {
+          console.error("Failed to fetch username:", data.message);
+        }
+      } catch (error) {
+        console.error("Error fetching username:", error);
+      }
+    };
+  
+    fetchUsername();
+  }, []);
+  useEffect(() => {
+    fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getFollowedUsers.php?username=${username}`, {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          setFollowedUsers(data.followedUsers);
+        } else {
+          console.error(data.message);
+        }
+      })
+      .catch((err) => console.error('Error fetching followed users:', err));
+  }, [username]); // Run only once on mount
+  
+  
+const checkFollowStatus = (friendUsername) => {
+  fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/checkFollowStatus.php', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({
+      friendUsername: friendUsername,
+    }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        setIsFollowing(data.following); // Update state with follow status
+      } else {
+        console.error(data.message);
+      }
+    })
+    .catch((error) => console.error('Error checking follow status:', error));
 };
-
-
 
 
 // Function to handle searching by name
 const handleSearchName = () => {
-  if (!profileName || profileName.trim() === "") {
-      alert("Please enter a valid username.");
-      return;
+  if (!profileName.trim()) {
+    alert("Please enter a valid username.");
+    return;
   }
 
-  fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
-      method: 'GET',
-      credentials: 'include'
+  fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+    method: 'GET',
+    credentials: 'include',
   })
-  .then(response => response.json())
-  .then(userData => {
+    .then((response) => response.json())
+    .then((userData) => {
       if (userData.success) {
-          const loggedInUsername = userData.username.trim();
+        const loggedInUsername = userData.username.trim();
 
-          if (profileName.trim() === loggedInUsername) {
-              alert("You cannot add yourself as a friend!");
-              return;
-          }
+        if (profileName.trim() === loggedInUsername) {
+          alert("You cannot add yourself as a friend!");
+          return;
+        }
 
-          fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/profileNameSearch.php', {
-              method: 'POST',
-              headers: {
-                  'Content-Type': 'application/x-www-form-urlencoded'
-              },
-              body: new URLSearchParams({
-                  username: profileName.trim(),
-                  loggedInUsername: loggedInUsername
-              })
-          })
-          .then(response => response.json())
-          .then(data => {
-              if (data.success) {
-                  // If user is found, check if they have a profile photo
-                  const profilePicSrc = data.profile_photo
-                      ? `data:image/jpeg;base64,${data.profile_photo}`
-                      : profilePic; // Use default if no profile photo
-
-                  setFoundUser({ username: profileName.trim(), profilePic: profilePicSrc });
-                  setShowFoundFriendOverlay(true);
-                  closeProfileNameOverlay();
-              } else {
-                  alert("No User Found By That Name");
-              }
-          })
-          .catch(error => {
-              console.error("Error searching for user:", error);
-              alert("Error fetching user data");
+        fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/profileNameSearch.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            username: profileName.trim(),
+            loggedInUsername,
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              const profilePicSrc = data.profile_photo
+                ? `data:image/jpeg;base64,${data.profile_photo}`
+                : profilePic;
+              setFoundUser({ username: data.username, profilePic: profilePicSrc });
+              checkFollowStatus(data.username);
+              setShowFoundFriendOverlay(true);
+              closeProfileNameOverlay(); // Close the overlay
+            } else {
+              alert("No User Found By That Name");
+            }
           });
-      } else {
-          alert("Error retrieving logged-in user info.");
       }
-  })
-  .catch(error => {
-      console.error("Error fetching logged-in user data:", error);
-      alert("Error retrieving logged-in user info.");
-  });
+    });
 };
-
-
 
 
 
@@ -292,23 +505,25 @@ const handleSearchName = () => {
   
 
   
+  
   // Fetch Spotify Name on mount
-  useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php', {
-      method: 'GET',
-      credentials: 'include', // Ensure session cookies are included
+useEffect(() => {
+
+  fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php?username=${encodeURIComponent(username)}`, {
+    method: 'GET',
+    credentials: 'include', // Ensure session cookies are included
+  })
+    .then(response => response.json())
+    .then(data => {
+      if (data && data.spotifyName) { // Check for the correct property
+        setSpotifyName(data.spotifyName); // Set the Spotify name
+        localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
+      } else {
+        console.error('No Spotify name found in response:', data);
+      }
     })
-      .then(response => response.json())
-      .then(data => {
-        if (data && data.spotifyName) { // Check for the correct property
-          setSpotifyName(data.spotifyName); // Set the Spotify name
-          localStorage.setItem('spotifyName', JSON.stringify(data.spotifyName)); // Store locally for caching
-        } else {
-          console.error('No Spotify name found in response:', data);
-        }
-      })
-      .catch(err => console.error('Error fetching Spotify Name:', err));
-  }, []);
+    .catch(err => console.error('Error fetching Spotify Name:', err));
+}, [username]); // Dependency array includes 'username'
 
 
 
@@ -317,7 +532,7 @@ const handleSearchName = () => {
 const handleDeleteAccount = async () => {
   try {
     // Send a POST request to the delete_account.php endpoint
-    const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/delete_account.php', {
+    const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/delete_account.php', {
       method: 'POST',
       credentials: 'include', // Ensure session cookies are included
       headers: { 'Content-Type': 'application/json' },
@@ -350,7 +565,7 @@ const handleDeleteAccount = async () => {
     // Function to fetch username
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
+        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -386,62 +601,6 @@ const handleDeleteAccount = async () => {
   const toggleNewPasswordVisibility = () => setShowNewPassword(!showNewPassword);
 
 
-    // Password strength validation
-    const validatePasswordStrength = (password) => {
-      const minLength = 8;
-      const hasUpperCase = /[A-Z]/.test(password);
-      const hasLowerCase = /[a-z]/.test(password);
-      const hasNumber = /\d/.test(password);
-      const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-  
-      return password.length >= minLength && hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar;
-    };
-
-
-  // Handle form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // Validate new password strength
-    if (!validatePasswordStrength(newPassword)) {
-      setMessage({ text: "Password must be at least 8 characters long, contain uppercase and lowercase letters, a number, and a special character.", type: "error" });
-      return;
-    }
-
-    const formData = {
-      username: name,
-      email,
-      password,
-      confirm_password: newPassword,
-    };
-
-    try {
-      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/update_settings.php", {
-        method: "POST",
-        credentials: 'include', // Ensure session cookies are included
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData), // Send the form data as JSON
-      });
-
-      const result = await response.json(); // Get the JSON response
-
-      // Handle success or error from the backend response
-      if (result.success) {
-        setMessage({ text: result.message, type: "success" });
-        setUsername(name); // Update the displayed username
-        // Optionally, reset other form fields
-        // setEmail('');
-        // setPassword('');
-        // setNewPassword('');
-      } else {
-        setMessage({ text: result.message, type: "error" });
-      }
-    } catch (error) {
-      setMessage({ text: "An error occurred. Please try again.", type: "error" });
-    }
-  };
 
   // Handle overlay toggles
   const toggleOverlay = () => setIsOverlayVisible(!isOverlayVisible);
@@ -450,13 +609,58 @@ const handleDeleteAccount = async () => {
 
 
   // Handle adding a friend
-  const handleAddFriend = () => {
-    if (friendName.trim()) {
-      setNotifications([...notifications, `Friend request sent to ${friendName}`]);
-      setFriendName(''); // Clear the input after sending
+  // Handle adding a friend
+  const handleAddFriend = (friendUsername) => {
+    if (!friendUsername) {
+      alert("Invalid username!");
+      return;
     }
+  
+    // Close the overlay before sending the request
+    setShowFoundFriendOverlay(false);
+  
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/addFriend.php', {
+      method: 'POST',
+      credentials: 'include', // Include session cookies
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        friendUsername: friendUsername, // The username of the friend to add
+      }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          // Add notification
+          addNotification(`Followed ${friendUsername} successfully`);
+          refreshFollowedUsers(); 
+          setIsFollowing(true);
+  
+          // Fetch followed users again to update the list
+          fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getFollowedUsers.php', {
+            method: 'GET',
+            credentials: 'include',
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                setFollowedUsers(data.followedUsers); // Update the list dynamically
+              } else {
+                console.error(data.message);
+              }
+            })
+            .catch(err => console.error('Error fetching followed users:', err));
+        } else {
+          alert(`Failed to add friend: ${data.message}`);
+        }
+      })
+      .catch((error) => {
+        console.error('Error adding friend:', error);
+        alert('An error occurred. Please try again.');
+      });
   };
-
+  
   // Render loading or error message if applicable
   if (loading) {
     return <div>Loading...</div>;
@@ -484,7 +688,7 @@ const handleDeleteAccount = async () => {
     formData.append("profile_photo", newProfilePhoto);
   
     try {
-      const response = await fetch("https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/uploadProfilePhoto.php", {
+      const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/uploadProfilePhoto.php", {
         method: "POST",
         credentials: "include",
         body: formData,
@@ -594,31 +798,97 @@ return (
       
       
       
-      {/* FRIENDS MANAGEMENT */}
-      <div className="friends-tab">
-        {/* Overlay shown on hover */}
-        <h1>Manage Friends</h1>
-        <div className="notifications">
-          {notifications.length > 0 ? (
-            notifications.map((notification, index) => (
-              <div key={index} className="notification">
-                {notification}
-              </div>
-            ))
-          ) : (
-            <div className="notification">No notifications</div>
-          )}
+     {/* FRIENDS MANAGEMENT */}
+<div className="friends-tab">
+  <h1 style={{ marginBottom: '10px', fontSize: '1.5rem' }}>Following</h1>
+
+  {/* Followed Users */}
+  <div className="following-section" style={{ marginBottom: '10px' }}>
+  {followedUsers.length > 0 ? (
+    followedUsers.map((user, index) => (
+      <div
+        key={index}
+        className="followed-user"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between', // Add space between items
+          padding: '10px',
+          backgroundColor: '#fff',
+          borderRadius: '20px',
+          marginBottom: '10px',
+          border: '1px solid #ddd',
+          boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)',
+        }}
+      >
+        <div
+          onClick={() => navigate(`/profile/${user.username}`)}
+          style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}
+        >
+          <img
+            src={
+              user.profile_photo
+                ? `data:image/jpeg;base64,${user.profile_photo}`
+                : profilePic
+            }
+            alt={`${user.username}'s profile`}
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              marginRight: '10px',
+              border: '1px solid #ccc',
+            }}
+          />
+          <span style={{ fontSize: '1rem', fontWeight: '500' }}>
+            {user.username}
+          </span>
         </div>
-
-        <div className="add-friend">
-          
-          <button className="add-button" onClick={openAddFriendOverlay}>
-          Add Friend
+        <div>
+          <button
+            className="remove-btn"
+            style={{
+              backgroundColor: 'transparent',
+              color: '#FF0000',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '1.5rem',
+              lineHeight: '1',
+            }}
+            onClick={() => handleUnfollowUser(user.username)}
+          >
+            ✖
           </button>
-
         </div>
       </div>
+    ))
+  ) : (
+    <p style={{ padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
+      You are not following anyone yet.
+    </p>
+  )}
+</div>
 
+
+  {/* Add Friend Button */}
+  <div className="add-friend">
+    <button
+      className="add-button"
+      onClick={openAddFriendOverlay}
+      style={{
+        padding: '8px 16px',
+        backgroundColor: '#990F02',
+        color: '#fff',
+        border: 'none',
+        borderRadius: '5px',
+        fontSize: '0.9rem',
+        cursor: 'pointer',
+      }}
+    >
+      Follow
+    </button>
+  </div>
+</div>
 
 
 
@@ -636,75 +906,119 @@ return (
         </div>
       </div>
     )}
-
-
-  {/* Search By Profile URL Overlay */}
-  {showProfileUrlOverlay && (
-      <div className="overlay">
-      <div className="overlay-content">
-          <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
-          <h2>Find Friends by Profile URL</h2>
-          <input
-              type="text"
-              placeholder="Enter Profile URL"
-              className="profile-url-input"
-              value={profileUrl}
-              onChange={(e) => setProfileUrl(e.target.value)}
-          />
-          <button className="search-profile-url-btn" onClick={handleSearchURL}>
-              Search
-          </button>
-      </div>
+{showProfileUrlOverlay && (
+  <div
+    className="overlay"
+    onClick={closeProfileUrlOverlay} // Close overlay when clicking the background
+  >
+    <div
+      className="overlay-content"
+      onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the content
+    >
+      <button className="add-friend-close-btn" onClick={closeProfileUrlOverlay}>X</button>
+      <h2>Find Friends by Profile URL</h2>
+      <input
+        type="text"
+        placeholder="Enter Profile URL"
+        className="profile-url-input"
+        value={profileUrl}
+        onChange={(e) => setProfileUrl(e.target.value)}
+      />
+      <button className="search-profile-url-btn" onClick={handleSearchURL}>
+        Search
+      </button>
+    </div>
   </div>
-    )}
-
-{/* Search By profile name Overlay */}
+)}
 {showProfileNameOverlay && (
-      <div className="overlay">
-      <div className="overlay-content">
-          <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
-          <h2>Find Friends by Name!</h2>
-          <input
-              type="text"
-              placeholder="Enter TBD Username"
-              className="profile-url-input"
-              value={profileName}
-              onChange={(e) => setProfileName(e.target.value)}
-          />
-          <button className="search-profile-url-btn" onClick={handleSearchName}>
-              Search
-          </button>
-      </div>
-  </div>
-    )}
-
-{showFoundFriendOverlay && foundUser && (
-  <div className="overlay">
-      <div className="found-friend-content">
-          <button className="found-friend-close-btn" onClick={() => setShowFoundFriendOverlay(false)}>X</button>
-          <img src={foundUser.profilePic} alt="Profile" className="found-friend-profile-pic" />
-          <h2 className="found-friend-username">{foundUser.username}</h2>
-          <button className="found-friend-add-btn" onClick={() => {
-            setNotifications([...notifications, `Friend request sent to ${foundUser.username}`]);
-
-              setShowFoundFriendOverlay(false);
-          }}>
-              Add Friend
-          </button>
-      </div>
+  <div
+    className="overlay"
+    onClick={closeProfileNameOverlay} // Close overlay when clicking the background
+  >
+    <div
+      className="overlay-content"
+      onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the content
+    >
+      <button className="add-friend-close-btn" onClick={closeProfileNameOverlay}>X</button>
+      <h2>Find Friends by Name!</h2>
+      <input
+        type="text"
+        placeholder="Enter TBD Username"
+        className="profile-url-input"
+        value={profileName}
+        onChange={(e) => setProfileName(e.target.value)}
+      />
+      <button className="search-profile-url-btn" onClick={handleSearchName}>
+        Search
+      </button>
+    </div>
   </div>
 )}
 
+{showFoundFriendOverlay && foundUser && (
+  <div className="overlay">
+    <div className="overlay-content" style={{ textAlign: "center", padding: "20px", position: "relative" }}>
+      {/* Close Button */}
+      <button
+        className="close-btn"
+        onClick={() => setShowFoundFriendOverlay(false)}
+        style={{
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          backgroundColor: "#FF0000", // Red background
+          color: "#FFFFFF", // White text
+          border: "none",
+          borderRadius: "50%",
+          width: "30px",
+          height: "30px",
+          fontSize: "18px",
+          fontWeight: "bold",
+          cursor: "pointer",
+        }}
+      >
+        ✖
+      </button>
 
+      {/* Profile Details */}
+      <img
+        src={foundUser.profilePic}
+        alt="Profile"
+        className="found-friend-profile-pic"
+        style={{
+          width: "100px",
+          height: "100px",
+          borderRadius: "50%",
+          marginBottom: "10px",
+        }}
+      />
+      <h2 style={{ fontSize: "1.5rem", fontWeight: "bold" }}>{foundUser.username}</h2>
 
-
-
-
-
-
-
-
-      
+      {/* Follow/Unfollow Button */}
+      <button
+        className="toggle-follow-btn"
+        style={{
+          backgroundColor: isFollowing ? "#FF0000" : "#4CAF50", // Red for "Following", Green for "Follow"
+          color: "white",
+          border: "none",
+          padding: "10px 20px",
+          fontSize: "1rem",
+          cursor: "pointer",
+          borderRadius: "5px",
+        }}
+        onClick={() => {
+          if (isFollowing) {
+            handleUnfollowUser(foundUser.username); // Unfollow logic
+          } else {
+            handleAddFriend(foundUser.username); // Follow logic
+          }
+        }}
+      >
+        {isFollowing ? "Following" : "Follow"}
+      </button>
+    </div>
+  </div>
+)}
 
       {/* CHANGE INFO */}
       <div className="infoChange">
@@ -773,11 +1087,8 @@ return (
           </div>
 
           {/* Button to Confirm Update */}
-          <button 
-            className="updateButton" 
-            onClick={handleSubmit}  // Connect the handleSubmit function to the button's onClick event
-          >
-            Update
+          <button className="updateButton" onClick={openChangeInfoOverlay}>
+          Update
           </button>
 
           {/* Display message if any */}
@@ -845,18 +1156,58 @@ return (
 
         {/* Overlay for profile pic */}
         {isOverlayVisible && (
-          <div className="overlay">
-            <div className="overlay-content">
-              <h1>Change Profile Photo</h1>
-              <h3>Your Photo Must be 200x200</h3>
-              <h3>Maximum image size is 4GB</h3>
-              <div className="overlay-buttons">
-                <button onClick={handleUploadPhoto}>Upload Photo</button>
-                <button onClick={toggleOverlay}>Cancel</button>
-              </div>
-            </div>
-          </div>
-        )}
+  <div className="overlay">
+    <div className="overlay-content">
+      <h1>Change Profile Photo</h1>
+      <h3>Your Photo Must be 200x200</h3>
+      <h3>Maximum image size is 4GB</h3>
+      <input
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange} // Set the selected file
+        style={{ margin: "10px 0" }}
+      />
+      <div className="overlay-buttons">
+        <button onClick={handleUploadPhoto}>Upload Photo</button>
+        <button onClick={toggleOverlay}>Cancel</button>
+      </div>
+    </div>
+  </div>
+)}
+
+
+      {/* Change Info Overlay */}
+      {showChangeInfoOverlay && (
+      <div
+        className="overlay"
+        onClick={closeChangeInfoOverlay} // Close overlay when clicking the background
+      >
+        <div
+          className="overlay-content"
+          onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside the content
+        >
+          <button className="add-friend-close-btn" onClick={closeChangeInfoOverlay}>
+            X
+          </button>
+          <h2>Enter Current Password</h2>
+          <input
+            type="password"
+            placeholder="Enter your current password"
+            className="profile-url-input"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+          />
+          <button className="search-profile-url-btn" onClick={handleConfirmPassword}>
+            Confirm Changes
+          </button>
+        </div>
+      </div>
+    )}
+
+
+
+
+
           
         <div className="username" >{username}</div>
       </div>
@@ -872,7 +1223,7 @@ return (
 
 const styles={
   
-  shareoverlay: {
+    shareoverlay: {
     position: 'fixed',
     top: 0,
     left: 0,
@@ -899,38 +1250,34 @@ const styles={
     backgroundColor: '#990F02',
     color: 'white',
     border: 'none',
-    padding: '12px 20px',
+    padding: '10px 18px',
     cursor: 'pointer',
     fontSize: '1.4em',
     borderRadius: '30px', // Rounded button for a modern look
     boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
-    transition: 'background-color 0.3s ease, transform 0.2s ease', // Smooth hover effect
-    fontFamily:'Pavanam',
+    fontFamily:'Squada One',
    
     top: '20px',
     right: '20px',
   },
   shareMessage: {
     color: '#990F02', // Bold red to match your theme
-    fontWeight: 'bold', // Makes the text stand out more
-    fontSize: '1.8em', // Larger size for prominence
-    margin: '20px 0', // Adds spacing
+    fontWeight: '500', // Makes the text stand out more
+    fontSize: '2.7em', // Larger size for prominence
+    margin: '2px 0', // Adds spacing
     textAlign: 'center', // Centers the message for better layout
     letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
-    lineHeight: '1.4', // Ensures good readability
-    fontFamily: 'Pavanam',
+    lineHeight: '1.0', // Ensures good readability
+    fontFamily: 'Squada One',
 },
 shareurlbox: {
   textAlign: 'center', // Centers the message 
   backgroundColor: '#c5c5c5', 
   padding: '15px 20px', 
   borderRadius: '10px', // Rounded corners for a modern look
+  fontFamily: 'Pavanam',
 },
-
-
-
-
-
+  
   //for menu 
   menuToggle: {
    position: 'fixed',
@@ -1016,4 +1363,5 @@ shareurlbox: {
    color: '#D32F2F',
    zIndex: 1100,
  },
+ 
 }
