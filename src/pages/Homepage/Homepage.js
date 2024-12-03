@@ -2,21 +2,14 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 import swipeBG from '../../asset/swipeBG.png';
 import CarouselComponent from './CarouselComponent';
-
-
-
 import profileImage from '../../asset/Generic_avatar.png';
 import homeIcon from './homeIcon.png';
 import profileIcon from './profileIcon.png';
 import shareIcon from './shareIcon.png';
-
 import logoutIcon from './logoutIcon.png';
 
 const HomePage = () => {
@@ -56,7 +49,12 @@ const HomePage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showSearchOverlay, setShowSearchOverlay] = useState(false);
+
   const searchRef = useRef(null); // Reference to the search dropdown
+
+  const menuRef = useRef(null); // Ref for the menu element
+  
+
   
   const [name, setName] = useState(''); // Name input
   const [error, setError] = useState(null);
@@ -175,7 +173,7 @@ const genreGrid = css`
 /*
   useEffect(() => {
     // Check if the user is logged into Spotify
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/check_login_status.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/check_login_status.php', {
       credentials: 'include', // Ensure session cookies are included
     })
       .then(response => response.json())
@@ -206,7 +204,7 @@ const genreGrid = css`
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showMenu]);
   const generateGenrePlaylist = (genre) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getGenre.php?genre=${genre}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getGenre.php?genre=${genre}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -222,7 +220,7 @@ const genreGrid = css`
   };
   const handleMoodChange = (e) => setMood(e.target.value);
   const generateMoodPlaylist = (mood) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/generateMoodPlaylist.php?mood=${mood}`, {
+    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateMoodPlaylist.php?mood=${mood}`, {
       method: 'GET',
       credentials: 'include',
     })
@@ -277,7 +275,7 @@ const genreGrid = css`
         break;
     }
   
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/savePlaylistToTBD.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/savePlaylistToTBD.php', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -310,7 +308,8 @@ const genreGrid = css`
   };
 
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getRecentlyPlayedTracks.php', {
+
       method: 'GET',
       credentials: 'include',
     })
@@ -330,8 +329,9 @@ const genreGrid = css`
     };
 
     try {
-      
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/generateRecommendedPlaylist.php', {
+
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateRecommendedPlaylist.php', {
+
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -353,7 +353,7 @@ const genreGrid = css`
     }
   };
   const handleShowOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/topArtists.php', {
+    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -410,6 +410,11 @@ const dynamicMoodStyles = {
         <div style={styles.logo}>
           <h1 style={styles.logoText}>TBD</h1>
         </div>
+
+        <button style={styles.iconButton} onClick={() => navigate('/profile')}>
+            <img src={profileImage} alt="Profile" style={styles.profileImage} />
+        </button>
+
       {/*search feature starts*/}
       <div style={{ position: 'relative', width: '50%' }}>
           <input
@@ -440,6 +445,7 @@ const dynamicMoodStyles = {
             </div>
           )}
         </div>
+
       
       <div style={styles.header}>
    
@@ -480,7 +486,7 @@ const dynamicMoodStyles = {
       <li style={styles.menuItem} onClick={() => navigate('/home')}>
         <img src={homeIcon} alt="Home" style={styles.icon} /> Home
       </li>
-      <li style={styles.menuItem} onClick={handleProfileClick}>
+      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
         <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
       </li>
       <li style={styles.menuItem} onClick={() => navigate('/share')}>
@@ -496,13 +502,15 @@ const dynamicMoodStyles = {
   </div>
 )}
 </div>
-      {/* profile button */}
+
+
+      {/* profile button 
       <div style={styles.iconContainer}>
-          <button style={styles.iconButton} onClick={handleProfileClick}>
+          <button style={styles.iconButton} onClick={() => navigate('/profile')}>
             <img src={profileImage} alt="Profile" style={styles.profileImage} />
           </button>
       </div>
-
+*/}
 {/*THIS IS THE START OF WHAT I WANT IN THE CAROUSEL */}
 
       <div>
@@ -512,65 +520,6 @@ const dynamicMoodStyles = {
           openMoodOverlay={openMoodOverlay}
         /> {/* Use the carousel component */}
       </div>
-    
-      
-
-{/*this is wheer comment started 
-
-      <div style={styles.generateContainer}>
-        <div style={styles.recentlyPlayedBox}>
-          <span style={styles.recentlyPlayedText}>Recently Played</span>
-        </div>
-        
-        <div style={styles.generateTextBox}>
-          <input
-            type="text"
-            placeholder="Generate 20 songs based on what you have recently played"
-            style={styles.textBox}
-          />
-          <button style={styles.generateButton} onClick={handleGeneratePlaylist}>
-            Generate
-          </button>
-        </div>
-      </div>
-
-      <div style={styles.generateContainer}>
-        <div style={styles.recentlyPlayedBox}>
-          <span style={styles.recentlyPlayedText}>Genres</span>
-        </div>
-        
-        <div style={styles.generateTextBox}>
-          <input
-            type="text"
-            placeholder="Generate 20 songs based on a given genre"
-            style={styles.textBox}
-          />
-
-          <button style={styles.generateButton} onClick={openGenreOverlay}>
-            Generate
-          </button>
-        </div>
-      </div>
-
-      <div style={styles.generateContainer}>
-        <div style={styles.recentlyPlayedBox}>
-          <span style={styles.recentlyPlayedText}>Mood</span>
-        </div>
-        
-        <div style={styles.generateTextBox}>
-          <input
-            type="text"
-            placeholder="Generate 20 songs based on a given mood"
-            style={styles.textBox}
-          />
-
-          <button style={styles.generateButton} onClick={openMoodOverlay}>
-            Generate
-          </button>
-        </div>
-      </div>
-
-  this si where i ened the comment */}
 
 
       {/* Genre Selection Overlay */}
@@ -744,6 +693,7 @@ const dynamicMoodStyles = {
       <h2 style={styles.subtitle}>Recently Played</h2>
   
       <div style={styles.playlistContainer}>
+        <div style={styles.innerWrapper}>
         {recentlyPlayed && recentlyPlayed.length > 0 ? (
           recentlyPlayed.map(item => (
             <div key={item.track.id} style={styles.playlistCard}>
@@ -758,7 +708,7 @@ const dynamicMoodStyles = {
           <p>No recently played tracks found.</p>
         )}
       </div>
-
+      </div>
     </div>
   );
 };
@@ -771,7 +721,7 @@ const colors = {
 
 const styles = {
 
- 
+
   //search feature starts
  
   searchDropdown: {
@@ -795,6 +745,62 @@ const styles = {
     borderBottom: '1px solid #eee',
   },
   //search feature ends
+
+    shareoverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 2000,
+  },
+  shareoverlayContent: {
+    backgroundColor: '#D9D9D9',
+    padding: '20px',
+    borderRadius: '10px',
+    width: '80%',
+    maxWidth:'580px',
+    maxHeight: '80%',
+    overflowY: 'auto',
+    textAlign: 'left', // Ensure left-aligned content
+    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.25)', // Adds a shadow for depth
+  },
+  sharecloseButton: {
+    backgroundColor: '#990F02',
+    color: 'white',
+    border: 'none',
+    padding: '10px 18px',
+    cursor: 'pointer',
+    fontSize: '1.4em',
+    borderRadius: '30px', // Rounded button for a modern look
+    boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
+    fontFamily:'Squada One',
+   
+    top: '20px',
+    right: '20px',
+  },
+  shareMessage: {
+    color: '#990F02', // Bold red to match your theme
+    fontWeight: '500', // Makes the text stand out more
+    fontSize: '2.7em', // Larger size for prominence
+    margin: '2px 0', // Adds spacing
+    textAlign: 'center', // Centers the message for better layout
+    letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
+    lineHeight: '1.0', // Ensures good readability
+    fontFamily: 'Squada One',
+},
+shareurlbox: {
+  textAlign: 'center', // Centers the message 
+  backgroundColor: '#c5c5c5', 
+  padding: '15px 20px', 
+  borderRadius: '10px', // Rounded corners for a modern look
+  fontFamily: 'Pavanam',
+},
+
    //for menu 
    menuToggle: {
     position: 'relative',
@@ -855,13 +861,14 @@ const styles = {
     marginRight: '15px',
   },
 
-  container: {
-    padding: '20px',
-    backgroundColor: '#1c1c1c',
-    color: '#fff',
-    fontFamily: 'Arial, sans-serif',
-    minHeight: '100vh',
-  },
+  //container: {
+    //padding: '20px',
+    //backgroundColor: '#1c1c1c',
+    //color: '#fff',
+    //fontFamily: 'Arial, sans-serif',
+    //minHeight: '100vh',
+  //},
+
   header: {
     display: 'flex',
     justifyContent: 'space-between',
@@ -872,13 +879,11 @@ const styles = {
     color: '#D32F2F',
   },
 
-
-
   container: {
     padding: '20px',
     backgroundColor: colors.primary, // Set background to black
     height: '100vh',
-    fontFamily: 'Arial, sans-serif',
+    fontFamily: 'Squada One',
     color: colors.secondary, // Set text color to red
     display: 'flex',
     flexDirection: 'column',
@@ -926,12 +931,12 @@ const styles = {
     marginTop: '20px',
     color: colors.secondary, // Set subtitle text to red
   },
+
   playlistContainer: {
     position: 'relative',
     display: 'flex',
     flexDirection: 'row',
     gap: '20px', //this is the space between items in the playlist
-    overflowX: 'auto',
     padding: '20px 0', // Remove left and right padding
     width: '100vw', // Full viewport width
     marginLeft: 'calc(-50vw + 50%)', // Align to left edge of screen
@@ -941,9 +946,20 @@ const styles = {
     backgroundPosition: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     backgroundBlendMode: 'overlay', 
-    height: '600px',
     alignItems: 'center',
     justifyContent: 'center',
+    boxSizing: 'border-box',
+  },
+
+  innerWrapper: {
+    display: 'flex',
+    flexDirection: 'row',
+    gap: '20px', // Space between items
+    padding: '0 20px', // Add left and right padding
+    overflowX: 'auto', // Preserve horizontal scroll if needed
+    width: '100%', // Ensure inner wrapper takes full width of container
+    boxSizing: 'border-box', // Include padding in the width calculation
+    position: 'sticky',
   },
   playlistBox: {
     width: '104px',
@@ -1007,15 +1023,15 @@ const styles = {
     textDecoration:'none'
   },
   trackTitle: {
-    margin: 0, // Reset default margin
+    alignSelf: 'center',
     fontWeight: 'bold',
     color:'black',
     textDecoration:'none'
   },
   artistName: {
+    color: 'gray',
+    alignSelf: 'center',
 
-    color: '#131312',
-    margin: 0, // Reset default margin
   },
 
   //for grid overlay
@@ -1105,6 +1121,7 @@ saveButton: {
     borderRadius: '50%',
     objectFit: 'cover',
     border: 'none',
+    //paddingLeft: '10px',
   },
   settingsImage: {
     width: '55px',
@@ -1114,7 +1131,6 @@ saveButton: {
     border: 'none',
   },
   iconButton: {
-    marginTop: '10px',
     border: 'none',
     backgroundColor: 'transparent',
     cursor: 'pointer',
@@ -1219,6 +1235,9 @@ saveButton: {
       width: '45px',
       height: '45px',
     },
+    playlistContainer: {
+      padding: '5px 0',
+    },
   },
 
   '@media (max-width: 480px)': {
@@ -1253,14 +1272,14 @@ saveButton: {
     subtitle: {
       fontSize: '1em',
     },
-    playlistContainer: {
-      padding: '5px 0',
-    },
     playlistCard: {
       padding: '15px', // Increase padding for touch targets
     },
     overlayContent: {
       width: '90%', // Slightly wider on small screens
+    },
+    playlistContainer: {
+      padding: '5px 0',
     },
   },
   
@@ -1427,3 +1446,4 @@ saveButton: {
 };
 
 export default HomePage;
+

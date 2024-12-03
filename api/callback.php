@@ -1,11 +1,13 @@
 <?php
 session_start();
 
+
+
 include ('db_connection.php');
 
-$client_id = 'f02797237332464387bf7d9c74b150c8';
-$client_secret = '5a3ffd0d1e7b4330b4b4a81ed5ec3cf3';
-$redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/callback.php';
+$client_id = '6af8d08dc8214a1a9970327659dcb156';
+$client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
+$redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/callback.php';
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
 if ($code) {
@@ -56,7 +58,9 @@ if ($code) {
 
         // Execute the query and check for success
         if ($stmt->execute()) {
-            header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/#/callback'); // Redirect back to React frontend
+
+            header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/callback'); // Redirect back to React frontend
+
             exit();
         } else {
             echo 'Error saving tokens to the database: ' . $conn->error;
@@ -72,5 +76,4 @@ if ($code) {
 
 $conn->close(); // Close the database connection
 ?>
-
 

@@ -17,8 +17,8 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
-$client_id = 'f02797237332464387bf7d9c74b150c8';
-$client_secret = '5a3ffd0d1e7b4330b4b4a81ed5ec3cf3';
+$client_id = '6af8d08dc8214a1a9970327659dcb156';
+$client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
 
 $mood = $_GET['mood']; // Get mood from query parameters
 

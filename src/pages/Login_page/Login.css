@@ -5,8 +5,8 @@
 .login-container {
   width: 100vw;
   height: 100vh;
-  background-image: url("../../asset/tbd_background.png"); /* Use the correct path for your image */
-  background-size: cover; /* Scale the image to cover the entire background */
+  background-image: url("./vinyl.webp"); /* Use the correct path for your image */
+  background-size: 100% 100%;
   background-position: center; /* Center the image */
   background-repeat: no-repeat; /* Prevent the image from repeating */
   display: flex;
@@ -22,7 +22,7 @@
 .login-btn,
 .login-links a,
 .login-links p {
-  font-family: 'Pavanam', sans-serif;
+  font-family: 'Pavanam', sans-serif; 
 }
 
 /* Login box */
@@ -142,10 +142,10 @@
   text-decoration: underline;
 }
 
-.login-links p {
-  font-size: 14px;
-  margin: 20; /* Remove margin between text and link */
-  color: #818181;
+.login-links p{
+  font-size: 14px !important;
+  margin: 20 /* Remove margin between text and link */ !important;
+  color: #818181 !important;
 }
 
 /* Link hover effect */
@@ -173,6 +173,10 @@
 
 /* ===== Media Queries for Responsiveness ===== */
 @media (max-width: 768px) {
+  .login-container {
+    background-size: 100% 100%;
+  }
+
   /* Styles for tablets and smaller devices */
   .login-box {
     width: 80%; /* Reduce the width to 80% of the viewport for tablets */
@@ -195,13 +199,15 @@
     font-size: 16px; /* Reduce button font size */
   }
 
-  .login-links p, .login-links a {
-    font-size: 12px; /* Smaller text size for links */
-  }
+
 }
 
 @media (max-width: 480px) and (max-height: 700px){
   /* Styles for mobile devices */
+  .login-container {
+    background-size: 100% 100%;
+  }
+
   .login-box {
     width: 80%; /* Reduce the width to 90% of the viewport for mobile */
     height: 80%;
@@ -221,13 +227,15 @@
     font-size: 14px; /* Smaller button font size */
   }
 
-  .login-links p, .login-links a {
-    font-size: 10px; /* Smaller text size for links */
-  }
+
+
 }
 
 @media (max-width: 480px) and (max-height: 1000px)and (min-height: 700px){
   /* Styles for mobile devices */
+  .login-container {
+    background-size: 100% 100%;
+  }
   .login-box {
     width: 80%; /* Reduce the width to 90% of the viewport for mobile */
     height: 65%;
@@ -246,7 +254,5 @@
     font-size: 14px; /* Smaller button font size */
   }
 
-  .login-links p, .login-links a {
-    font-size: 10px; /* Smaller text size for links */
-  }
+
 }
