@@ -15,6 +15,7 @@ body {
     height: 100vh; /* Full viewport height */
     padding: 50px;
     overflow-y: auto; /* Allow scrolling if content exceeds viewport */
+    align-items: center;
 }
 
 .x-button {
@@ -115,6 +116,7 @@ h2 {
 /* Playlist container styling - vertical scrolling */
 .playlist-container {
     margin-top: 30px; /* Space above the playlist section */
+    margin-bottom: 15px;
     padding: 20px;
     background-color: #525252;
     border-radius: 10px;
@@ -126,7 +128,7 @@ h2 {
     display: flex; /* Use flexbox for vertical layout */
     flex-direction: column; /* Stack playlists vertically */
     position: relative; /* Make the container position relative */
-    margin: 30px auto 0; /* Center the container with auto margins */
+    margin: 15px auto 0; /* Center the container with auto margins */
 }
 
 /* Individual playlist box styling */
@@ -208,3 +210,40 @@ h2 {
     text-decoration: underline;
 }
 
+.profile-following-section {
+    margin-top: 15px;
+  margin-bottom: 20px;
+  padding: 20px;
+  background-color: #525252; 
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); 
+  width: 90%; 
+  margin-left: auto; 
+  margin-right: auto; 
+  color: black; 
+  height: 1500px;
+  max-width: 1250px;
+  display: flex;
+  flex-direction: column;
+  }
+  
+  .profile-followed-user {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    background-color: #fff;
+    border-radius: 20px; /* Rounded corners */
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+  }
+  
+  .profile-following-title{
+    text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: #fff;
+  margin-top:30px;
+  width: fit-content;
+  margin-bottom:20px;
+  }

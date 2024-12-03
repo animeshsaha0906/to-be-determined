@@ -1284,3 +1284,117 @@ font-family: 'Squada One', sans-serif;
 .desktop   .add-button:hover {
 background-color: #bebcbc; /* Darker grey on hover */
 }
+.found-friend-content {
+  position: relative;
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 300px;
+  margin: auto;
+}
+
+.found-friend-profile-pic {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+
+.found-friend-add-btn {
+  background-color: #ff0000; /* Red */
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.notification {
+  background: #f0f0f0;
+  padding: 10px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  transition: opacity 0.5s ease;
+}
+.following-btn {
+  background-color: #ff0000;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 1rem;
+  border-radius: 5px;
+  cursor: default;
+}
+.friends-tab {
+  background-color: #f0f0f0;
+  padding: 10px 15px; /* Adjust the padding for the top */
+  border-radius: 10px;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.friends-tab h1 {
+  margin-bottom: 10px; /* Slight spacing between the title and the list */
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.following-section {
+  max-height: 300px; /* Set a max height for the list */
+  overflow-y: auto; /* Enable vertical scrolling */
+  margin-top: 0;
+}
+
+.followed-user {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  background-color: #fff;
+  border-radius: 20px; /* Rounded corners */
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+}
+
+
+.notifications {
+  max-height: 150px;
+  overflow-y: auto; /* Add scroll for notifications if needed */
+}
+
+.following-section {
+  margin-top: 10px;
+  flex-grow: 1;
+  overflow-y: auto; /* Add scroll for the list if it overflows */
+}
+
+.followed-user {
+  transition: background-color 0.3s ease;
+}
+
+.followed-user:hover {
+  background-color: #f9f9f9;
+  cursor: pointer;
+}
+
+.followed-user img {
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  border-radius: 50%;
+}
+
+.add-button {
+  font-size: 0.9rem;
+  margin-top: 20px; /* Add space between the button and the friend list */
+}
+
+.add-friend {
+  display: flex;
+  justify-content: flex-start;
+}

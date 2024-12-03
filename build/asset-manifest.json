@@ -1,9 +1,11 @@
 {
   "files": {
 
-    "main.css": "/CSE442/2024-Fall/nafismor/static/css/main.15d081fd.css",
-    "main.js": "/CSE442/2024-Fall/nafismor/static/js/main.0996d2f0.js",
+
+    "main.css": "/CSE442/2024-Fall/nafismor/static/css/main.c201b92e.css",
+    "main.js": "/CSE442/2024-Fall/nafismor/static/js/main.53a2caca.js",
     "static/js/453.addf6612.chunk.js": "/CSE442/2024-Fall/nafismor/static/js/453.addf6612.chunk.js",
+    "static/media/swipeBG.png": "/CSE442/2024-Fall/nafismor/static/media/swipeBG.1f11137db8d05af3aede.png",
     "static/media/vinyl.webp": "/CSE442/2024-Fall/nafismor/static/media/vinyl.14699a4cdc681f7c2078.webp",
     "static/media/settingsIcon.png": "/CSE442/2024-Fall/nafismor/static/media/settingsIcon.997464081521eb906685.png",
     "static/media/gear.png": "/CSE442/2024-Fall/nafismor/static/media/gear.2e817c0b0364687f5853.png",
@@ -14,13 +16,14 @@
     "static/media/eyeOpen.png": "/CSE442/2024-Fall/nafismor/static/media/eyeOpen.b802965b970457bc68db.png",
     "static/media/x-sign.png": "/CSE442/2024-Fall/nafismor/static/media/x-sign.afaf0d3a373846fb2636.png",
     "index.html": "/CSE442/2024-Fall/nafismor/index.html",
-    "main.15d081fd.css.map": "/CSE442/2024-Fall/nafismor/static/css/main.15d081fd.css.map",
-    "main.0996d2f0.js.map": "/CSE442/2024-Fall/nafismor/static/js/main.0996d2f0.js.map",
+    "main.c201b92e.css.map": "/CSE442/2024-Fall/nafismor/static/css/main.c201b92e.css.map",
+    "main.53a2caca.js.map": "/CSE442/2024-Fall/nafismor/static/js/main.53a2caca.js.map",
     "453.addf6612.chunk.js.map": "/CSE442/2024-Fall/nafismor/static/js/453.addf6612.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.15d081fd.css",
-    "static/js/main.0996d2f0.js"
+    "static/css/main.c201b92e.css",
+    "static/js/main.53a2caca.js"
+
 
   ]
 }

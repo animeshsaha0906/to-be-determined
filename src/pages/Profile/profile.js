@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'; //for hamburger menu
+import { useParams } from 'react-router-dom';
 
 
 import './profile.css';
@@ -20,11 +21,19 @@ const Profile = () => {
     spotifyName: '',
     spotifyLink: 'https://open.spotify.com/',
   });
+
+  const [setUsername] = useState('');
+
+
+const [isFollowing, setIsFollowing] = useState(false);
+
+  const [followedUsers, setFollowedUsers] = useState([]);
   
   //const [username, setUsername] = useState('');
   const { username } = useParams();  // Get the username from the URL
   const [loggedInUsername, setLoggedInUsername] = useState(null);
   
+
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [playlists, setPlaylists] = useState([]);
@@ -34,9 +43,39 @@ const Profile = () => {
   const menuRef = useRef(null); // Ref for the menu element
   const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
   const toggleMenu = () => setShowMenu((prev) => !prev);
-
+  const { username } = useParams();
+  const [name, setName] = useState('');
   const navigate = useNavigate();
 
+  //USERNAME
+  useEffect(() => {
+    // Function to fetch username
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include', // Include credentials if necessary
+        });
+
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+
+        const data = await response.json();
+        if (data.success) {
+          setUsername(data.username); // Update state with username
+          setName(data.username); // Pre-populate the form input
+        } else {
+          setError(data.message); // Handle any error messages from the backend
+        }
+      } catch (err) {
+        setError(err.message); // Set error state if the fetch fails
+      } finally {
+        setLoading(false); // Stop loading regardless of success or failure
+      }
+    };
+    fetchUsername();
+  }, []);
   const handleSettingsClick = () => {
     navigate('/settings');
   };
@@ -49,8 +88,9 @@ const Profile = () => {
 useEffect(() => {
   const fetchSpotifyName = async () => {
       try {
+
           // Pass the username in the query parameter
-          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSpotifyName.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php?username=${username}`, {
               credentials: 'include',
           });
 
@@ -62,6 +102,7 @@ useEffect(() => {
               console.error('Error fetching Spotify Name:', data.error || 'Unknown error');
               setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
           }
+
       } catch (err) {
           console.error('Error fetching Spotify Name:', err);
           setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
@@ -77,9 +118,19 @@ useEffect(() => {
  useEffect(() => {
   const fetchUsername = async () => {
       try {
+//new line for search implementation
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserProfile.php?username=${encodeURIComponent(username)}');
+        const data = await response.json();
+        if (data.success) {
+          setUsername(data.username);
+          setProfile(prev => ({ ...prev, tdbName: data.username }));
+        } else {
+          setError(data.message);
+        }
 
 
-          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getUsername.php', {
+
+          const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
               method: 'GET',
               credentials: 'include',
           });
@@ -92,6 +143,7 @@ useEffect(() => {
           } else {
               setError(data.message);
           }
+
 
       } catch (err) {
           setError(err.message);
@@ -109,8 +161,13 @@ useEffect(() => {
   const fetchPlaylists = async () => {
       setLoading(true); // Show a loading state while fetching
       try {
+/* for search, this can be required. commented for avoiding conflict
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserPlaylists.php?username=${encodeURIComponent(username)}');
+        const data = await response.json();
+        setPlaylists(data);
+*/
           // Include the username in the API request
-          const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUserPlaylists.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUserPlaylists.php?username=${username}`, {
               method: 'GET',
               credentials: 'include',
           });
@@ -124,6 +181,7 @@ useEffect(() => {
               console.log('No playlists found or user not connected to Spotify.');
               setPlaylists([]); // Clear the playlists if no data is found
           }
+
       } catch (error) {
           console.error('Error fetching playlists:', error);
           setPlaylists([]); // Clear playlists on error
@@ -143,7 +201,7 @@ useEffect(() => {
         const fetchProfilePhoto = async () => {
             try {
                 // Call the PHP backend with the username from the URL
-                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getProfilePhoto.php?username=${username}`, {
+                const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getProfilePhoto.php?username=${username}`, {
                     credentials: 'include',
                 });
                 if (response.ok) {
@@ -170,8 +228,16 @@ useEffect(() => {
 useEffect(() => {
   const validateUsername = async () => {
       try {
+/* for search, this can be required. commented for avoiding conflict
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php?username=${encodeURIComponent(username)}');
+        if (response.ok) {
+          const blob = await response.blob();
+          const photoUrl = URL.createObjectURL(blob);
+          setProfilePhoto(photoUrl);
+        }
+*/
 
-          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/checkUsername.php?username=${username}`, {
+          const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/checkUsername.php?username=${username}`, {
               credentials: 'include',
           });
 
@@ -188,6 +254,7 @@ useEffect(() => {
               console.error("Failed to validate username:", await response.text());
           }
 
+
       } catch (error) {
           console.error("Error validating username:", error);
       }
@@ -196,6 +263,25 @@ useEffect(() => {
 
   validateUsername();
 }, [username, navigate]);
+
+useEffect(() => {
+  console.log("Fetching followed users for username:", username);
+  fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getFollowedUsers.php?username=${username}`, {
+      method: 'GET',
+      credentials: 'include',
+  })
+      .then(response => response.json())
+      .then(data => {
+          console.log("Followed users response:", data); // Debugging response
+          if (data.success) {
+              setFollowedUsers(data.followedUsers);
+          } else {
+              console.error(data.message);
+          }
+      })
+      .catch(err => console.error('Error fetching followed users:', err));
+}, [username]);
+
 
 
   //for hamburger menu
@@ -388,13 +474,66 @@ useEffect(() => {
           )}
         </div>
       )}
+      <h3 className="profile-playlists-title">Saved Playlists</h3>
+       <div className="profile-following-section" style={{ marginBottom: '10px' }}>
+    {followedUsers.length > 0 ? (
+      followedUsers.map((user, index) => (
+        <div
+          key={index}
+          className="profile-followed-user"
+          onClick={() => navigate(`/profile/${user.username}`)}
+          style={{
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            padding: '10px',
+            backgroundColor: '#fff',
+            borderRadius: '20px', // Rounded corners for each user box
+            marginBottom: '10px',
+            border: '1px solid #ddd',
+            boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)', // Subtle shadow for depth
+          }}
+        >
+          {user.profile_photo ? (
+            <img
+              src={`data:image/jpeg;base64,${user.profile_photo}`}
+              alt={`${user.username}'s profile`}
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%', // Circular profile picture
+                marginRight: '10px',
+                border: '1px solid #ccc',
+              }}
+            />
+          ) : (
+            <img
+              src={profileIcon}
+              alt="Default profile"
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                marginRight: '10px',
+                border: '1px solid #ccc',
+              }}
+            />
+          )}
+          <span style={{ fontSize: '1rem', fontWeight: '500' }}>{user.username}</span>
+        </div>
+      ))
+    ) : (
+      <p style={{ padding: '10px', backgroundColor: '#f5f5f5', borderRadius: '5px' }}>
+        You are not following anyone yet.
+      </p>
+    )}
+  </div>
       {error && <p className="error-message">{error}</p>}
     </div>
   );
 };
 const styles={
-    
-  shareoverlay: {
+      shareoverlay: {
     position: 'fixed',
     top: 0,
     left: 0,
@@ -421,33 +560,34 @@ const styles={
     backgroundColor: '#990F02',
     color: 'white',
     border: 'none',
-    padding: '12px 20px',
+    padding: '10px 18px',
     cursor: 'pointer',
     fontSize: '1.4em',
     borderRadius: '30px', // Rounded button for a modern look
     boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)', // Shadow for the button
-    transition: 'background-color 0.3s ease, transform 0.2s ease', // Smooth hover effect
-    fontFamily:'Pavanam',
+    fontFamily:'Squada One',
    
     top: '20px',
     right: '20px',
   },
   shareMessage: {
     color: '#990F02', // Bold red to match your theme
-    fontWeight: 'bold', // Makes the text stand out more
-    fontSize: '1.8em', // Larger size for prominence
-    margin: '20px 0', // Adds spacing
+    fontWeight: '500', // Makes the text stand out more
+    fontSize: '2.7em', // Larger size for prominence
+    margin: '2px 0', // Adds spacing
     textAlign: 'center', // Centers the message for better layout
     letterSpacing: '0.05em', // Adds slight spacing between letters for a clean look
-    lineHeight: '1.4', // Ensures good readability
-    fontFamily: 'Pavanam',
+    lineHeight: '1.0', // Ensures good readability
+    fontFamily: 'Squada One',
 },
 shareurlbox: {
   textAlign: 'center', // Centers the message 
   backgroundColor: '#c5c5c5', 
   padding: '15px 20px', 
   borderRadius: '10px', // Rounded corners for a modern look
+  fontFamily: 'Pavanam',
 },
+
     //for menu 
     menuToggle: {
       position: 'fixed',

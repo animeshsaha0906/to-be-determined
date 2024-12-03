@@ -1,19 +1,15 @@
 <?php
 session_start();
 
+
+
+include ('db_connection.php');
+
 $client_id = '6af8d08dc8214a1a9970327659dcb156';
 $client_secret = 'ef0df14ce9b946ab95b10d89136bcce9';
 $redirect_uri = 'https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/callback.php';
-
 $code = isset($_GET['code']) ? $_GET['code'] : '';
 
-// Check if access token exists in session
-if (isset($_SESSION['access_token'])) {
-    header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/callback'); // Redirect to React app
-    exit();
-}
-
-// If authorization code exists, exchange it for an access token
 if ($code) {
     $url = 'https://accounts.spotify.com/api/token';
     $headers = [
@@ -40,24 +36,44 @@ if ($code) {
     curl_close($ch);
 
     if (isset($token_data['access_token'])) {
-        $_SESSION['access_token'] = $token_data['access_token'];
+        // Extract necessary data from the response
+        $access_token = $token_data['access_token'];
+        $refresh_token = isset($token_data['refresh_token']) ? $token_data['refresh_token'] : null; // May not always be present
+        $expires_in = isset($token_data['expires_in']) ? $token_data['expires_in'] : 3600; // Default to 1 hour
+        $token_expiry = date('Y-m-d H:i:s', time() + $expires_in); // Calculate expiry time
 
-        
-        // Redirect to React frontend after storing token
-        header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/callback');
+        // Replace with actual session variable storing user ID
+        $user_id = $_SESSION['user_id']; 
 
-        exit();
+        // Prepare SQL query to update the tokens and expiry in the database
+        $stmt = $conn->prepare("
+            UPDATE tbdusers 
+            SET 
+                spotify_access_token = ?, 
+                reset_token = ?, 
+                reset_token_expiry = ?
+            WHERE id = ?
+        ");
+        $stmt->bind_param("sssi", $access_token, $refresh_token, $token_expiry, $user_id);
+
+        // Execute the query and check for success
+        if ($stmt->execute()) {
+
+            header('Location: https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/callback'); // Redirect back to React frontend
+
+            exit();
+        } else {
+            echo 'Error saving tokens to the database: ' . $conn->error;
+        }
+
+        $stmt->close();
     } else {
-        // Display error as JSON if access token is not obtained
-        header('Content-Type: application/json');
-        echo json_encode(['error' => 'Error obtaining access token']);
-        exit();
+        echo 'Error obtaining access token';
     }
 } else {
-    // Display error if no authorization code is provided
-    header('Content-Type: application/json');
-    echo json_encode(['error' => 'No authorization code provided']);
-
-    exit();
-
+    echo 'No authorization code provided';
 }
+
+$conn->close(); // Close the database connection
+?>
+
