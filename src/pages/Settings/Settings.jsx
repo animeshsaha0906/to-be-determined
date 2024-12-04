@@ -77,57 +77,73 @@ export const Settings = () => {
 
     const handleSubmit = async () => {
 
-        // Check if a new password is being provided and validate its strength
-        if (newPassword && !validatePasswordStrength(newPassword)) {
-          setMessage({
-            text: "Password must be at least 8 characters, contain upper and lowercase letters, a number, and a special character.",
-            type: "error",
-          });
-          return;
-        }
-      
-        if (name && !validateUsername(name)) {
-          setMessage({
-            text: "Username can only contain lowercase letters, numbers, underscores, and periods.",
-            type: "error",
-          });
-          return;
-        }
-      
-          const formData = {
-            username: name,
-            email,
-            password,
-            confirm_password: newPassword,
-          };
-        
-          try {
-            const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/update_settings.php", {
-              method: "POST",
-              credentials: "include", // Ensure session cookies are included
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify(formData), // Send the form data as JSON
-            });
-        
-            const result = await response.json(); // Get the JSON response
-        
-            // Handle success or error from the backend response
-            if (result.success) {
-              setMessage({ text: result.message, type: "success" });
-              setUsername(name); // Update the displayed username
-              // Optionally, reset other form fields
-              // setEmail('');
-              // setPassword('');
-              // setNewPassword('');
-            } else {
-              setMessage({ text: result.message, type: "error" });
-            }
-          } catch (error) {
-            setMessage({ text: "An error occurred. Please try again.", type: "error" });
-          }
+      // Check if a new password is being provided and validate its strength
+      if (newPassword && !validatePasswordStrength(newPassword)) {
+        setMessage({
+          text: "Password must be at least 8 characters, contain upper and lowercase letters, a number, and a special character.",
+          type: "error",
+        });
+        return;
+      }
+  
+      if (name && !validateUsername(name)) {
+        setMessage({
+          text: "Username can only contain lowercase letters, numbers, underscores, and periods.",
+          type: "error",
+        });
+        return;
+      }
+  
+        const formData = {
+          username: name,
+          email,
+          password,
+          confirm_password: newPassword,
         };
+  
+        try {
+          const response = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/update_settings.php", {
+            method: "POST",
+            credentials: "include", // Ensure session cookies are included
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData), // Send the form data as JSON
+          });
+  
+          const result = await response.json(); // Get the JSON response
+  
+          // Handle success or error from the backend response
+          if (result.success) {
+            setMessage({ text: result.message, type: "success" });
+            
+
+
+            if (name) {
+              setUsername(name); // Update the displayed username if provided
+            } else {
+              // Fetch the current username if no new username was provided
+              const usernameResponse = await fetch("https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php", {
+                method: "GET",
+                credentials: "include", // Ensure session cookies are included
+              });
+              const usernameResult = await usernameResponse.json();
+              if (usernameResult.username) {
+                setUsername(usernameResult.username); // Set the username to the current one
+              }
+            }
+
+            // Optionally, reset other form fields
+            // setEmail('');
+            // setPassword('');
+            // setNewPassword('');
+          } else {
+            setMessage({ text: result.message, type: "error" });
+          }
+        } catch (error) {
+          setMessage({ text: "An error occurred. Please try again.", type: "error" });
+        }
+      };
 
             // Password strength validation
     const validatePasswordStrength = (password) => {
