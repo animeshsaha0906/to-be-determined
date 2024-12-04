@@ -1,7 +1,5 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-
 import linkImage from './link.png';
 import settingsIcon from './settingsIcon.png';
 import swipeBG from '../../asset/swipeBG.png';
@@ -13,7 +11,6 @@ import shareIcon from './shareIcon.png';
 import logoutIcon from './logoutIcon.png';
 
 const HomePage = () => {
-  
   const navigate = useNavigate();
   const [recommendedTrackUris, setRecommendedTrackUris] = useState([]);
   const [recentlyPlayed, setRecentlyPlayed] = useState([]);
@@ -52,7 +49,7 @@ const HomePage = () => {
 
   const searchRef = useRef(null); // Reference to the search dropdown
 
-  const menuRef = useRef(null); // Ref for the menu element
+  
   
 
   
@@ -60,7 +57,6 @@ const HomePage = () => {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  //trying to make it responsive 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -69,13 +65,13 @@ const HomePage = () => {
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, []); 
+  }, []);
 
   useEffect(() => {
     // Function to fetch username
     const fetchUsername = async () => {
       try {
-        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', {
+        const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
           method: 'GET',
           credentials: 'include', // Include credentials if necessary
         });
@@ -99,7 +95,6 @@ const HomePage = () => {
     };
     fetchUsername();
   }, []); 
-  
   // Fetch search results from the backend
   const fetchSearchResults = async (query) => {
     if (!query) {
@@ -108,7 +103,7 @@ const HomePage = () => {
     }
 
     try {
-      const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/search_users.php?query=${encodeURIComponent(query)}`);
+      const response = await fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/search_users.php?query=${encodeURIComponent(query)}`);
       const data = await response.json();
       setSearchResults(data.length ? data : ['No results found']);
       
@@ -131,19 +126,8 @@ const HomePage = () => {
   };
 
   //search feature ends
-const genreGrid = css`
-
-
-  display: 'grid',
-  gridTemplateColumns: 'repeat(5, 1fr)', // 5 columns
-  
-  gap: '40px',
-  width: '100%',
-  padding: '10px',
-  width:'fit-content'
 
   
- `;
 
   const genres = [
     { name: 'Pop', value: 'pop' },
@@ -170,10 +154,10 @@ const genreGrid = css`
     { name: 'Energetic', value: 'edm' },
     { name: 'Chill', value: 'chill' },
   ];
-/*
+
   useEffect(() => {
     // Check if the user is logged into Spotify
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/check_login_status.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/check_login_status.php', {
       credentials: 'include', // Ensure session cookies are included
     })
       .then(response => response.json())
@@ -185,7 +169,7 @@ const genreGrid = css`
       })
       .catch(error => console.error('Error checking login status:', error));
   }, [navigate]); // Dependency array with navigate
-*/
+
   //hamburger menu 
     //close the menu while clicing outside
     useEffect(() => {
@@ -203,92 +187,139 @@ const genreGrid = css`
   
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showMenu]);
-  const generateGenrePlaylist = (genre) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getGenre.php?genre=${genre}`, {
-      method: 'GET',
-      credentials: 'include',
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.songs) {
-          setGenrePlaylist(data.songs);
-          setShowPreviewOverlay(true);
-          setSelectedGenre(genre);
-        }
-      })
-      .catch((err) => console.error('Error generating playlist:', err));
-  };
+
+    const generateGenrePlaylist = (genre) => {
+        // Use `genre.value` in the fetch request, which is the API-compatible string
+        fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getGenre.php?genre=${genre.value}`, {
+            method: 'GET',
+            credentials: 'include',
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.songs) {
+                    setGenrePlaylist(data.songs);
+                    setShowPreviewOverlay(true);
+                    setSelectedGenre(genre);  //  selectedGenre will have both `name` and `value`
+                }
+            })
+            .catch((err) => console.error('Error generating playlist:', err));
+    };
+
   const handleMoodChange = (e) => setMood(e.target.value);
+
   const generateMoodPlaylist = (mood) => {
-    fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateMoodPlaylist.php?mood=${mood}`, {
-      method: 'GET',
-      credentials: 'include',
+    fetch(`https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/generateMoodPlaylist.php?mood=${mood.value}`, {
+        method: 'GET',
+        credentials: 'include',
     })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.tracks) {
-          setMoodPlaylist(data.tracks);
-          setShowPreviewOverlay(true);
-          setSelectedMood(mood);
-        }
-      })
-      .catch((err) => console.error('Error generating playlist:', err));
-  };
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.tracks) {
+                setMoodPlaylist(data.tracks);
+                setShowPreviewOverlay(true);
+                setSelectedMood(mood);
+            }
+        })
+        .catch((err) => console.error('Error generating mood playlist:', err));
+};
 
-  const savePlaylistNew = (playlist, playlistType) => {
+const savePlaylistNew = (playlist, playlistType) => {
+  let trackUris = [];
 
-    const trackUris = playlist.map((track) => {
+  if (playlistType === 'mood' || playlistType === 'recent') {
+    trackUris = playlist.map((track) => {
       if (track.uri) {
-        // For mood or recent playlists, where URIs are available
+        return track.uri;
+      } else if (track.id) {
+        return `spotify:track:${track.id}`;
+      } else {
+        console.error('Track missing URI and ID:', track);
+        return null;
+      }
+    });
+  } else if (playlistType === 'genre') {
+    trackUris = playlist.map((track) => {
+      if (track.uri) {
         return track.uri;
       } else if (track.external_urls && track.external_urls.spotify) {
-        // For genre playlists, extract track ID from Spotify URL
         const spotifyUrl = track.external_urls.spotify;
-        const trackId = spotifyUrl.split('/track/')[1];
+        const trackId = spotifyUrl.split('/track/')[1].split('?')[0];
         return `spotify:track:${trackId}`;
+      } else if (track.id) {
+        return `spotify:track:${track.id}`;
+      } else {
+        console.error('Track missing URI and ID:', track);
+        return null;
       }
-      return null; // Handle missing data gracefully
-    }).filter((uri) => uri !== null); // Filter out nulls
-  
-    if (trackUris.length === 0) {
-      alert('No tracks found to save.');
-      return;
+    });
+  }
+
+  // Filter out any null or undefined values
+  trackUris = trackUris.filter((uri) => uri !== null);
+
+  if (trackUris.length === 0) {
+    alert('No tracks found to save.');
+    return;
+  }
+
+  console.log('Track URIs:', trackUris);
+
+  let moodValue = '';
+  let genreValue = '';
+  let playlistName = 'My Playlist';
+  let playlistDescription = 'Generated playlist.';
+
+  if (playlistType === 'mood') {
+    moodValue = mood; // Use the mood from state
+    if (typeof moodValue === 'string' && moodValue.length > 0) {
+      playlistName = `${moodValue.charAt(0).toUpperCase() + moodValue.slice(1)} Songs`;
+      playlistDescription = `You are ${moodValue}, so are we. Here is the playlist by TBD based on your ${moodValue} mood.`;
+    } else {
+      playlistName = 'Mood Songs'; // Fallback in case mood is not valid
     }
-  
-    let playlistName = 'My Playlist';
-    let playlistDescription = 'Generated playlist.';
-  
-    switch (playlistType) {
-      case 'genre':
-        playlistName = 'Genre Playlist';
-        playlistDescription = 'Generated based on your selected Genre.';
-        break;
-      case 'mood':
-        playlistName = 'Mood Playlist';
-        playlistDescription = 'Generated based on your selected Mood.';
-        break;
-      case 'recent':
-        playlistName = 'Recently Played Playlist';
-        playlistDescription = 'Generated based on your recent plays.';
-        break;
-      default:
-        break;
+  }
+
+    else if (playlistType === 'genre') {
+      // Check if selectedGenre is properly set and has a `value` property
+      genreValue = selectedGenre?.value || ''; // Use empty string if undefined
+      if (typeof genreValue === 'string' && genreValue.length > 0) {
+        playlistName = `${genreValue.charAt(0).toUpperCase() + genreValue.slice(1)} Songs`;
+        playlistDescription = `Here is a playlist of ${genreValue} songs.`;
+      } else {
+        playlistName = 'Genre Songs'; // Fallback if genre is not valid
+      }
     }
-  
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/savePlaylistToTBD.php', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        tracks: trackUris,
-        name: playlistName,
-        description: playlistDescription,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => alert(data.message || 'Playlist saved!'))
-      .catch((err) => console.error('Error saving playlist:', err));
+
+  // Prepare the request body
+  const requestBodySpotify = {
+    tracks: trackUris,
+    name: playlistName,
+    description: playlistDescription,
+    mood: moodValue,
+    genre: genreValue,
   };
+
+  const requestBodyTBD = {
+    tracks: trackUris,
+    name: playlistName,
+    description: playlistDescription,
+  };
+
+  // First, save to Spotify
+  fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/savePlaylistToTBD.php', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(requestBodySpotify),
+  })
+
+    .then((response) => response.json())
+    .then((data) => {
+      alert(data.message || 'Playlist saved to TBD!');
+    })
+    .catch((err) => console.error('Error saving playlist:', err));
+};
+
   
   const openGenreOverlay = () => setShowGenreOverlay(true);
   const closeGenreOverlay = () => setShowGenreOverlay(false);
@@ -308,7 +339,7 @@ const genreGrid = css`
   };
 
   useEffect(() => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/getRecentlyPlayedTracks.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getRecentlyPlayedTracks.php', {
 
       method: 'GET',
       credentials: 'include',
@@ -330,7 +361,7 @@ const genreGrid = css`
 
     try {
 
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/generateRecommendedPlaylist.php', {
+      const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/generateRecommendedPlaylist.php', {
 
         method: 'POST',
         headers: {
@@ -352,8 +383,9 @@ const genreGrid = css`
       console.error('Error generating recommended playlist:', err);
     }
   };
+ 
   const handleShowOverlay = () => {
-    fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/lianamia/php/topArtists.php', {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/topArtists.php', {
       method: 'GET',
       credentials: 'include',
     })
@@ -364,6 +396,63 @@ const genreGrid = css`
       })
       .catch((err) => console.error('Error fetching top artists:', err));
   };
+
+
+  const handleShowShareOverlay = async () => {
+    try {
+      // Fetch the logged-in user's username
+      const response = await fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getUsername.php', {
+        method: 'GET',
+        credentials: 'include',
+      });
+  
+      if (!response.ok) {
+        throw new Error('Failed to fetch username');
+      }
+  
+      const data = await response.json();
+      const username = data.username; // Assuming the response includes { "username": "value" }
+  
+      // Extract the base URL up to the first hash (#) to avoid /home inclusion
+      const baseUrl = window.location.href.split('#')[0];
+  
+      // Construct the profile URL with the username
+      const profileLink = `${baseUrl}#/profile/${username}`;
+  
+      // Update state to display the shareable link
+      setSpotifyProfileLink(profileLink);
+      setShowMenu(false);
+      setShowShareOverlay(true);
+    } catch (error) {
+      console.error('Error generating shareable link:', error);
+    }
+  };
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  //profile image
+  useEffect(() => {
+    fetch('https://se-prod.cse.buffalo.edu/CSE442/2024-Fall/cse-442l/php/getSettingProfilePhoto.php', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('No image found');
+        }
+        return response.blob();
+      })
+      .then((blob) => {
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          setProfilePhoto(url); 
+        } else {
+          setProfilePhoto(null); 
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching profile photo:', err);
+        setProfilePhoto(null); 
+      });
+  }, []);
 
   const dynamicStyles = {
     recentlyPlayedGrid: {
@@ -393,8 +482,14 @@ const dynamicMoodStyles = {
   width: '100%',
   padding: '10px',
   width:'fit-content'
-},
 }
+}
+
+
+
+
+  
+
   return (
 
     
@@ -411,9 +506,20 @@ const dynamicMoodStyles = {
           <h1 style={styles.logoText}>TBD</h1>
         </div>
 
-        <button style={styles.iconButton} onClick={() => navigate('/profile')}>
-            <img src={profileImage} alt="Profile" style={styles.profileImage} />
-        </button>
+        <button style={styles.iconButton} onClick={handleProfileClick}>
+            {/* Render the profile photo if available, otherwise use a default icon */}
+    <img 
+        src={profilePhoto || profileImage} 
+        alt="Profile Icon" 
+        style={{ 
+          width: '55px',
+          height: '55px',
+          borderRadius: '50%',
+          objectFit: 'cover',
+          border: 'none',
+        }} 
+    />
+          </button>
 
       {/*search feature starts*/}
       <div style={{ position: 'relative', width: '50%' }}>
@@ -486,10 +592,10 @@ const dynamicMoodStyles = {
       <li style={styles.menuItem} onClick={() => navigate('/home')}>
         <img src={homeIcon} alt="Home" style={styles.icon} /> Home
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/profile')}>
+      <li style={styles.menuItem} onClick={handleProfileClick}>
         <img src={profileIcon} alt="Profile" style={styles.icon} /> Profile
       </li>
-      <li style={styles.menuItem} onClick={() => navigate('/share')}>
+      <li style={styles.menuItem} onClick={handleShowShareOverlay}>
         <img src={shareIcon} alt="Share Account" style={styles.icon} /> Share Account
       </li>
       <li style={styles.menuItem} onClick={() => navigate('/settings')}>
@@ -535,7 +641,7 @@ const dynamicMoodStyles = {
                         style={styles.genreOption}
                         onClick={() => {
                             closeGenreOverlay();
-                            generateGenrePlaylist(genre.value);
+                            generateGenrePlaylist(genre);
                         }}
                     >
                         {genre.name}
@@ -558,7 +664,7 @@ const dynamicMoodStyles = {
                         style={styles.genreOption}
                         onClick={() => {
                             closeMoodOverlay();
-                            generateMoodPlaylist(mood.value);
+                            generateMoodPlaylist(mood);
                         }}
                     >
                         {mood.name}
@@ -637,7 +743,7 @@ const dynamicMoodStyles = {
                 </div>
               )}
             </div>
-            <h3>Your {selectedGenre} Genre Playlist</h3>
+            <h3>Your {selectedGenre ? selectedGenre.name : ''} Genre Playlist</h3>
             <div style={dynamicStyles.recentlyPlayedGrid}>
             {genrePlaylist?.map((song) => (
               <div key={song.external_urls.spotify} style={styles.playlistCard}>
@@ -674,7 +780,7 @@ const dynamicMoodStyles = {
                   </div>
                 )}
               </div>
-            <h3>Your {selectedMood} Mood Playlist</h3>
+            <h3>Your {selectedMood ? selectedMood.name : ''} Mood Playlist</h3>
             <div style={dynamicStyles.recentlyPlayedGrid}>
             {moodPlaylist?.map((track) => (
               <div key={track.uri} style={styles.playlistCard}>
@@ -709,6 +815,32 @@ const dynamicMoodStyles = {
         )}
       </div>
       </div>
+
+
+
+        
+      {showShareOverlay && (
+        <div style={styles.shareoverlay}>
+          <div style={styles.shareoverlayContent}>
+            <button style={styles.sharecloseButton} onClick={handleCloseShareOverlay}>Close</button>
+            <p style={styles.shareMessage}>Your TBD Profile Link:</p>
+            <div style={styles.shareurlbox}>
+            <a href={spotifyProfileLink} target="_blank" rel="noopener noreferrer" style={{color: 'black', fontFamily: "Pavanam"}}> 
+              {spotifyProfileLink}
+            </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
+
+
+
+
+
     </div>
   );
 };
@@ -720,7 +852,6 @@ const colors = {
 };
 
 const styles = {
-
 
   //search feature starts
  
@@ -980,7 +1111,14 @@ shareurlbox: {
     gap: '0px',
     cursor: 'pointer',
   },
-
+  playlistGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))',
+    gap: '20px',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: '86px', // Align the grid with the top offset
+  },
   
   playlistCard: {
     width: '200px',
@@ -1167,35 +1305,14 @@ saveButton: {
     outline: 'none', // Remove focus outline
     margin: '10px auto', // Center horizontally
   },
-  
-    recentlyPlayedGrid: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(5, 1fr)', // Use isMobile state
-      gap: '40px',
-      width: '100%',
-      padding: '10px',
-    },
-  
-
-  genreGrid: {
+  recentlyPlayedGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(5, 1fr)',
+    gridTemplateColumns: 'repeat(5, 1fr)', // 5 columns
     gap: '40px',
     width: '100%',
     padding: '10px',
     width:'fit-content'
   },
-
-
-
-  moodGrid: {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(5, 1fr)',
-  gap: '60px',
-  width: '100%',
-  padding: '10px',
-  width:'fit-content'
-},
 
   recentlyPlayedBox: {
     backgroundColor: colors.white,
@@ -1446,4 +1563,3 @@ saveButton: {
 };
 
 export default HomePage;
-
