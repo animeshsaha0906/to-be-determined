@@ -3,8 +3,6 @@ session_start(); // Start the session
 //$_SESSION['login']=10;
 //error_log("login upper " . print_r($_SESSION, true));
 
-
-
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');

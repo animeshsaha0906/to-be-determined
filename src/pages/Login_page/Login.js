@@ -31,7 +31,9 @@ const Login = () => {
 
     try {
       console.log("Sending login request to PHP with:", email, password);
-      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/php/login.php', { // Adjust PHP file path as needed
+
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/login.php', { // Adjust PHP file path as needed
+
         method: 'POST',
         credentials: 'include', // Ensure session cookies are included
         headers: {
@@ -80,60 +82,49 @@ const goToForgotPassword = () => {
   return (
     <div className="login-container">
       <div className="login-box">
-        {/* Load profile icon */}
-        <div className="profile-icon">
-          <img src={profileIcon} alt="Profile Icon" />
-        </div>
-        <h2>Log in to TBD</h2>
+        <h1>TBD</h1> {/* Updated title */}
+        <h2>Personalized Soundscapes, Anytime, Anywhere</h2> {/* Subtitle */}
 
-        {/* Email input field */}
         <div className="form-group">
           <label>Email</label>
           <input
             type="email"
-            placeholder="Enter your email"
+            placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
 
-        {/* Password input field */}
         <div className="form-group">
           <label>Password</label>
           <input
             type="password"
-            placeholder="Enter your password"
+            placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
 
-         {/* Remember me checkbox */}
-         <div className="checkbox-group">
+        <div className="checkbox-group">
           <input
             type="checkbox"
             id="remember"
             checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)} // Toggle Remember Me state
+            onChange={(e) => setRememberMe(e.target.checked)}
           />
           <label htmlFor="remember">Remember me</label>
         </div>
-
-
         {/* Display error message */}
         {error && <div className="error-message">{error}</div>}
         {/* Display success message */}
         {success && <div className="success-message">{success}</div>}
 
-        {/* Login button */}
-        <button className="login-btn" onClick={handleLogin}>
-          Log in
-        </button>
 
-        {/* Bottom links */}
+        <button className="login-btn" onClick={handleLogin}>Log In</button>
+
         <div className="login-links">
           <a onClick={goToForgotPassword} style={{ cursor: 'pointer' }}>
-            Forgot your password?
+            Forgot your Password?
           </a>
           <p>Don’t have an account?</p>
           <a onClick={goToSignUp} style={{ cursor: 'pointer' }}>

@@ -10,7 +10,7 @@ function Sign() {
     password: '',
     confirmPassword: '',
   });
-
+  const [errorMessage, setErrorMessage] = useState(''); // State to hold error messages
   const navigate = useNavigate(); // Initialize navigate hook
 
   // Function to handle form input changes
@@ -25,6 +25,8 @@ function Sign() {
   // Function to handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage(''); // Clear any previous error messages
+
     const formData = {
       name: e.target.name.value,
       email: e.target.email.value,
@@ -32,10 +34,10 @@ function Sign() {
       confirmPassword: e.target.confirmPassword.value,
     };
 
-
-
     try {
-      const response = await fetch('/CSE442/2024-Fall/asaha5/php/register.php', {
+
+      const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/php/register.php', {
+
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -51,41 +53,19 @@ function Sign() {
           navigate('/login'); // Redirect to login page after the user clicks OK
         }
       } else {
-        // Handle other cases like errors
-        alert(text);
+        setErrorMessage(text); // Set the error message to display
       }
     } catch (error) {
       console.error('Error:', error);
+      setErrorMessage('An error occurred. Please try again.');
     }
-
-
-
-
-   
-      
-
-
-
-
-
-
-
-
-
   };
-
-
-
-
-
 
   return (
     <div className="sign-container">
       <div className="sign-box">
-        <div className="profile-icon">
-          <img src={profileIcon} alt="Profile Icon" />
-        </div>
         <h2>User Registration</h2>
+        {errorMessage && <p className="error-message">{errorMessage}</p>} {/* Display error message */}
         <form onSubmit={handleSubmit}>
           <div className="input-group">
             <label htmlFor="name">Name <span>*</span></label>
@@ -132,7 +112,9 @@ function Sign() {
             />
           </div>
           <p className="login-link">
-            Already have an account? <a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/#/login">Log in here</a>
+
+            Already have an account? <a href="https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/nafismor/#/login">Log in here</a>
+
           </p>
           <button type="submit" className="sign-btn">Sign Up</button>
         </form>

@@ -1,16 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Squada+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Pavanam&display=swap');
+
 /* Full screen container */
 .login-container {
   width: 100vw;
   height: 100vh;
-  background-color: #daf7a6; /* Light green background */
+  background-image: url("./vinyl.webp"); /* Use the correct path for your image */
+  background-size: 100% 100%;
+  background-position: center; /* Center the image */
+  background-repeat: no-repeat; /* Prevent the image from repeating */
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
+/* Apply Pavanam font to other text elements */
+.login-box h2,
+.form-group label,
+.form-group input,
+.checkbox-group label,
+.login-btn,
+.login-links a,
+.login-links p {
+  font-family: 'Pavanam', sans-serif; 
+}
+
 /* Login box */
 .login-box {
-  background-color: #fff; /* White background for the form box */
+  background-color: #D9D9D9; /* White background for the form box */
   border-radius: 10px; /* Rounded corners */
   padding: 40px; /* Padding inside the box */
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
@@ -19,36 +36,45 @@
   height: 600px;
 }
 
-/* Profile icon */
-.profile-icon img {
-  width: 100px; 
-  height: 100px;
-  border-radius: 50%; 
-  margin-bottom: 20px; 
+/* Header title */
+.login-box h1 {
+  font-size: 70px;
+  color:#990F02; /* Dark red color for the title */
+  margin-bottom: 10px;
+  font-weight: bold;
+  font-family: 'Squada One', sans-serif;
 }
 
-/* Form group (for input fields) */
+/* Subtitle under header */
+.login-box h2 {
+  font-size: 35px;
+  color: #990F02;
+  margin-bottom: 30px;
+  font-weight: normal;
+}
 .form-group {
   margin-bottom: 20px;
   text-align: left;
 }
 
+/* Form labels */
 .form-group label {
   display: block;
   margin-bottom: 5px;
   font-size: 14px;
-  color: #333;
+  color: #818181;
 }
-
+/* Input fields */
 .form-group input {
   width: 90%;
   padding: 20px;
-  border: 1px solid #ccc;
+  background-color:  #c5c5c5; /* Light gray background */
+  border: 1px solid #555;;
   border-radius: 5px;
   font-size: 16px;
+  color: #555; /* Dark gray text */
 }
 
-/* Remember me check box */
 .checkbox-group {
   display: flex;
   align-items: center;
@@ -56,16 +82,47 @@
   margin-bottom: 10px;
 }
 
-/* Adjust spacing between checkbox and label */
-.checkbox-group input {
-  margin-right: 10px;
+/* Initial checkbox appearance (unchecked) */
+.checkbox-group input[type="checkbox"] {
+  appearance: none;
+  width: 20px; /* Adjust the size as needed */
+  height: 20px;
+  background-color: #fff; /* White background for unchecked state */
+  border: 2px solid #818181; 
+  border-radius: 3px; /* Optional: rounded corners */
+  cursor: pointer;
+  position: relative;
 }
+
+/* Checked state with red background and white checkmark */
+.checkbox-group input[type="checkbox"]:checked {
+  background-color: #b30000; /* Red background for checked state */
+  border-color: #b30000; /* Match border to red background */
+}
+
+.checkbox-group input[type="checkbox"]:checked::before {
+  content: '✔'; /* Unicode for checkmark */
+  color: #fff; /* White color for the checkmark */
+  font-size: 14px; /* Adjust font size as needed */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* Center the checkmark */
+}
+
+/* Label styling */
+.checkbox-group label {
+  margin-left: 8px; /* Add some space between the checkbox and label */
+  font-size: 14px;
+  color: #818181;
+}
+
 
 /* Login button */
 .login-btn {
   width: 100%;
   padding: 20px;
-  background-color: #28a745;
+  background-color: #990F02; /* Dark red button */
   color: white;
   font-size: 18px;
   border: none;
@@ -76,30 +133,38 @@
 }
 
 .login-btn:hover {
-  background-color: #218838;
+  background-color: #990F02; /* Slightly darker red on hover */
 }
 
-/* Bottom links */
-.login-links {
-  margin-top: 20px;
-}
-
+/* Links styling */
 .login-links a {
+  color: #000000;
   text-decoration: underline;
-  color: #000000
 }
 
-.login-links p {
-  margin: 20; /* Remove margin between text and link */
-  font-size: 14px;
-  color: #777474; /* Change the text color to #777474 */
+.login-links p{
+  font-size: 14px !important;
+  margin: 20 /* Remove margin between text and link */ !important;
+  color: #818181 !important;
+}
+
+/* Link hover effect */
+.login-links a:hover {
+  color: #990F02; /* Match red theme on hover */
 }
 
 .login-links a, .login-links p {
   margin-bottom: 0px; /* Add minimal spacing */
 }
 
-/* Login.css */
+/* Subtitle styling */
+.login-box h2 {
+  font-size: 14px;
+  color: #990F02;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
 .error-message {
   margin-bottom:5 ;
   color: red; /* Set text color to red */
@@ -108,6 +173,10 @@
 
 /* ===== Media Queries for Responsiveness ===== */
 @media (max-width: 768px) {
+  .login-container {
+    background-size: 100% 100%;
+  }
+
   /* Styles for tablets and smaller devices */
   .login-box {
     width: 80%; /* Reduce the width to 80% of the viewport for tablets */
@@ -130,13 +199,15 @@
     font-size: 16px; /* Reduce button font size */
   }
 
-  .login-links p, .login-links a {
-    font-size: 12px; /* Smaller text size for links */
-  }
+
 }
 
 @media (max-width: 480px) and (max-height: 700px){
   /* Styles for mobile devices */
+  .login-container {
+    background-size: 100% 100%;
+  }
+
   .login-box {
     width: 80%; /* Reduce the width to 90% of the viewport for mobile */
     height: 80%;
@@ -144,10 +215,6 @@
     font-size: 12px; /* Further reduce font size */
   }
 
-  .profile-icon img {
-    width: 60px; /* Smaller profile icon */
-    height: 60px;
-  }
 
   .form-group input {
     font-size: 12px; /* Smaller input font size */
@@ -160,13 +227,15 @@
     font-size: 14px; /* Smaller button font size */
   }
 
-  .login-links p, .login-links a {
-    font-size: 10px; /* Smaller text size for links */
-  }
+
+
 }
 
 @media (max-width: 480px) and (max-height: 1000px)and (min-height: 700px){
   /* Styles for mobile devices */
+  .login-container {
+    background-size: 100% 100%;
+  }
   .login-box {
     width: 80%; /* Reduce the width to 90% of the viewport for mobile */
     height: 65%;
@@ -174,10 +243,6 @@
     font-size: 12px; /* Further reduce font size */
   }
 
-  .profile-icon img {
-    width: 60px; /* Smaller profile icon */
-    height: 60px;
-  }
 
   .form-group input {
     font-size: 12px; /* Smaller input font size */
@@ -189,8 +254,5 @@
     font-size: 14px; /* Smaller button font size */
   }
 
-  .login-links p, .login-links a {
-    font-size: 10px; /* Smaller text size for links */
-  }
-}
 
+}

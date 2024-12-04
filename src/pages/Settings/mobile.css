@@ -10,10 +10,10 @@
     
     height: 100vh;
     width: 100vw;
-    background-color: #daf7a6;
+    background-color: #d9d9d9;
   
   text-align: center;
-  overflow: hidden;
+  
   padding: 0;
   }
 
@@ -31,7 +31,7 @@
   top: -4%; /* Distance from the top */
   left: 50%; /* Start the element from the center */
   transform: translateX(-50%); /* Move the element back by half its width to center it */
-  background-color: #f0f0f0; /* Background color for the message box */
+  background-color: #d9d9d9;
   padding: 10px 20px; /* Padding inside the message box */
   border-radius: 5px; /* Rounded corners */
   z-index: 1000; /* Ensure it's above other elements */
@@ -101,7 +101,7 @@ border-color: #ebccd1; /* Red border */
     
     /*CHANGE PHOTO OVERLAY BUTTON*/
     .desktop .changePicButt {
-      background-color: #eaddff;
+      background-color: #d9d9d9;;
   border-radius: 5px;
   border: none;
   height: 50%;
@@ -145,7 +145,7 @@ border-color: #ebccd1; /* Red border */
     
     
     .desktop  .username {
-      color: #000000;
+      color: white;
       font-family: "Inter-Bold", Helvetica;
       font-size: 150%;
       font-weight: 700;
@@ -172,6 +172,7 @@ border-color: #ebccd1; /* Red border */
       
       position: absolute; /* Ensure absolute positioning */
       top: 10%; /* Set vertical position */
+      margin: 0 auto;
       
       left: 50%; /* Position element starting from the center */
       transform: translateX(-50%); /* Move it back by half its own width to center it */
@@ -179,7 +180,7 @@ border-color: #ebccd1; /* Red border */
   
   
   .desktop .infoPurpleBox {
-      background-color: #EADDFF;
+      background-color: #d9d9d9;;
       border-radius: 10px;
       top: -0px;
       width: 100%;
@@ -254,7 +255,7 @@ border-color: #ebccd1; /* Red border */
     
     
     .desktop .infoChange .infoPurpleBox .updateButton {
-      background-color: #3aa141;
+      background-color: #990F02;
       border-radius: 10px;
       border: none;
       height: 50px;
@@ -463,19 +464,21 @@ border-color: #ebccd1; /* Red border */
 .desktop .account-management {
   height: 50px;
   position: absolute; /* Absolute positioning */
-  top: 0%; /* Near the top */
+  top: 95%; /* Near the top */
   right: 0vw; /* Add a small margin on the right */
   width: 40vw; /* Width of the element */
+
 }
 
 .desktop .contain .accManagementBox{
-  background-color: #eaddff;
+  background-color: #d9d9d9;;
   border-radius: 10px;
   height: 100%;
   position: relative;
   width: 100%;
   border-radius: 10px;
   z-index: 1000;
+  bottom: 50px;
 }
 
 
@@ -499,20 +502,20 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .deleteAcc {
   color: #d31518;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 16px;
   font-weight: 400;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
   text-decoration: underline;
-  top: 28px;
   width: auto; /* Keeps it auto-sized */
   cursor: pointer;
   left: 0;  /* Set left to 0 */
   right: 0; /* Set right to 0 */
   margin: 0 auto; /* Center it using auto margins */
   text-align: center; /* Ensures the text is centered within the element */
+  
 }
 
 
@@ -537,7 +540,7 @@ border-color: #ebccd1; /* Red border */
 
 
 .desktop .spotifyBox {
-  background-color: #eaddff;
+  background-color: #d9d9d9;
   border-radius: 10px;
   height: 100%;
   position: relative;
@@ -582,7 +585,7 @@ border-color: #ebccd1; /* Red border */
 }
 
 .desktop .spotifyButtonBox {
-  background-color: #EADDFF;
+  background-color: #d9d9d9;
   border-radius: 10px;
   height: 40%;
   left: 30%;
@@ -649,7 +652,7 @@ border-color: #ebccd1; /* Red border */
 
 
     .desktop .contain .friends-tab {
-      background-color: #EADDFF;
+      background-color: #d9d9d9;;
       padding-left: 20px;
       padding-right: 20px;
       padding-top: 0px;
@@ -657,12 +660,12 @@ border-color: #ebccd1; /* Red border */
   
       position: relative; /* Keep as relative */
       z-index: 1000;
-      height: 30vh;
+      height: 25vh;
       width: 70vw; /* Keep width as is */
       margin-left: 15%; /* Ensure left margin is zero */
       margin-right: auto; /* Allow for auto margin on the right */
   
-      top: 67%; /* Keep this to position it vertically */
+      top: 57%; /* Keep this to position it vertically */
   }
   
   
@@ -695,15 +698,14 @@ opacity: 1;
 
 
 .desktop .friends-tab h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 24px; /* Font size for the header */
-  color: #000; /* Text color for the header */
-  margin-bottom: 0px; /* Space below the header */
-  margin-top: 0px;
-  height: auto;
-  padding: 0px;
-  text-align: left; /* Left align the text */
-  
+  color: white; /* Text color for the header */
+  margin-bottom: 10px; /* Space below the header */
+  margin-top: 0px; /* Reduce space above the header */
+  padding: 0px; /* Ensure no extra padding */
+  text-align: center; /* Center the text */
+  top: -15%;
 }
 
 .desktop .notifications {
@@ -713,6 +715,7 @@ opacity: 1;
   max-height: 60%; /* Max height for the notifications box */
   overflow-y: auto; /* Scroll if notifications exceed max height */
   margin-bottom: 3px; /* Space below notifications box */
+  top: 2%;
 }
 
 .desktop .notification {
@@ -727,6 +730,8 @@ opacity: 1;
 .desktop .add-friend {
   display: flex; /* Use flexbox for layout */
   align-items: center; /* Center items vertically */
+  position: relative;
+  top: 60%;
 }
 
 .desktop .friend-input {

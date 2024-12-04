@@ -3,49 +3,62 @@ body {
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
-    background-color: #daf7a6; /* Light green background */
+    background-color: #131312; 
 }
 
 /* Container to center the profile content */
 .profile-container {
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    flex-direction: column;
-    height: 100vh;
+    justify-content: center; /* Center horizontally */
+    align-items: flex-start; /* Align items at the start vertically */
+    flex-direction: column; /* Stack items vertically */
+    height: 100vh; /* Full viewport height */
     padding: 50px;
-    overflow-y: auto;
+    overflow-y: auto; /* Allow scrolling if content exceeds viewport */
+    align-items: center;
 }
+
+.x-button {
+    position: absolute;
+    top: 27px;
+    left: 29px;
+    width: 56px;
+    height: 56px;
+  }
+  .x-button img {
+    width: 100%;
+    height: auto;
+  }
 
 /* Title for the saved playlists section */
 .playlists-title {
-    text-align: center;
-    font-size: 24px;
-    font-weight: bold;
-    color: #333;
-    margin: 0 auto 20px;
-    width: fit-content;
+    text-align: center; /* Center-align the title */
+    font-size: 24px; /* Title font size */
+    font-weight: bold; /* Make the title bold */
+    color: #fff; /* Dark gray color for the title */
+    margin: 0 auto 20px; /* Center the title and add space below */
+    width: fit-content; /* Allow the title to take only the necessary width */
 }
 
 /* Styling for the profile box */
 .profile-box {
-    background-color: #fff;
-    border-radius: 10px;
+    background-color: #fff; /* White background */
+    border-radius: 10px; /* Rounded corners */
     padding: 40px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    width: 40%;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    text-align: center; /* Center-align the content */
+    width: 40%; /* Fixed width */
     max-width: 100%;
-    margin-bottom: 30px;
+    margin-bottom: 30px; /* Space between profile and playlist sections */
     position: relative;
-    align-self: center;
+    align-self: center; /* Ensure the profile box is centered within the flex container */
 }
 
 /* Profile icon styling */
 .profile-icon img {
-    width: 100px;
+    width: 100px; 
     height: 100px;
-    border-radius: 50%;
+    border-radius: 50%; /* Circle avatar */
     margin-bottom: 20px;
 }
 
@@ -59,16 +72,16 @@ h2 {
 .profile-info {
     margin-bottom: 20px;
     font-size: 16px;
-    color: #333;
+    color: #333; /* Dark grey text */
 }
 
 /* Spotify link/button styling */
 .spotify-link {
     display: inline-block;
-    background-color: #1DB954;
+    background-color: #1DB954; /* Spotify green */
     color: white;
     padding: 10px 20px;
-    text-decoration: none;
+    text-decoration: none; /* Remove underline */
     border-radius: 5px;
     font-size: 16px;
     font-weight: 500;
@@ -77,7 +90,7 @@ h2 {
 }
 
 .spotify-link:hover {
-    background-color: #1aa34a;
+    background-color: #1aa34a; /* Darker green on hover */
 }
 
 /* Gear icon for settings */
@@ -95,21 +108,27 @@ h2 {
     height: 100%;
 }
 
-/* Playlist container styling */
+/* Show gear icon only on the user's profile page */
+.profile-owner .gear-icon {
+    display: block;
+}
+
+/* Playlist container styling - vertical scrolling */
 .playlist-container {
-    margin-top: 30px;
+    margin-top: 30px; /* Space above the playlist section */
+    margin-bottom: 15px;
     padding: 20px;
     background-color: #525252;
     border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    width: 90%;
-    max-width: 1250px;
-    overflow-y: auto;
-    height: 1000px;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    margin: 30px auto 0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    width: 90%; /* Increase width to 90% of the screen */
+    max-width: 1250px; /* Set a max width for larger screens */
+    overflow-y: auto; /* Allow vertical scrolling */
+    height: 1500px; /* Fixed height for the playlist container */
+    display: flex; /* Use flexbox for vertical layout */
+    flex-direction: column; /* Stack playlists vertically */
+    position: relative; /* Make the container position relative */
+    margin: 15px auto 0; /* Center the container with auto margins */
 }
 
 /* Individual playlist box styling */
@@ -118,7 +137,7 @@ h2 {
     border-radius: 8px;
     padding: 20px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    margin-bottom: 20px;
+    margin-bottom: 20px; /* Space between playlists */
 }
 
 /* Playlist information styling */
@@ -134,10 +153,10 @@ h2 {
     margin: 0;
 }
 
-/* Track list styling - display tracks vertically */
+/* Scrollable song container styling */
 .track-list {
     display: flex;
-    flex-direction: column; /* Stack tracks vertically */
+    overflow-x: auto; /* Horizontal scroll for songs */
     gap: 10px;
     padding: 10px 0;
 }
@@ -145,26 +164,27 @@ h2 {
 /* Styling for each song box */
 .track-item {
     display: flex;
+    flex-direction: column;
     align-items: center;
+    min-width: 120px; /* Minimum width for track items */
     background-color: #fff;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
     padding: 10px;
-    text-align: left;
 }
 
 /* Ensure the album image displays correctly */
 .track-item img {
-    width: 60px; /* Set width for album image */
-    height: 60px; /* Set height for album image */
-    margin-right: 10px; /* Space between image and track info */
-    border-radius: 4px;
+    width: 100%; /* Ensure image takes full width */
+    height: auto; /* Maintain aspect ratio */
+    max-width: 80px; /* Set a maximum width for album image */
+    border-radius: 4px; /* Rounded corners for album image */
 }
 
 /* Track information styling */
 .track-info {
-    display: flex;
-    flex-direction: column;
+    margin-top: 8px;
 }
 
 .track-name {
@@ -189,3 +209,41 @@ h2 {
 .playlist-box a:hover {
     text-decoration: underline;
 }
+
+.profile-following-section {
+    margin-top: 15px;
+  margin-bottom: 20px;
+  padding: 20px;
+  background-color: #525252; 
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); 
+  width: 90%; 
+  margin-left: auto; 
+  margin-right: auto; 
+  color: black; 
+  height: 1500px;
+  max-width: 1250px;
+  display: flex;
+  flex-direction: column;
+  }
+  
+  .profile-followed-user {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    background-color: #fff;
+    border-radius: 20px; /* Rounded corners */
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+  }
+  
+  .profile-following-title{
+    text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: #fff;
+  margin-top:30px;
+  width: fit-content;
+  margin-bottom:20px;
+  }
