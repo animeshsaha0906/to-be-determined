@@ -5,7 +5,7 @@
 .login-container {
   width: 100vw;
   height: 100vh;
-  background-image: url("../../asset/records.png"); /* Use the correct path for your image */
+  background-image: url("./vinyl.webp"); /* Use the correct path for your image */
   background-size: 100% 100%;
   background-position: center; /* Center the image */
   background-repeat: no-repeat; /* Prevent the image from repeating */

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'; //for hamburger menu
+import { useParams } from 'react-router-dom';
 
 
 import './profile.css';
@@ -21,6 +22,9 @@ const Profile = () => {
     spotifyLink: 'https://open.spotify.com/',
   });
 
+  const [setUsername] = useState('');
+
+
 const [isFollowing, setIsFollowing] = useState(false);
 
   const [followedUsers, setFollowedUsers] = useState([]);
@@ -29,6 +33,7 @@ const [isFollowing, setIsFollowing] = useState(false);
   const { username } = useParams();  // Get the username from the URL
   const [loggedInUsername, setLoggedInUsername] = useState(null);
   
+
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [playlists, setPlaylists] = useState([]);
@@ -38,9 +43,39 @@ const [isFollowing, setIsFollowing] = useState(false);
   const menuRef = useRef(null); // Ref for the menu element
   const [showMenu, setShowMenu] = useState(false); // Toggle for hamburger menu
   const toggleMenu = () => setShowMenu((prev) => !prev);
-
+  const { username } = useParams();
+  const [name, setName] = useState('');
   const navigate = useNavigate();
+/*
+  //USERNAME
+  useEffect(() => {
+    // Function to fetch username
+    const fetchUsername = async () => {
+      try {
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUsername.php', {
+          method: 'GET',
+          credentials: 'include', // Include credentials if necessary
+        });
 
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+
+        const data = await response.json();
+        if (data.success) {
+          setUsername(data.username); // Update state with username
+          setName(data.username); // Pre-populate the form input
+        } else {
+          setError(data.message); // Handle any error messages from the backend
+        }
+      } catch (err) {
+        setError(err.message); // Set error state if the fetch fails
+      } finally {
+        setLoading(false); // Stop loading regardless of success or failure
+      }
+    };
+    fetchUsername();
+  }, []);*/
   const handleSettingsClick = () => {
     navigate('/settings');
   };
@@ -53,6 +88,7 @@ const [isFollowing, setIsFollowing] = useState(false);
 useEffect(() => {
   const fetchSpotifyName = async () => {
       try {
+
           // Pass the username in the query parameter
           const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getSpotifyName.php?username=${username}`, {
               credentials: 'include',
@@ -66,6 +102,7 @@ useEffect(() => {
               console.error('Error fetching Spotify Name:', data.error || 'Unknown error');
               setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
           }
+
       } catch (err) {
           console.error('Error fetching Spotify Name:', err);
           setProfile((prev) => ({ ...prev, spotifyName: 'Not Connected' }));
@@ -81,6 +118,16 @@ useEffect(() => {
  useEffect(() => {
   const fetchUsername = async () => {
       try {
+//new line for search implementation
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserProfile.php?username=${encodeURIComponent(username)}');
+        const data = await response.json();
+        if (data.success) {
+          setUsername(data.username);
+          setProfile(prev => ({ ...prev, tdbName: data.username }));
+        } else {
+          setError(data.message);
+        }
+
 
 
           const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUsername.php', {
@@ -96,6 +143,7 @@ useEffect(() => {
           } else {
               setError(data.message);
           }
+
 
       } catch (err) {
           setError(err.message);
@@ -113,6 +161,11 @@ useEffect(() => {
   const fetchPlaylists = async () => {
       setLoading(true); // Show a loading state while fetching
       try {
+/* for search, this can be required. commented for avoiding conflict
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getUserPlaylists.php?username=${encodeURIComponent(username)}');
+        const data = await response.json();
+        setPlaylists(data);
+*/
           // Include the username in the API request
           const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/getUserPlaylists.php?username=${username}`, {
               method: 'GET',
@@ -128,6 +181,7 @@ useEffect(() => {
               console.log('No playlists found or user not connected to Spotify.');
               setPlaylists([]); // Clear the playlists if no data is found
           }
+
       } catch (error) {
           console.error('Error fetching playlists:', error);
           setPlaylists([]); // Clear playlists on error
@@ -174,6 +228,14 @@ useEffect(() => {
 useEffect(() => {
   const validateUsername = async () => {
       try {
+/* for search, this can be required. commented for avoiding conflict
+        const response = await fetch('https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/asaha5/TBD/php/getProfilePhoto.php?username=${encodeURIComponent(username)}');
+        if (response.ok) {
+          const blob = await response.blob();
+          const photoUrl = URL.createObjectURL(blob);
+          setProfilePhoto(photoUrl);
+        }
+*/
 
           const response = await fetch(`https://se-dev.cse.buffalo.edu/CSE442/2024-Fall/skim243/php/checkUsername.php?username=${username}`, {
               credentials: 'include',
@@ -191,6 +253,7 @@ useEffect(() => {
           } else {
               console.error("Failed to validate username:", await response.text());
           }
+
 
       } catch (error) {
           console.error("Error validating username:", error);
@@ -445,7 +508,7 @@ useEffect(() => {
             />
           ) : (
             <img
-              src={profilePic}
+              src={profileIcon}
               alt="Default profile"
               style={{
                 width: '40px',

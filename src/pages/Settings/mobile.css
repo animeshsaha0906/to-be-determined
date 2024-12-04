@@ -13,7 +13,7 @@
     background-color: #d9d9d9;
   
   text-align: center;
-  overflow: hidden;
+  
   padding: 0;
   }
 
@@ -478,6 +478,7 @@ border-color: #ebccd1; /* Red border */
   width: 100%;
   border-radius: 10px;
   z-index: 1000;
+  bottom: 50px;
 }
 
 
@@ -501,21 +502,20 @@ border-color: #ebccd1; /* Red border */
 
 .desktop .deleteAcc {
   color: #d31518;
-  font-family: "Inter-Regular", Helvetica;
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 16px;
   font-weight: 400;
   letter-spacing: 0;
   line-height: normal;
   position: absolute;
   text-decoration: underline;
-  top: 28px;
   width: auto; /* Keeps it auto-sized */
   cursor: pointer;
   left: 0;  /* Set left to 0 */
   right: 0; /* Set right to 0 */
   margin: 0 auto; /* Center it using auto margins */
   text-align: center; /* Ensures the text is centered within the element */
-  bottom:5px;
+  
 }
 
 
@@ -698,7 +698,7 @@ opacity: 1;
 
 
 .desktop .friends-tab h1 {
-  font-family: "Inter-Regular", Helvetica, sans-serif; /* Desired font */
+  font-family: 'Squada One', sans-serif; /* Change to your desired font */
   font-size: 24px; /* Font size for the header */
   color: white; /* Text color for the header */
   margin-bottom: 10px; /* Space below the header */
